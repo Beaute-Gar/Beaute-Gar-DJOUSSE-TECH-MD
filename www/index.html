@@ -1,65 +1,380 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b1020">
-  <title>DJOUSSE TECH MD</title>
+  <meta name="theme-color" content="#080c16">
+  <title>DJOUSSE TECH EVOLUTION</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/loader.css">
+  <link rel="stylesheet" href="css/premium.css">
+  <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
-  <header>
-    <img src="img/logo-512.png" alt="" onerror="this.style.display='none'">
-    <div class="ttl"><h1>DJOUSSE TECH MD</h1><p>Bot WhatsApp local</p></div>
-    <span id="badge" class="badge warn">Démarrage…</span>
-  </header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+<symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9zM2 9h20M8 3l4 18M16 3l-4 18"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0"/></symbol>
+<symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+<symbol id="i-batt" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 12h6"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+</defs></svg>
 
-  <main>
-    <section id="s-warn" class="card" hidden>
-      <h2>Avant de commencer</h2>
-      <p>Ce bot utilise une connexion WhatsApp <strong>non officielle</strong>. Ton numéro peut être limité ou banni par WhatsApp. Utilise-le à tes risques, de préférence avec un numéro secondaire.</p>
-      <p>Tout fonctionne sur ton téléphone : aucune donnée n'est envoyée à un serveur DJOUSSE TECH.</p>
-      <label class="chk"><input type="checkbox" id="accept"> J'ai compris et j'accepte</label>
-      <button id="btn-accept" class="btn" disabled>Continuer</button>
-    </section>
+  <!-- ÉCRAN DE CHARGEMENT INITIAL -->
+  <div id="loading-screen">
+    <div class="logo-container">
+      <img src="img/logo-512.png" alt="Logo DJOUSSE TECH" onerror="this.style.display='none'">
+    </div>
 
-    <section id="s-setup" class="card" hidden>
-      <h2>1. Garder le bot actif</h2>
-      <p class="muted">Sans ces réglages, Android arrête le bot quand l'écran est verrouillé.</p>
-      <div class="row"><span>Économie de batterie</span><b id="bat-state">…</b></div>
-      <button id="btn-bat" class="btn ghost">Autoriser l'exécution en arrière-plan</button>
-      <button id="btn-auto" class="btn ghost">Ouvrir les réglages de démarrage automatique</button>
-      <p id="tips" class="tips"></p>
-    </section>
+    <div class="frame-box">
+      <div class="terminal-line"><span class="prefix">></span> Initialisation du système DJOUSSE TECH...</div>
+      <div class="terminal-line"><span class="prefix">></span> Chargement des modules et bases locales...</div>
+      <div class="terminal-line"><span class="prefix">></span> Connexion au moteur d'automatisation...</div>
+      <div class="terminal-line"><span class="prefix">></span> Contrôle des protections et de la confidentialité...</div>
+      <div class="terminal-line"><span class="prefix">></span> Prêt <span class="cursor"></span></div>
 
-    <section id="s-pair" class="card" hidden>
-      <h2>2. Lier ton WhatsApp</h2>
-      <label for="country">Pays</label>
-      <select id="country"></select>
-      <label for="num">Numéro WhatsApp</label>
-      <input id="num" type="tel" inputmode="tel" autocomplete="off" placeholder="6XX XX XX XX">
-      <button id="btn-pair" class="btn">Obtenir le code</button>
-      <p id="pair-msg" class="muted"></p>
-      <div id="code-box" hidden>
-        <div id="code" class="code">----</div>
-        <button id="btn-copy" class="btn ghost">Copier le code</button>
-        <ol class="steps">
-          <li>Ouvre WhatsApp sur ce téléphone</li>
-          <li>Réglages › Appareils connectés › Connecter un appareil</li>
-          <li>Choisis « Associer avec un numéro de téléphone »</li>
-          <li>Saisis le code ci-dessus</li>
-        </ol>
+      <div class="progress-bg">
+        <div class="progress-fill" id="progress-fill"></div>
       </div>
-    </section>
+      <div class="percent-container" id="percent">0%</div>
+    </div>
+  </div>
 
-    <section id="s-status" class="card" hidden>
-      <h2>Statut</h2>
-      <div class="row"><span>État</span><b id="st-text">…</b></div>
-      <div class="row"><span>Numéro</span><b id="st-num">—</b></div>
-      <details><summary>Journal</summary><pre id="logs"></pre></details>
-      <button id="btn-reset" class="btn danger">Réinitialiser la session</button>
-    </section>
-  </main>
+  <!-- APPLICATION PRINCIPALE -->
+  <div id="main-content" style="display: none;">
+
+    <!-- EN-TÊTE COMMERCIAL -->
+    <header class="app-header">
+      <div class="brand-container">
+        <img src="img/logo-512.png" alt="Logo DJOUSSE TECH" class="brand-logo" onerror="this.style.display='none'">
+        <div class="brand-info">
+          <h1>DJOUSSE TECH</h1>
+          <div class="tagline">Des solutions fiables pour un avenir sans limites.</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="badge" class="badge warn">Démarrage…</span>
+        <button id="btn-theme" class="theme-toggle-btn" title="Changer le thème">🌙</button>
+      </div>
+    </header>
+
+    <!-- CONTENU DES ONGLETS -->
+    <main class="content-container">
+
+      <!-- ONGLET 1 : TABLEAU DE BORD (ACCUEIL ADAPTATIF) -->
+      <div id="view-dashboard" class="tab-view" data-mode="setup">
+        <header class="home-head"><small>Bonjour</small><h2>DJOUSSE TECH</h2></header>
+        <section id="s-warn" class="card" hidden>
+          <div class="card-title"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg> Information importante</div>
+          <p class="card-subtitle">
+            Le moteur DJOUSSE TECH s'exécute sur votre téléphone et vos clés de session y restent stockées. Les commandes qui font appel à un service en ligne (IA, téléchargement, recherche) ont besoin d'Internet et envoient la requête concernée à ce service.
+          </p>
+          <label class="chk">
+            <input type="checkbox" id="accept"> J'ai compris et j'accepte les conditions
+          </label>
+          <button id="btn-accept" class="btn" disabled>Continuer vers le Tableau de Bord</button>
+        </section>
+        <section id="home-setup" class="card">
+          <div class="setup-top"><div class="card-title" style="margin:0">Configuration</div><span id="setup-count" class="count">0 sur 3</span></div>
+          <div class="bar"><i id="setup-bar"></i></div>
+          <button class="step" data-step="1" data-go="view-pair"><span class="ck"></span>Lier WhatsApp</button>
+          <button class="step" data-step="2" data-go="view-pair" data-scroll="s-setup"><span class="ck"></span>Autoriser la batterie</button>
+          <button class="step" data-step="3" data-go="view-features"><span class="ck"></span>Découvrir les fonctions</button>
+        </section>
+        <button id="home-cta" class="btn" data-go="view-pair">Commencer la liaison</button>
+        <section id="home-status" class="card" data-s="warn">
+          <div class="live"><span class="dot" id="hero-dot" data-s="warn"></span><div><b id="hero-state">Initialisation…</b><small id="hero-num">Aucun numéro lié pour le moment</small></div></div>
+          <p id="home-err" class="card-subtitle" style="margin:12px 0 0"></p>
+          <button id="home-fix" class="btn" data-go="view-pair">Relier mon numéro</button>
+          <button id="home-manage" class="btn ghost" data-go="view-pair">Gérer la liaison</button>
+        </section>
+        <button id="home-bat" class="card alert" data-go="view-pair" data-scroll="s-setup" hidden><svg class="i" aria-hidden="true"><use href="#i-batt"/></svg><span><b>Batterie restreinte</b><small>Le service peut s'arrêter écran verrouillé.</small></span></button>
+        <div id="home-quick" class="quick">
+          <button class="qa" data-go="view-features"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg>Fonctions</button>
+          <button class="qa" id="q-premium" data-go="view-premium"><svg class="i" aria-hidden="true"><use href="#i-gem"/></svg>Premium</button>
+          <button class="qa" data-go="view-support"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>Aide</button>
+        </div>
+        <section id="home-activity" class="card"><div class="card-title"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>Activité récente</div><div id="home-act"></div></section>
+      </div>
+
+      <!-- ONGLET 2 : LIAISON & STATUT -->
+      <div id="view-pair" class="tab-view" hidden>
+        <section id="s-status" class="card">
+          <div class="card-title"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg> Statut du Service</div>
+          <div class="row"><span>État du moteur</span><b id="st-text">Initialisation…</b></div>
+          <div class="row"><span>Numéro actif</span><b id="st-num">—</b></div>
+          <div id="sessions-list" class="sessions-list"></div>
+
+          <div style="display: flex; gap: 8px; margin-top: 12px;">
+            <button id="btn-service-toggle" class="btn ghost" style="margin-top:0;">Démarrer / Réactiver le service</button>
+            <button id="btn-sessions-refresh" class="btn ghost" style="margin-top:0;">Actualiser</button>
+          </div>
+        </section>
+        <section id="s-pair" class="card">
+          <div class="card-title"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg> 2. Liaison WhatsApp</div>
+          <p class="card-subtitle">Associez votre numéro pour activer l'assistant local.</p>
+
+          <label for="country">Pays de votre numéro</label>
+          <select id="country"></select>
+
+          <label for="num">Numéro WhatsApp</label>
+          <input id="num" type="tel" inputmode="tel" autocomplete="off" placeholder="6XX XX XX XX">
+
+          <button id="btn-pair" class="btn">Obtenir le code de jumelage</button>
+          <p id="pair-msg" class="muted" style="margin-top: 8px; text-align: center;"></p>
+
+          <div id="code-box" class="code-box" hidden>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">Saisissez ce code dans WhatsApp :</div>
+            <div id="code" class="code-display">----</div>
+            <button id="btn-copy" class="btn ghost" style="margin-top:6px;">Copier le code</button>
+            <ol class="steps-list">
+              <li>Ouvrez WhatsApp sur votre appareil.</li>
+              <li>Allez dans <b>Réglages › Appareils connectés › Connecter un appareil</b>.</li>
+              <li>Choisissez <b>« Associer avec un numéro de téléphone »</b>.</li>
+              <li>Entrez le code à 8 caractères ci-dessus.</li>
+            </ol>
+          </div>
+        </section>
+        <section id="s-setup" class="card">
+          <div class="card-title"><svg class="i" aria-hidden="true"><use href="#i-batt"/></svg>1. Stabilité & Économie d'Énergie</div>
+          <p class="card-subtitle">
+            Afin d'éviter qu'Android ne suspende le moteur lorsque l'écran est verrouillé :
+          </p>
+          <div class="row"><span>Exemption de batterie</span><b id="bat-state">Autorisé</b></div>
+          <button id="btn-bat" class="btn ghost">Autoriser l'exécution en arrière-plan</button>
+          <button id="btn-auto" class="btn ghost">Ouvrir le démarrage automatique système</button>
+          <p id="tips" class="tips" style="margin-top: 10px;"></p>
+        </section>
+        <!-- Reinitialisation -->
+        <section class="card">
+          <div class="card-title"><svg class="i" aria-hidden="true"><use href="#i-cog"/></svg> Gestion des Sessions</div>
+          <p class="card-subtitle">Réinitialisez les clés de session WhatsApp enregistrées localement.</p>
+          <button id="btn-reset" class="btn danger">Supprimer les sessions enregistrées</button>
+        </section>
+      </div>
+
+      <!-- ONGLET 3 : CATALOGUE DE FONCTIONNALITÉS -->
+      <div id="view-features" class="tab-view" hidden>
+        <div class="card">
+          <div class="card-title"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg> Catalogue des 205 Fonctionnalités</div>
+          <p class="card-subtitle">Explorez les commandes intégrées, par catégorie ou par recherche.</p>
+
+          <div class="search-box">
+            <input type="text" id="feat-search" class="search-input" aria-label="Rechercher une commande" placeholder="Rechercher une commande (ex: .ai, .statut, .removebg)...">
+          </div>
+
+          <div class="categories-scroll" id="categories-scroll">
+            <button class="chip active" data-cat="all">Toutes</button>
+            <button class="chip" data-cat="ia">Intelligence IA</button>
+            <button class="chip" data-cat="media">Sticker & Média</button>
+            <button class="chip" data-cat="outils">Outils</button>
+            <button class="chip" data-cat="protection">Protection</button>
+            <button class="chip" data-cat="groupe">Groupe</button>
+            <button class="chip" data-cat="telechargement">Téléchargement</button>
+            <button class="chip" data-cat="recherche">Recherche</button>
+            <button class="chip" data-cat="fun">Divertissement</button>
+            <button class="chip" data-cat="general">Général</button>
+            <button class="chip" data-cat="divers">Divers</button>
+            <button class="chip" data-cat="owner">Propriétaire</button>
+          </div>
+
+          <div id="features-grid" class="features-grid"></div>
+        </div>
+      </div>
+
+      <!-- ONGLET 4 : PREMIUM & PAYWALL -->
+      <div id="view-premium" class="tab-view" hidden>
+        <div class="card" style="text-align: center;">
+          <div class="card-title" style="justify-content: center; font-size: 1.3rem;">DJOUSSE TECH Premium</div>
+          <p class="card-subtitle">Débloquez la puissance maximale pour vos activités professionnelles et personnelles.</p>
+
+          <div class="pricing-grid">
+
+            <div class="pricing-card">
+              <h3>Pass Gratuit</h3>
+              <div class="price" id="price-free">0 FCFA <span>/ toujours</span></div>
+              <ul class="benefits-list">
+                <li>Assistant local monoposte</li>
+                <li>Commandes de base</li>
+                <li>Traitements standards</li>
+              </ul>
+              <button class="btn ghost" disabled>Plan Actuel</button>
+            </div>
+
+            <div class="pricing-card popular">
+              <span class="popular-badge">RECOMMANDÉ</span>
+              <h3>Pass Pro Mensuel</h3>
+              <div class="price" id="price-monthly">... <span>/ mois</span></div>
+              <ul class="benefits-list">
+                <li>Multi-sessions simultanées</li>
+                <li>Priorité d'exécution IA</li>
+                <li>Traitement multimédia HD</li>
+              </ul>
+              <button id="btn-buy-monthly" class="btn gold">S'abonner maintenant</button>
+            </div>
+
+            <div class="pricing-card">
+              <h3>Licence Annuelle</h3>
+              <div class="price" id="price-yearly">... <span>/ an</span></div>
+              <ul class="benefits-list">
+                <li>Tous les avantages Pro</li>
+                <li>Accès prioritaire aux nouvelles IA</li>
+              </ul>
+              <button id="btn-buy-yearly" class="btn">S'abonner pour 1 An</button>
+            </div>
+
+          </div>
+
+          <div style="margin-top: 16px; font-size: 0.8rem; color: var(--text-muted);">
+            Abonnement renouvelable automatiquement via Google Play. Annulable à tout moment dans les <a href="https://play.google.com/store/account/subscriptions" target="_blank" style="color: var(--accent);">Paramètres d'abonnement Google Play</a>.
+          </div>
+
+          <div style="margin-top: 20px;">
+            <button id="btn-restore-purchases" class="btn ghost">Restaurer mes achats (Google Play)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ONGLET 5 : CENTRE DE CONFIANCE & PARAMÈTRES -->
+      <div id="view-trust" class="tab-view" hidden>
+
+        <div class="card">
+          <div class="card-title"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg> Centre de Confiance & Données</div>
+          <p class="card-subtitle">Transparence totale et contrôle complet de vos informations.</p>
+
+          <div class="row">
+            <span>Traitements de données</span>
+            <b style="color: var(--ok);">Moteur et sessions sur l'appareil</b>
+          </div>
+          <div class="row"><span>Commandes en ligne</span><b>Requête envoyée au service utilisé</b></div>
+          <div class="row"><span>Tiers publicitaires</span><b>Aucun traceur ni pub</b></div>
+
+          <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 10px;">
+            <button id="btn-view-privacy" class="btn ghost">Lire la Politique de Confidentialité</button>
+            <button id="btn-view-terms" class="btn ghost">Lire les Conditions d'Utilisation (CGU)</button>
+            <button id="btn-view-mentions" class="btn ghost">Mentions légales</button>
+            <button id="btn-delete-data" class="btn danger">Demande de suppression définitive des données locales</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg> Journal d'Exécution Système</div>
+          <p class="card-subtitle">Inspectez le journal technique en temps réel.</p>
+          <pre id="logs" class="log-viewer">Attente des logs du système...</pre>
+        </div>
+
+      </div>
+
+      <!-- ONGLET 6 : AIDE & SUPPORT -->
+      <div id="view-support" class="tab-view" hidden>
+
+        <div class="card">
+          <div class="card-title"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg> Foire Aux Questions (FAQ)</div>
+
+          <div class="faq-item">
+            <div class="faq-title">Comment lier mon compte WhatsApp ? <span>+</span></div>
+            <div class="faq-content">
+              Sélectionnez votre pays, entrez votre numéro de téléphone et appuyez sur "Obtenir le code". Ouvrez WhatsApp sur votre téléphone › Réglages › Appareils connectés › Associer avec un numéro, puis saisissez le code à 8 caractères affiché.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-title">Pourquoi accorder l'exemption d'économie de batterie ? <span>+</span></div>
+            <div class="faq-content">
+              Pour que le bot réponde à vos commandes lorsque l'écran est verrouillé, le système Android nécessite que l'application ne soit pas mise en veille prolongée par le gestionnaire d'énergie.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-title">Mes messages ou contacts sont-ils envoyés sur un serveur ? <span>+</span></div>
+            <div class="faq-content">
+              Le moteur et vos clés de session restent sur votre téléphone. Seules les commandes qui utilisent un service en ligne (IA, téléchargement, recherche) envoient la requête concernée à ce service.
+            </div>
+          </div>
+
+        </div>
+
+        <div class="card" style="text-align: center;">
+          <div class="card-title" style="justify-content: center;"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg> Support & Informations Développeur</div>
+          <p class="card-subtitle">Développé par DJOUSSE TECH EVOLUTION</p>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
+            Pour toute question commerciale ou assistance technique :<br>
+            <b>Email :</b> contact@djousse-tech.com<br>
+            <b>Site officiel :</b> https://beaute-gar-djousse-tech-md-web.vercel.app
+          </p>
+          <div style="font-size: 0.75rem; color: var(--text-dim);">
+            Projet indépendant, non affilié à WhatsApp ou Meta. Baileys n'est pas un canal officiel.<br>
+            DJOUSSE TECH v1.0.0 (Build 2026.11) • Licence Commerciale
+          </div>
+        </div>
+
+      </div>
+
+      <div id="view-activity" class="tab-view" hidden>
+        <div class="card"><div class="card-title"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>Activité</div>
+          <p class="card-subtitle">Actions effectuées et changements d'état observés sur cet appareil.</p>
+          <div id="act-list"></div><button id="btn-clear-act" class="btn ghost">Effacer l'historique</button></div>
+      </div>
+
+      <div id="view-settings" class="tab-view" hidden>
+        <div class="card"><div class="card-title"><svg class="i" aria-hidden="true"><use href="#i-cog"/></svg>Apparence</div>
+          <div class="seg" role="group" aria-label="Thème"><button data-theme-set="dark" aria-pressed="true">Sombre</button><button data-theme-set="light" aria-pressed="false">Clair</button></div>
+          <label class="chk"><input type="checkbox" id="set-motion"> Réduire les animations</label></div>
+        <div class="card"><div class="card-title"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg>Compte et session</div>
+          <div class="row"><span>Numéro WhatsApp lié</span><b id="set-num">—</b></div>
+          <div class="row off"><span>Langue</span><span class="tag">Français uniquement</span></div>
+          <div class="row off"><span>Notifications push</span><span class="tag">Non disponible</span></div>
+          <button class="btn ghost" data-go="view-pair">Gérer la liaison WhatsApp</button>
+          <button class="btn danger" data-proxy="btn-reset">Supprimer les sessions enregistrées</button></div>
+        <div class="card"><div class="card-title"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>À propos</div>
+          <div class="row"><span>Version</span><b>1.0.0 (2026.11)</b></div>
+          <button class="btn ghost" data-go="view-trust">Confidentialité et données</button></div>
+      </div>
+
+    </main>
+
+    <!-- BARRE DE NAVIGATION INFERIEURE (5 ONGLETS) -->
+    <nav class="app-nav" aria-label="Navigation principale">
+      <button class="nav-item active" data-target="view-dashboard"><span class="nav-icon"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg></span><span>Accueil</span></button>
+      <button class="nav-item" data-target="view-pair"><span class="nav-icon"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg></span><span>Liaison</span></button>
+      <button class="nav-item" data-target="view-features"><span class="nav-icon"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></span><span>Fonctions</span></button>
+      <button class="nav-item" data-target="view-premium"><span class="nav-icon"><svg class="i" aria-hidden="true"><use href="#i-gem"/></svg></span><span>Premium</span></button>
+      <button class="nav-more" aria-haspopup="dialog"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg><span>Plus</span></button>
+    </nav>
+    <div id="more-sheet" class="scrim" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Plus">
+      <h3>Plus</h3>
+      <button class="qa" data-go="view-trust"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>Confidentialité et sécurité</button>
+      <button class="qa" data-go="view-activity"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>Activité</button>
+      <button class="qa" data-go="view-settings"><svg class="i" aria-hidden="true"><use href="#i-cog"/></svg>Paramètres</button>
+      <button class="qa" data-go="view-support"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>Aide et assistance</button>
+    </div></div>
+
+  </div>
+
+  <div id="onboarding" class="onb" role="dialog" aria-modal="true" aria-label="Présentation de DJOUSSE TECH" hidden>
+    <button class="onb-skip" id="onb-skip" type="button">Passer</button>
+    <div class="onb-track" id="onb-track">
+      <section class="onb-slide"><div class="onb-art"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg></div><h2>Votre assistant WhatsApp</h2><p>Il répond à vos commandes directement depuis votre téléphone.</p></section>
+      <section class="onb-slide"><div class="onb-art"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg></div><h2>Des commandes pour tout faire</h2><p>IA, stickers, groupes, protection et outils, classés par catégorie.</p></section>
+      <section class="onb-slide"><div class="onb-art"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg></div><h2>Liez votre numéro</h2><p>Un code à saisir dans WhatsApp suffit. Vous gardez le contrôle de vos sessions.</p>
+        <p class="onb-note">Le moteur et vos sessions restent sur le téléphone. Les commandes en ligne (IA, téléchargement, recherche) envoient la requête au service utilisé.</p>
+        <label class="chk onb-chk"><input type="checkbox" id="onb-accept"> J'accepte les conditions d'utilisation</label></section>
+    </div>
+    <div class="onb-foot"><div class="onb-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div><button class="btn" id="onb-next" type="button">Suivant</button></div>
+  </div>
+
+  <script src="js/loader.js"></script>
+  <script src="js/countries.js"></script>
+  <script src="js/commands-catalog.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/ux.js"></script>
 </body>
 </html>

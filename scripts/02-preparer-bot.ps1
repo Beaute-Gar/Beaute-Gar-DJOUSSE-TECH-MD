@@ -23,6 +23,20 @@ if (Test-Path $mots) {
 # 2) Fichiers mobiles (main.cjs, mobile-runtime.cjs, mobile.config.json)
 Copy-Item (Join-Path $Root 'nodejs-overrides\*') $Dest -Recurse -Force
 
+# 2bis) Corrections sources re-appliquees apres la copie du bot d'origine.
+# Sans cette etape, une re-preparation remplacerait les correctifs Android
+# (compat, regex Unicode, handler, style, moteur d'image) par les fichiers PC.
+$overrideSrc = Join-Path $Root 'nodejs-overrides\src'
+if (Test-Path $overrideSrc) {
+    Write-Host "Reapplication des correctifs source (nodejs-overrides\src)..." -ForegroundColor Cyan
+    Get-ChildItem $overrideSrc -Recurse -File | ForEach-Object {
+        $rel = $_.FullName.Substring($overrideSrc.Length).TrimStart('\', '/')
+        $target = Join-Path (Join-Path $Dest 'src') $rel
+        New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
+        Copy-Item -LiteralPath $_.FullName -Destination $target -Force
+    }
+}
+
 # 3) Commandes retirees en mobile
 $mobProfile = Get-Content (Join-Path $Root 'config\mobile-profile.json') -Raw | ConvertFrom-Json
 Write-Host "Retrait des commandes incompatibles..." -ForegroundColor Cyan
@@ -38,7 +52,7 @@ if ($LASTEXITCODE -ne 0) { throw "strip-deps.cjs a echoue" }
 
 # 5) Installation des dependances (sans scripts natifs)
 Push-Location $Dest
-npm install --omit=dev --omit=optional --ignore-scripts --no-audit --no-fund
+npm install --omit=dev --omit=optional --ignore-scripts --no-audit --no-fund --legacy-peer-deps
 $npmCode = $LASTEXITCODE
 Pop-Location
 if ($npmCode -ne 0) { Write-Warning "npm install a signale une erreur : verifie les dependances." }

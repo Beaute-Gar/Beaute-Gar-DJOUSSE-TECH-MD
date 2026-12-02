@@ -13,9 +13,14 @@ import android.os.IBinder;
 import android.os.PowerManager;
 import androidx.core.app.NotificationCompat;
 
-/** Service au premier plan : garde le processus (donc Node + le bot) vivant. */
+/**
+ * Service au premier plan DJOUSSE TECH (FGS - Special Use).
+ * Assure le fonctionnement continu du moteur local et permet l'arrêt manuel immédiat
+ * conformément aux directives de la Google Play Console.
+ */
 public class BotService extends Service {
-    public static final String CHANNEL_ID = "djousse_bot";
+    public static final String CHANNEL_ID = "djousse_bot_channel";
+    public static final String ACTION_STOP_SERVICE = "com.djoussetech.md.ACTION_STOP_SERVICE";
     private static final int NOTIF_ID = 1001;
     private PowerManager.WakeLock wakeLock;
 
@@ -23,8 +28,12 @@ public class BotService extends Service {
     public void onCreate() {
         super.onCreate();
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "Bot actif", NotificationManager.IMPORTANCE_LOW);
-            ch.setDescription("Indique que DJOUSSE TECH MD tourne en arrière-plan");
+            NotificationChannel ch = new NotificationChannel(
+                    CHANNEL_ID,
+                    "DJOUSSE TECH - Service Actif",
+                    NotificationManager.IMPORTANCE_LOW
+            );
+            ch.setDescription("Maintient le moteur DJOUSSE TECH actif en arrière-plan");
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null) nm.createNotificationChannel(ch);
         }
@@ -32,39 +41,63 @@ public class BotService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        Intent open = new Intent(this, MainActivity.class);
-        open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent pi = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        if (intent != null && ACTION_STOP_SERVICE.equals(intent.getAction())) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
 
-        Notification n = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("DJOUSSE TECH MD actif")
-                .setContentText("Le bot tourne sur ce téléphone")
+        Intent openIntent = new Intent(this, MainActivity.class);
+        openIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent piOpen = PendingIntent.getActivity(
+                this, 0, openIntent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
+        );
+
+        Intent stopIntent = new Intent(this, BotService.class);
+        stopIntent.setAction(ACTION_STOP_SERVICE);
+        PendingIntent piStop = PendingIntent.getService(
+                this, 1, stopIntent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
+        );
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
+                .setContentTitle("DJOUSSE TECH - Service Actif")
+                .setContentText("Le moteur d'automatisation tourne localement")
                 .setSmallIcon(R.mipmap.ic_launcher)
-                .setContentIntent(pi)
+                .setContentIntent(piOpen)
                 .setOngoing(true)
-                .build();
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Arrêter le service", piStop);
+
+        Notification notification = builder.build();
 
         if (Build.VERSION.SDK_INT >= 34) {
-            startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+            startForeground(NOTIF_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         } else {
-            startForeground(NOTIF_ID, n);
+            startForeground(NOTIF_ID, notification);
         }
 
         PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
         if (pm != null && wakeLock == null) {
-            wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "djousse:bot");
+            wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "djoussetech:service");
             wakeLock.setReferenceCounted(false);
         }
-        if (wakeLock != null && !wakeLock.isHeld()) wakeLock.acquire();
+        if (wakeLock != null && !wakeLock.isHeld()) {
+            wakeLock.acquire();
+        }
+
         return START_STICKY;
     }
 
     @Override
     public void onDestroy() {
-        if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
+        if (wakeLock != null && wakeLock.isHeld()) {
+            wakeLock.release();
+            wakeLock = null;
+        }
         super.onDestroy();
     }
 
     @Override
-    public IBinder onBind(Intent intent) { return null; }
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
 }
