@@ -294,9 +294,11 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
           <span class="meta-pill">Anti-lien</span><span class="meta-pill">Anti-spam</span><span class="meta-pill">Anti-flood</span><span class="meta-pill">Anti-média</span><span class="meta-pill">Anti-sticker</span><span class="meta-pill">Anti-vocal</span><span class="meta-pill">Anti-tag</span><span class="meta-pill">Anti-virtex</span><span class="meta-pill">Anti-mot interdit</span><span class="meta-pill">Anti-sondage</span><span class="meta-pill">Anti-contact</span><span class="meta-pill">Anti-transfert</span><span class="meta-pill">Anti-statut</span><span class="meta-pill">Anti-bot</span><span class="meta-pill">Anti-document</span><span class="meta-pill">Anti-live</span>
         </div>
       </div>
-              <div class="section-head"><h3>Automatisation &amp; Owner</h3></div>
+      <div class="card" style="margin-top:14px">
+        <div class="section-head" style="margin-top:0"><h3>Automatisation &amp; Owner</h3><button class="text-link" id="btnRefreshOwnerSettings">Actualiser</button></div>
         <p class="page-intro" style="margin-bottom:8px">Activez/d?sactivez les fonctions owner sans taper de commandes.</p>
-        <div class="module-list" id="ownerSettingsList" style="margin-bottom:14px"><div class="empty">Chargement des param?tres?</div></div>
+        <div class="module-list" id="ownerSettingsList"><div class="empty">Chargement des param?tres?</div></div>
+      </div></div>
         <div class="section-head"><h3>Commandes</h3></div>
         <input class="search" id="moduleSearch" type="search" placeholder="Rechercher une commande..." />
         <div class="module-list" id="moduleList"><div class="empty">Chargement du registre?</div></div>
@@ -482,6 +484,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   function refreshStats(){ send('bot:stats:get'); send('bot:status:get'); send('sessions:list'); }
   $('#botAction').addEventListener('click', refreshStats);
   $('#btnRefreshStatus').addEventListener('click', ()=>{ refreshStats(); notify('Actualisation demandée.'); });
+  const _btnROS=$('#btnRefreshOwnerSettings'); if(_btnROS) _btnROS.addEventListener('click', ()=>{ send('owner:settings:get'); notify('Actualisation param?tres owner...'); });
 
   // Sessions
   function renderSessions(list){
