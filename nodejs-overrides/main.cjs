@@ -240,6 +240,39 @@ on('session:reset', function () {
   } catch (e) { rawSend('pair:error', { message: 'Reinitialisation impossible : ' + e.message }); }
 });
 
+// Phase 20 : Gestion intelligente des groupes et Allowlist
+const groupAllowlist = require('./src/lib/group-allowlist');
+on('groups:list', function (p) {
+  const sessionId = (p && p.sessionId) || 'default';
+  const list = groupAllowlist.getGroups(sessionId);
+  rawSend('groups:list', { sessionId, groups: list });
+});
+
+on('groups:sync', async function (p) {
+  const sessionId = (p && p.sessionId) || 'default';
+  let sock = null;
+  try {
+    const mainBot = require('./index');
+    if (mainBot && typeof mainBot.getSocket === 'function') {
+      sock = mainBot.getSocket(sessionId);
+    }
+  } catch (_) {}
+  const list = await groupAllowlist.syncSessionGroups(sessionId, sock);
+  rawSend('groups:synced', { sessionId, groups: list });
+});
+
+on('groups:set', function (p) {
+  const { sessionId = 'default', groupJid, enabled } = p || {};
+  groupAllowlist.setGroupAuthorized(sessionId, groupJid, enabled);
+  rawSend('groups:updated', { sessionId, groupJid, enabled });
+});
+
+on('modules:group:set', function (p) {
+  const { sessionId = 'default', moduleId, groupJid, enabled } = p || {};
+  groupAllowlist.setModuleAuthorizedForGroup(sessionId, moduleId, groupJid, enabled);
+  rawSend('modules:group:updated', { sessionId, moduleId, groupJid, enabled });
+});
+
 function safeRmDir(p) {
   try {
     if (typeof fs.rmSync === 'function') fs.rmSync(p, { recursive: true, force: true });

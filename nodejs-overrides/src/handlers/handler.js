@@ -131,6 +131,15 @@ async function onMessage(sock, sessionId, msg, config = {}) {
 
   // 2. Identification de l'expediteur reel + mode de CETTE session
   const sender = resolveSender(sock, msg);
+
+  // Phase 20 : Middleware centralise d'autorisation des groupes (Allowlist)
+  if (sender.isGroup) {
+    const { isGroupAuthorized } = require('../lib/group-allowlist');
+    if (!isGroupAuthorized(sessionId, sender.chatJid)) {
+      return; // Groupe non autorise -> Ignore
+    }
+  }
+
   const mode = modeOf(sessionId);
   const sessionNumber = digits(sessionId);
 
