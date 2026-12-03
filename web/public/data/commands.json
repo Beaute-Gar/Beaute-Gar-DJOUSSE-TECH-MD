@@ -1,7 +1,7 @@
 {
   "generatedFrom": "src/commandes",
-  "registry": 196,
-  "aliases": 136,
+  "registry": 209,
+  "aliases": 150,
   "categories": 12,
   "partial": false,
   "commands": [
@@ -97,6 +97,18 @@
       "description": "Affiche la fiche d’un membre"
     },
     {
+      "name": "repo",
+      "aliases": [
+        "script",
+        "source"
+      ],
+      "category": 1,
+      "categorySlug": "general",
+      "access": "public",
+      "accessConfirmed": true,
+      "description": "Affiche les infos du dépôt/projet du bot"
+    },
+    {
       "name": "runtime",
       "aliases": [],
       "category": 1,
@@ -163,15 +175,6 @@
       "description": "Publier un statut (texte, ou répondre à une image/vidéo)"
     },
     {
-      "name": "uptime",
-      "aliases": [],
-      "category": 1,
-      "categorySlug": "general",
-      "access": "public",
-      "accessConfirmed": true,
-      "description": "Temps de fonctionnement"
-    },
-    {
       "name": "admins",
       "aliases": [],
       "category": 2,
@@ -188,6 +191,18 @@
       "access": "admin",
       "accessConfirmed": true,
       "description": "Rétrograde un admin"
+    },
+    {
+      "name": "gcfullpp",
+      "aliases": [
+        "fullgcpp",
+        "setgcpp"
+      ],
+      "category": 2,
+      "categorySlug": "groupe",
+      "access": "public",
+      "accessConfirmed": true,
+      "description": "Met la photo du groupe en plein format"
     },
     {
       "name": "getjid",
@@ -222,6 +237,18 @@
       "access": "public",
       "accessConfirmed": true,
       "description": "Mention invisible de tous les membres"
+    },
+    {
+      "name": "invite",
+      "aliases": [
+        "gclink",
+        "invitelink"
+      ],
+      "category": 2,
+      "categorySlug": "groupe",
+      "access": "public",
+      "accessConfirmed": true,
+      "description": "Envoie le lien d’invitation du groupe"
     },
     {
       "name": "kick",
@@ -666,6 +693,18 @@
       "description": "Mix deux emojis"
     },
     {
+      "name": "qc",
+      "aliases": [
+        "quote",
+        "quotly"
+      ],
+      "category": 4,
+      "categorySlug": "sticker-media",
+      "access": "public",
+      "accessConfirmed": true,
+      "description": "Crée un sticker citation (quote card)"
+    },
+    {
       "name": "readqr",
       "aliases": [],
       "category": 4,
@@ -788,13 +827,15 @@
     {
       "name": "vv",
       "aliases": [
-        "viewonce"
+        "viewonce",
+        "vv2",
+        "vv3"
       ],
       "category": 4,
       "categorySlug": "sticker-media",
       "access": "owner",
       "accessConfirmed": true,
-      "description": "Récupère une photo, vidéo ou audio en vue unique"
+      "description": "Récupère un média envoyé en vue unique"
     },
     {
       "name": "wallpaper",
@@ -853,6 +894,18 @@
       "access": "public",
       "accessConfirmed": true,
       "description": "Affiche la date actuelle"
+    },
+    {
+      "name": "fetch",
+      "aliases": [
+        "curl",
+        "get"
+      ],
+      "category": 5,
+      "categorySlug": "outils",
+      "access": "public",
+      "accessConfirmed": true,
+      "description": "Récupère le contenu d’une URL (texte/JSON)"
     },
     {
       "name": "md5",
@@ -1131,6 +1184,18 @@
       "description": "Fait un compliment aléatoire"
     },
     {
+      "name": "couplepp",
+      "aliases": [
+        "couple",
+        "ppcouple"
+      ],
+      "category": 7,
+      "categorySlug": "fun",
+      "access": "public",
+      "accessConfirmed": true,
+      "description": "Envoie deux photos de couple aléatoires"
+    },
+    {
       "name": "dice",
       "aliases": [
         "de"
@@ -1315,6 +1380,17 @@
       "description": "Choix entre deux options"
     },
     {
+      "name": "waifu",
+      "aliases": [
+        "neko"
+      ],
+      "category": 7,
+      "categorySlug": "fun",
+      "access": "public",
+      "accessConfirmed": true,
+      "description": "Envoie une image waifu/anime aléatoire"
+    },
+    {
       "name": "wouldyou",
       "aliases": [],
       "category": 7,
@@ -1410,7 +1486,7 @@
       "categorySlug": "recherche",
       "access": "public",
       "accessConfirmed": true,
-      "description": "Dernières actualités (GNews, repli RSS)"
+      "description": "Dernières actualités (GNews/Webz, repli RSS)"
     },
     {
       "name": "npm",
@@ -1445,7 +1521,7 @@
       "categorySlug": "recherche",
       "access": "public",
       "accessConfirmed": true,
-      "description": "Pronostics et cotes des matchs de football du jour"
+      "description": "10 coupons football valides : probabilité > 50% et cote > 1.50"
     },
     {
       "name": "wiki",
@@ -1479,6 +1555,26 @@
       "description": "Recherche des vidéos YouTube"
     },
     {
+      "name": "alwaysonline",
+      "aliases": [
+        "online"
+      ],
+      "category": 9,
+      "categorySlug": "owner",
+      "access": "owner",
+      "accessConfirmed": true,
+      "description": "Garde la présence du bot en ligne (on/off)"
+    },
+    {
+      "name": "anticall",
+      "aliases": [],
+      "category": 9,
+      "categorySlug": "owner",
+      "access": "owner",
+      "accessConfirmed": true,
+      "description": "Rejette automatiquement les appels entrants (on/off)"
+    },
+    {
       "name": "autoreact",
       "aliases": [],
       "category": 9,
@@ -1495,6 +1591,28 @@
       "access": "owner",
       "accessConfirmed": true,
       "description": "Active/désactive la lecture automatique"
+    },
+    {
+      "name": "autorecording",
+      "aliases": [
+        "recording"
+      ],
+      "category": 9,
+      "categorySlug": "owner",
+      "access": "owner",
+      "accessConfirmed": true,
+      "description": "Active/désactive l’indicateur \"enregistrement audio\" (on/off)"
+    },
+    {
+      "name": "autotyping",
+      "aliases": [
+        "typing"
+      ],
+      "category": 9,
+      "categorySlug": "owner",
+      "access": "owner",
+      "accessConfirmed": true,
+      "description": "Active/désactive l’indicateur \"en train d’écrire\" (on/off)"
     },
     {
       "name": "autoview",
@@ -1544,6 +1662,17 @@
       "description": "Exécute une commande système (danger)"
     },
     {
+      "name": "fullpp",
+      "aliases": [
+        "setfullpp"
+      ],
+      "category": 9,
+      "categorySlug": "owner",
+      "access": "owner",
+      "accessConfirmed": true,
+      "description": "Met une photo de profil complète (sans crop)"
+    },
+    {
       "name": "health",
       "aliases": [],
       "category": 9,
@@ -1551,6 +1680,15 @@
       "access": "owner",
       "accessConfirmed": true,
       "description": "Santé du bot (mémoire, uptime, sessions)"
+    },
+    {
+      "name": "join",
+      "aliases": [],
+      "category": 9,
+      "categorySlug": "owner",
+      "access": "owner",
+      "accessConfirmed": true,
+      "description": "Fait rejoindre un groupe via lien d’invitation"
     },
     {
       "name": "public",
@@ -1672,6 +1810,17 @@
       "access": "owner",
       "accessConfirmed": true,
       "description": "Débloque un contact"
+    },
+    {
+      "name": "updater",
+      "aliases": [
+        "update"
+      ],
+      "category": 9,
+      "categorySlug": "owner",
+      "access": "owner",
+      "accessConfirmed": true,
+      "description": "Vérifie/met à jour le bot depuis git (owner)"
     },
     {
       "name": "afk",

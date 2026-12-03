@@ -1,29 +1,99 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="dark light"><meta name="theme-color" content="#2ecc71">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#070b14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5f8fd" media="(prefers-color-scheme: light)">
   <title>Questions fréquentes — DJOUSSE TECH MD</title>
-  <meta name="description" content="Réponses sur les risques WhatsApp, les boutons, la modération, les données IA, l’effacement des données et l’hébergement de DJOUSSE TECH MD.">
+  <meta name="description" content="Réponses sur le jumelage, les risques WhatsApp, les boutons texte, la modération, les données IA, l’effacement des données et l’hébergement de DJOUSSE TECH MD.">
   <link rel="canonical" href="https://beaute-gar-djousse-tech-md-web.vercel.app/faq.html">
-  <meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Questions fréquentes — DJOUSSE TECH MD"><meta property="og:description" content="Les réponses pratiques avant d’installer ou d’utiliser DJOUSSE TECH MD."><meta property="og:url" content="https://beaute-gar-djousse-tech-md-web.vercel.app/faq.html"><meta property="og:site_name" content="DJOUSSE TECH MD"><meta property="og:image" content="https://beaute-gar-djousse-tech-md-web.vercel.app/assets/og-image.png"><meta property="og:image:alt" content="Aperçu du site DJOUSSE TECH MD">
-  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Questions fréquentes — DJOUSSE TECH MD"><meta name="twitter:description" content="FAQ du bot WhatsApp DJOUSSE TECH MD."><meta name="twitter:image" content="https://beaute-gar-djousse-tech-md-web.vercel.app/assets/og-image.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Questions fréquentes — DJOUSSE TECH MD">
+  <meta property="og:description" content="Les réponses pratiques avant d’installer ou d’utiliser DJOUSSE TECH MD.">
+  <meta property="og:url" content="https://beaute-gar-djousse-tech-md-web.vercel.app/faq.html">
+  <meta property="og:site_name" content="DJOUSSE TECH MD">
+  <meta property="og:image" content="https://beaute-gar-djousse-tech-md-web.vercel.app/assets/og-image.png">
+  <meta property="og:image:alt" content="Aperçu du site DJOUSSE TECH MD">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Questions fréquentes — DJOUSSE TECH MD">
+  <meta name="twitter:description" content="FAQ du bot WhatsApp DJOUSSE TECH MD.">
+  <meta name="twitter:image" content="https://beaute-gar-djousse-tech-md-web.vercel.app/assets/og-image.png">
   <link rel="icon" href="./favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
-  <link rel="manifest" href="./site.webmanifest"><link rel="manifest" href="./manifest.webmanifest">
+  <link rel="manifest" href="./site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap">
   <script src="./js/theme-init.js"></script>
-  <link rel="stylesheet" href="./css/tokens.css"><link rel="stylesheet" href="./css/base.css"><link rel="stylesheet" href="./css/components.css"><script src="./js/config.js"></script>
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <script src="./js/config.js"></script>
   <script type="module" src="./js/main.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Le bot peut-il être banni ?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Le mode Baileys n’est pas un canal officiel : WhatsApp peut restreindre un compte jugé abusif. Aucune garantie ne s’applique à ce mode. Pour un usage professionnel à grande échelle, le canal officiel est l’API WhatsApp Cloud de Meta, avec ses propres règles et sa validation." }
+      },
+      {
+        "@type": "Question",
+        "name": "Faut-il un compte WhatsApp Business ?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Non : Baileys fonctionne avec un compte WhatsApp classique. Un numéro secondaire est fortement conseillé pour isoler l’instance du bot. Passer par l’API officielle de Meta impose en revanche un compte WhatsApp Business." }
+      },
+      {
+        "@type": "Question",
+        "name": "Pourquoi le bot n’a-t-il pas de boutons natifs ?",
+        "acceptedAnswer": { "@type": "Answer", "text": "C’est un choix de compatibilité : le menu fonctionne avec des messages texte et des chiffres, y compris sur les anciens clients WhatsApp. Tape .menu, puis réponds par le numéro de catégorie." }
+      },
+      {
+        "@type": "Question",
+        "name": "Pourquoi le bot ne répond-il plus dans un chat ?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Trois causes possibles : le bot est en mode privé (seul le propriétaire peut commander), la session WhatsApp n’est plus connectée, ou plusieurs comptes du bot sont présents dans ce groupe — un seul répond volontairement pour éviter les doublons. Le propriétaire rouvre l’accès à tous avec .public." }
+      },
+      {
+        "@type": "Question",
+        "name": "Pourquoi le bot ne supprime-t-il pas les messages ?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Sans rôle administrateur, le bot peut prévenir mais ne peut pas faire taire ou supprimer un message côté serveur. Il faut promouvoir le bot administrateur du groupe ; c’est une limite de WhatsApp." }
+      },
+      {
+        "@type": "Question",
+        "name": "Comment effacer mes données locales ?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Supprime les dossiers storage/sessions/, storage/database/ et storage/logs/. Effacer la session impose une nouvelle authentification par code d’appairage. Les données du bot sont sous la responsabilité de la personne qui héberge l’instance." }
+      },
+      {
+        "@type": "Question",
+        "name": "Quelles données peuvent être envoyées à l’IA ?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Les données nécessaires au traitement de la demande peuvent être transmises au fournisseur configuré : Anthropic, Google Gemini, Groq ou, en dernier recours, OpenRouter et Pollinations. N’envoie jamais volontairement mots de passe, clés privées, tokens, codes bancaires ou documents confidentiels inutiles. Consulte les politiques de ces fournisseurs." }
+      },
+      {
+        "@type": "Question",
+        "name": "Puis-je l’héberger gratuitement ?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Certains hébergeurs proposent un niveau gratuit, mais il peut ne pas fournir de disque persistant ou interrompre le worker. Sans persistance pour storage/sessions/ et storage/database/, un redémarrage peut imposer un réappairage. Le site peut être hébergé statiquement ; le worker WhatsApp doit tourner séparément et de façon persistante." }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
-<a class="skip-link" href="#contenu">Aller au contenu</a>
-<header class="site-header">
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="./index.html" aria-label="DJOUSSE TECH MD, accueil">
-        <img src="./assets/logo.png" width="38" height="38" alt="">
-        <span class="brand-name">DJOUSSE TECH<small>ASSISTANT WHATSAPP TEXTE</small></span>
+      <a class="brand" href="./index.html">
+        <span class="brand-mark"><img src="./assets/logo.png" width="40" height="40" alt=""></span>
+        <span class="brand-name">DJOUSSE TECH<small>WHATSAPP AUTOMATION</small></span>
       </a>
-      <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="navigation" aria-label="Ouvrir le menu">☰</button>
       <nav class="site-nav" id="navigation" data-site-nav data-open="false" aria-label="Navigation principale">
         <a href="./commandes.html">Commandes</a>
         <a href="./connexion.html">Connexion</a>
@@ -32,38 +102,245 @@
         <a href="./faq.html">FAQ</a>
       </nav>
       <div class="header-actions">
-        <button class="icon-button" type="button" data-theme-toggle aria-label="Activer le thème clair" title="Changer de thème"><span data-theme-icon aria-hidden="true">☼</span></button>
-        <a class="github-link" data-link="github" href="https://github.com/Beaute-Gar/Beaute-Gar-DJOUSSE-TECH-MD" aria-label="Ouvrir le dépôt GitHub de DJOUSSE TECH MD">
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Activer le thème clair" title="Passer au thème clair"><span data-theme-icon aria-hidden="true">☼</span></button>
+        <a class="github-link" data-link="github" href="https://github.com/Beaute-Gar/Beaute-Gar-DJOUSSE-TECH-MD" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir le dépôt GitHub (nouvel onglet)">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.12.08 1.72 1.15 1.72 1.15 1 .1.83 2.02 3.25 1.54.1-.73.4-1.22.7-1.5-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.24 1.16-3.03-.12-.28-.5-1.44.11-3 0 0 .95-.3 3.08 1.16a10.7 10.7 0 0 1 5.6 0c2.13-1.45 3.08-1.16 3.08-1.16.61 1.56.23 2.72.11 3 .72.79 1.16 1.8 1.16 3.03 0 4.32-2.64 5.27-5.15 5.55.4.35.75 1.03.75 2.08v3.08c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span>
         </a>
+        <a class="button button--primary header-cta" href="./connexion.html" data-track-cta="header-connect">Connecter un numéro</a>
       </div>
+      <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="navigation" aria-label="Ouvrir le menu">
+        <span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
     </div>
   </header>
-<main id="contenu">
-  <section class="page-hero"><div class="container"><span class="eyebrow">Aide rapide</span><h1>Questions fréquentes.</h1><p class="lead">Des réponses directes sur les limites du bot, la connexion, les données et l’hébergement.</p></div></section>
-  <section class="container section--compact"><div class="faq-list">
-    <details><summary>Le bot peut-il être banni ?</summary><div class="faq-answer"><p>Le mode Baileys n’est pas un canal officiel : WhatsApp peut restreindre un compte jugé abusif. Aucune garantie ne s’applique à ce mode. Pour un usage professionnel à grande échelle, le canal officiel est l’API WhatsApp Cloud de Meta, avec ses propres règles et sa validation.</p></div></details>
-    <details><summary>Faut-il un compte WhatsApp Business ?</summary><div class="faq-answer"><p>Non : Baileys fonctionne avec un compte WhatsApp classique. Un numéro secondaire est fortement conseillé pour isoler l’instance du bot. Passer par l’API officielle de Meta impose en revanche un compte WhatsApp Business.</p></div></details>
-    <details><summary>Pourquoi le bot n’a-t-il pas de boutons natifs ?</summary><div class="faq-answer"><p>C’est un choix de compatibilité : le menu fonctionne avec des messages texte et des chiffres, y compris sur les anciens clients WhatsApp. Tape <code>.menu</code>, puis réponds par le numéro de catégorie.</p></div></details>
-    <details><summary>Pourquoi le bot ne répond-il plus dans un chat ?</summary><div class="faq-answer"><p>Trois causes possibles : le bot est en mode privé (seul le propriétaire peut commander), la session WhatsApp n’est plus connectée, ou plusieurs comptes du bot sont présents dans ce groupe — un seul répond volontairement pour éviter les doublons. Le propriétaire rouvre l’accès à tous avec <code>.public</code>.</p></div></details>
-    <details><summary>Pourquoi le bot ne supprime-t-il pas les messages ?</summary><div class="faq-answer"><p>Sans rôle administrateur, le bot peut prévenir mais ne peut pas faire taire ou supprimer un message côté serveur. Il faut promouvoir le bot administrateur du groupe; c’est une limite de WhatsApp.</p></div></details>
-    <details><summary>Comment effacer mes données locales ?</summary><div class="faq-answer"><p>Supprime les dossiers <code>storage/sessions/</code>, <code>storage/database/</code> et <code>storage/logs/</code>. Effacer la session impose une nouvelle authentification par code d’appairage. Les données du bot sont sous la responsabilité de la personne qui héberge l’instance.</p></div></details>
-    <details><summary>Quelles données peuvent être envoyées à l’IA ?</summary><div class="faq-answer"><p>Les données nécessaires au traitement de la demande peuvent être transmises au fournisseur configuré : Anthropic, Google Gemini, Groq ou, en dernier recours, OpenRouter et Pollinations. N’envoie jamais volontairement mots de passe, clés privées, tokens, codes bancaires ou documents confidentiels inutiles. Consulte les politiques de ces fournisseurs.</p></div></details>
-    <details><summary>Puis-je l’héberger gratuitement ?</summary><div class="faq-answer"><p>Certains hébergeurs proposent un niveau gratuit, mais il peut ne pas fournir de disque persistant ou interrompre le worker. Sans persistance pour <code>storage/sessions/</code> et <code>storage/database/</code>, un redémarrage peut imposer un réappairage. Le site peut être hébergé statiquement; le worker WhatsApp doit tourner séparément et de façon persistante.</p></div></details>
-  </div></section>
-</main>
-<footer class="site-footer"><div class="container footer-grid">
-    <p class="footer-copy"><strong>DJOUSSE TECH MD</strong> · Édité par DJOUSSE TECH · Licence MIT<br><span data-site-tagline>Des solutions fiables pour un avenir sans limites</span> · Projet indépendant, non affilié à WhatsApp ou Meta. <span data-attribution>Créé par Djousse Uriel</span></p>
-    <nav class="footer-links" aria-label="Liens de pied de page">
-      <a href="./politique-de-confidentialite.html">Confidentialité</a>
-      <a href="./conditions-generales.html">Conditions</a>
-      <a href="./mentions-legales.html">Mentions légales</a>
-      <a href="./politique.html">Utilisation responsable</a>
-      <a href="./securite.html">Sécurité</a>
-      <a href="./faq.html">FAQ</a>
-      <a href="#" data-manage-cookies>Gérer les cookies</a>
-    </nav>
-  </div></footer>
+
+  <main id="contenu">
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="./index.html">Accueil</a><span aria-hidden="true">/</span><span aria-current="page">FAQ</span></nav>
+        <span class="eyebrow">Aide rapide</span>
+        <h1>Questions fréquentes.</h1>
+        <p class="lead">Des réponses directes sur les limites du bot, la connexion, les données et l’hébergement. Filtre par thème ou cherche un mot-clé.</p>
+        <div class="hero-actions">
+          <a class="button button--primary" href="./connexion.html">Jumeler un numéro</a>
+          <a class="button" href="./installation.html">Lire l’installation</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="container section--compact">
+      <div class="faq-toolbar">
+        <div class="field">
+          <label for="faq-search">Rechercher dans la FAQ</label>
+          <div class="search-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+            <input class="input" id="faq-search" type="search" placeholder="Ex. hébergement, code, données…" autocomplete="off" data-faq-search>
+          </div>
+        </div>
+        <div class="badge badge--accent">Réponses issues de la documentation</div>
+      </div>
+
+      <div class="faq-filters" aria-label="Filtrer la FAQ par thème">
+        <button class="chip is-active" type="button" data-faq-filter="all" aria-pressed="true">Tout</button>
+        <button class="chip" type="button" data-faq-filter="connexion" aria-pressed="false">Jumelage</button>
+        <button class="chip" type="button" data-faq-filter="securite" aria-pressed="false">Sécurité</button>
+        <button class="chip" type="button" data-faq-filter="donnees" aria-pressed="false">Données</button>
+        <button class="chip" type="button" data-faq-filter="technique" aria-pressed="false">Technique</button>
+        <button class="chip" type="button" data-faq-filter="utilisation" aria-pressed="false">Utilisation</button>
+      </div>
+
+      <div class="faq-list" data-faq-list>
+        <h2 class="faq-category-label" data-faq-group="connexion">Jumelage</h2>
+
+        <details data-faq-item data-category="connexion">
+          <summary>Comment obtenir un code de jumelage ?</summary>
+          <div class="faq-answer">
+            <p>Ouvre la page <a href="./connexion.html">Connexion</a>, choisis l’indicatif du pays, saisis ton numéro et accepte la politique de confidentialité. Le code à huit caractères s’affiche si le worker WhatsApp est en ligne et prêt. Sinon, le propriétaire peut le lire dans la console ou les logs du worker.</p>
+          </div>
+        </details>
+
+        <details data-faq-item data-category="connexion">
+          <summary>Que faire si le code de jumelage a expiré ?</summary>
+          <div class="faq-answer">
+            <p>Demande un nouveau code : l’ancien n’est plus valable. Le compte à rebours affiché sur la page indique le temps restant. Saisis le code immédiatement dans WhatsApp via <strong>Appareils connectés → Connecter un appareil → Associer avec un numéro de téléphone</strong>.</p>
+          </div>
+        </details>
+
+        <details data-faq-item data-category="connexion">
+          <summary>Pourquoi le formulaire refuse-t-il mon numéro ?</summary>
+          <div class="faq-answer">
+            <p>Le numéro complet, indicatif inclus, doit contenir entre 8 et 15 chiffres. Une session déjà enregistrée sur le bot ne peut pas être remplacée depuis le formulaire (HTTP 409) : le propriétaire doit utiliser <code>.sessions</code> côté bot ou retirer l’ancienne session.</p>
+          </div>
+        </details>
+
+        <h2 class="faq-category-label" data-faq-group="securite">Sécurité</h2>
+
+        <details data-faq-item data-category="securite">
+          <summary>Le bot peut-il être banni ?</summary>
+          <div class="faq-answer">
+            <p>Le mode Baileys n’est pas un canal officiel : WhatsApp peut restreindre un compte jugé abusif. Aucune garantie ne s’applique à ce mode. Pour un usage professionnel à grande échelle, le canal officiel est l’API WhatsApp Cloud de Meta, avec ses propres règles et sa validation.</p>
+          </div>
+        </details>
+
+        <details data-faq-item data-category="securite">
+          <summary>Pourquoi le bot ne supprime-t-il pas les messages ?</summary>
+          <div class="faq-answer">
+            <p>Sans rôle administrateur, le bot peut prévenir mais ne peut pas faire taire ou supprimer un message côté serveur. Il faut promouvoir le bot administrateur du groupe ; c’est une limite de WhatsApp.</p>
+          </div>
+        </details>
+
+        <details data-faq-item data-category="securite">
+          <summary>Quel numéro utiliser pour le bot ?</summary>
+          <div class="faq-answer">
+            <p>Un numéro WhatsApp secondaire est fortement conseillé pour isoler l’instance du bot. Une session déjà enregistrée ne doit pas être remplacée par une autre instance : un seul déploiement actif par numéro.</p>
+          </div>
+        </details>
+
+        <h2 class="faq-category-label" data-faq-group="donnees">Données</h2>
+
+        <details data-faq-item data-category="donnees">
+          <summary>Comment effacer mes données locales ?</summary>
+          <div class="faq-answer">
+            <p>Supprime les dossiers <code>storage/sessions/</code>, <code>storage/database/</code> et <code>storage/logs/</code>. Effacer la session impose une nouvelle authentification par code d’appairage. Les données du bot sont sous la responsabilité de la personne qui héberge l’instance.</p>
+          </div>
+        </details>
+
+        <details data-faq-item data-category="donnees">
+          <summary>Quelles données peuvent être envoyées à l’IA ?</summary>
+          <div class="faq-answer">
+            <p>Les données nécessaires au traitement de la demande peuvent être transmises au fournisseur configuré : Anthropic, Google Gemini, Groq ou, en dernier recours, OpenRouter et Pollinations. N’envoie jamais volontairement mots de passe, clés privées, tokens, codes bancaires ou documents confidentiels inutiles. Consulte les politiques de ces fournisseurs.</p>
+          </div>
+        </details>
+
+        <details data-faq-item data-category="donnees">
+          <summary>Le site enregistre-t-il mon numéro ?</summary>
+          <div class="faq-answer">
+            <p>Le site ne sauvegarde pas le numéro dans le navigateur. Le numéro est transmis au service de jumelage pour générer le code. La politique de confidentialité décrit les catégories de données, les finalités et les droits applicables.</p>
+          </div>
+        </details>
+
+        <h2 class="faq-category-label" data-faq-group="technique">Technique</h2>
+
+        <details data-faq-item data-category="technique">
+          <summary>Faut-il un compte WhatsApp Business ?</summary>
+          <div class="faq-answer">
+            <p>Non : Baileys fonctionne avec un compte WhatsApp classique. Un numéro secondaire est fortement conseillé pour isoler l’instance du bot. Passer par l’API officielle de Meta impose en revanche un compte WhatsApp Business.</p>
+          </div>
+        </details>
+
+        <details data-faq-item data-category="technique">
+          <summary>Pourquoi le bot n’a-t-il pas de boutons natifs ?</summary>
+          <div class="faq-answer">
+            <p>C’est un choix de compatibilité : le menu fonctionne avec des messages texte et des chiffres, y compris sur les anciens clients WhatsApp. Tape <code>.menu</code>, puis réponds par le numéro de catégorie.</p>
+          </div>
+        </details>
+
+        <details data-faq-item data-category="technique">
+          <summary>Pourquoi le bot ne répond-il plus dans un chat ?</summary>
+          <div class="faq-answer">
+            <p>Trois causes possibles : le bot est en mode privé (seul le propriétaire peut commander), la session WhatsApp n’est plus connectée, ou plusieurs comptes du bot sont présents dans ce groupe — un seul répond volontairement pour éviter les doublons. Le propriétaire rouvre l’accès à tous avec <code>.public</code>.</p>
+          </div>
+        </details>
+
+        <details data-faq-item data-category="technique">
+          <summary>Puis-je l’héberger gratuitement ?</summary>
+          <div class="faq-answer">
+            <p>Certains hébergeurs proposent un niveau gratuit, mais il peut ne pas fournir de disque persistant ou interrompre le worker. Sans persistance pour <code>storage/sessions/</code> et <code>storage/database/</code>, un redémarrage peut imposer un réappairage. Le site peut être hébergé statiquement ; le worker WhatsApp doit tourner séparément et de façon persistante.</p>
+          </div>
+        </details>
+
+        <details data-faq-item data-category="technique">
+          <summary>Où trouver la liste des commandes ?</summary>
+          <div class="faq-answer">
+            <p>La page <a href="./commandes.html">Catalogue des commandes</a> liste le registre réellement chargé par le bot, avec recherche, filtres par catégorie et niveau d’accès. Dans WhatsApp, tape <code>.menu</code> pour obtenir le menu numéroté.</p>
+          </div>
+        </details>
+
+        <h2 class="faq-category-label" data-faq-group="utilisation">Utilisation</h2>
+
+        <details data-faq-item data-category="utilisation">
+          <summary>Le bot est-il affilié à WhatsApp ou Meta ?</summary>
+          <div class="faq-answer">
+            <p>Non. DJOUSSE TECH MD est un projet indépendant, non développé, détenu ou officiellement approuvé par WhatsApp ou Meta. « WhatsApp » et « Meta » appartiennent à leurs propriétaires respectifs. Le projet utilise Baileys, une bibliothèque tierce.</p>
+          </div>
+        </details>
+
+        <details data-faq-item data-category="utilisation">
+          <summary>Quels usages sont interdits ?</summary>
+          <div class="faq-answer">
+            <p>Le spam, le harcèlement, la surveillance abusive, l’usurpation, la fraude, les logiciels malveillants et les attaques informatiques sont interdits. La <a href="./politique.html">politique d’utilisation responsable</a> détaille ces règles et les risques associés.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="faq-empty" data-faq-empty hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+        <strong>Aucune question ne correspond.</strong>
+        <span>Essaie un autre mot-clé ou réinitialise les filtres.</span>
+        <button class="button button--sm" type="button" data-faq-reset style="margin-top:14px">Réinitialiser</button>
+      </div>
+
+      <div class="panel panel--highlight" style="margin-top:32px">
+        <div class="split" style="gap:20px">
+          <div style="max-width:620px">
+            <span class="eyebrow eyebrow--plain">Besoin d’un détail technique ?</span>
+            <h2 style="margin-bottom:6px">La documentation va plus loin.</h2>
+            <p class="muted">Prérequis, configuration <code>.env</code>, démarrage, PM2 et hébergement sont détaillés dans le guide d’installation.</p>
+          </div>
+          <div class="button-row">
+            <a class="button button--primary" href="./installation.html">Ouvrir l’installation</a>
+            <a class="button" href="./securite.html">Lire la sécurité</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <a class="footer-brand" href="./index.html"><span class="brand-mark"><img src="./assets/logo.png" width="34" height="34" alt=""></span> DJOUSSE TECH MD</a>
+          <p class="footer-copy">Assistant WhatsApp en texte, protections DJOUSSE GUARD, IA et outils pour les communautés francophones.</p>
+          <p class="footer-note">Projet indépendant, non affilié à WhatsApp ou Meta. Licence MIT. <span data-attribution>Créé par Djousse Uriel</span></p>
+          <div class="footer-badges"><span class="badge badge--success">MIT</span><span class="badge">Node.js ≥ 22</span></div>
+        </div>
+        <div class="footer-col">
+          <h3>Produit</h3>
+          <ul class="footer-links">
+            <li><a href="./commandes.html">Catalogue des commandes</a></li>
+            <li><a href="./connexion.html">Jumeler un numéro</a></li>
+            <li><a href="./installation.html">Installation</a></li>
+            <li><a href="./securite.html">Sécurité</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Ressources</h3>
+          <ul class="footer-links">
+            <li><a href="./faq.html">Questions fréquentes</a></li>
+            <li><a href="./installation.html#configuration">Configuration</a></li>
+            <li><a data-link="github" href="https://github.com/Beaute-Gar/Beaute-Gar-DJOUSSE-TECH-MD" target="_blank" rel="noopener noreferrer">Dépôt GitHub</a></li>
+            <li><a href="./securite.html#confidentialite">Données &amp; confidentialité</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Légal</h3>
+          <ul class="footer-links">
+            <li><a href="./politique-de-confidentialite.html">Confidentialité</a></li>
+            <li><a href="./conditions-generales.html">Conditions générales</a></li>
+            <li><a href="./mentions-legales.html">Mentions légales</a></li>
+            <li><a href="./politique.html">Utilisation responsable</a></li>
+            <li><a href="#" data-manage-cookies>Gérer les cookies</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 DJOUSSE TECH · Douala, Cameroun</span>
+        <span data-site-tagline>Des solutions fiables pour un avenir sans limites</span>
+      </div>
+    </div>
+  </footer>
+
   <script src="./js/consent.js" defer></script>
   <script src="./js/analytics.js" defer></script>
   <script src="./js/errors.js" defer></script>

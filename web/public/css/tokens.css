@@ -1,69 +1,177 @@
-@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap');
+
+/* ==========================================================================
+   DJOUSSE TECH MD — Design tokens
+   Direction : Premium Enterprise Technology / Modern SaaS / Developer UX
+   ========================================================================== */
 
 :root {
   color-scheme: dark;
-  --accent: #00d4ff;
-  --accent-2: #b300ff;
-  --whatsapp: #00d4ff;
-  --surface: rgba(20, 20, 25, 0.85);
-  --surface-raised: #1a1a22;
-  --warn: #f0b429;
-  --bg: #09090b;
-  --text: #e0e0e0;
-  --muted: #808080;
-  --border: rgba(0, 212, 255, 0.2);
-  --danger: #ff6b6b;
-  --focus: #00d4ff;
-  --btn-bg: #00d4ff;
-  --btn-text: #000000;
-  --shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
-  --radius: 12px;
-  --radius-sm: 9px;
-  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "Fira Code", ui-monospace, SFMono-Regular, Consolas, monospace;
-  --page-width: 1160px;
-  --header-height: 76px;
-  --ease: cubic-bezier(.2, .75, .25, 1);
+
+  /* Couleurs de marque */
+  --brand: #3b82f6;
+  --brand-strong: #2563eb;
+  --brand-bright: #60a5fa;
+  --brand-cyan: #22d3ee;
+  --brand-soft: rgb(59 130 246 / 12%);
+  --brand-softer: rgb(59 130 246 / 7%);
+  --brand-line: rgb(59 130 246 / 30%);
+
+  /* Surfaces */
+  --bg: #070b14;
+  --bg-elev: #0d1422;
+  --surface: #111c2e;
+  --surface-2: #17243a;
+  --surface-3: #1e2d46;
+  --surface-glass: rgb(13 20 34 / 78%);
+  --overlay: rgb(3 7 15 / 72%);
+
+  /* Texte */
+  --text: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-faint: #8494ab;
+  --text-inverse: #08111f;
+
+  /* Bordures */
+  --border: #263449;
+  --border-soft: rgb(148 163 184 / 12%);
+  --border-strong: #33465f;
+
+  /* États */
+  --success: #22c55e;
+  --success-soft: rgb(34 197 94 / 12%);
+  --warning: #f59e0b;
+  --warning-soft: rgb(245 158 11 / 12%);
+  --danger: #ef4444;
+  --danger-soft: rgb(239 68 68 / 12%);
+  --info: #38bdf8;
+  --info-soft: rgb(56 189 248 / 12%);
+
+  /* Alias historiques (compatibilité avec le balisage existant) */
+  --accent: var(--brand);
+  --accent-2: var(--brand-cyan);
+  --whatsapp: #25d366;
+  --surface-raised: var(--surface-2);
+  --warn: var(--warning);
+  --focus: #7cb2ff;
+  --btn-bg: var(--brand);
+  --btn-text: #ffffff;
+  --shadow: 0 24px 70px rgb(0 0 0 / 38%);
+
+  /* Rayons */
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 999px;
+
+  /* Ombres */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 24%);
+  --shadow-md: 0 12px 32px rgb(0 0 0 / 26%);
+  --shadow-lg: 0 28px 80px rgb(0 0 0 / 40%);
+  --shadow-brand: 0 18px 46px rgb(37 99 235 / 26%);
+
+  /* Typographie */
+  --font-display: "Manrope", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.2rem;
+  --text-xl: clamp(1.35rem, 2.2vw, 1.65rem);
+  --text-2xl: clamp(1.7rem, 3.4vw, 2.4rem);
+  --text-3xl: clamp(2.2rem, 5vw, 3.4rem);
+  --text-4xl: clamp(2.6rem, 7vw, 4.6rem);
+
+  /* Espacements */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* Structure */
+  --page-width: 1200px;
+  --page-narrow: 820px;
+  --header-height: 74px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 0.75, 0.25, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 140ms;
+  --duration: 220ms;
+  --duration-slow: 420ms;
+
+  /* Dégradés subtils */
+  --gradient-brand: linear-gradient(135deg, #60a5fa 0%, #3b82f6 45%, #22d3ee 100%);
+  --gradient-text: linear-gradient(120deg, #f8fafc 30%, #93c5fd 70%, #67e8f9 100%);
+  --gradient-surface: linear-gradient(160deg, rgb(23 36 58 / 86%), rgb(13 20 34 / 92%));
+
+  --focus-ring: 0 0 0 3px rgb(59 130 246 / 35%);
+  --header-blur: saturate(160%) blur(18px);
 }
 
-/* Palette unifiée (même couleurs que l'animation d'ouverture) */
-:root[data-theme="light"],
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --accent: #00d4ff;
-  --accent-2: #b300ff;
-  --whatsapp: #00d4ff;
-  --surface: rgba(20, 20, 25, 0.85);
-  --surface-raised: #1a1a22;
-  --warn: #f0b429;
-  --bg: #09090b;
-  --text: #e0e0e0;
-  --muted: #808080;
-  --border: rgba(0, 212, 255, 0.2);
-  --danger: #ff6b6b;
-  --focus: #00d4ff;
-  --btn-bg: #00d4ff;
-  --btn-text: #000000;
-  --shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+/* Thème clair — conservé et harmonisé */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --brand: #2563eb;
+  --brand-strong: #1d4ed8;
+  --brand-bright: #3b82f6;
+  --brand-cyan: #0891b2;
+  --brand-soft: rgb(37 99 235 / 10%);
+  --brand-softer: rgb(37 99 235 / 5%);
+  --brand-line: rgb(37 99 235 / 26%);
+
+  --bg: #f5f8fd;
+  --bg-elev: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f0f5fc;
+  --surface-3: #e5edf9;
+  --surface-glass: rgb(255 255 255 / 82%);
+  --overlay: rgb(15 23 42 / 42%);
+
+  --text: #0b1220;
+  --text-muted: #4b5b71;
+  --text-faint: #5f6f86;
+  --text-inverse: #ffffff;
+
+  --border: #d9e2ef;
+  --border-soft: rgb(15 23 42 / 8%);
+  --border-strong: #c3d2e6;
+
+  --success: #166534;
+  --success-soft: rgb(22 101 52 / 10%);
+  --warning: #b45309;
+  --warning-soft: rgb(180 83 9 / 10%);
+  --danger: #b91c1c;
+  --danger-soft: rgb(185 28 28 / 9%);
+  --info: #0369a1;
+  --info-soft: rgb(3 105 161 / 9%);
+
+  --focus: #2563eb;
+  --btn-text: #ffffff;
+  --shadow: 0 24px 60px rgb(15 23 42 / 12%);
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 8%);
+  --shadow-md: 0 14px 34px rgb(15 23 42 / 10%);
+  --shadow-lg: 0 32px 80px rgb(15 23 42 / 16%);
+  --shadow-brand: 0 18px 42px rgb(37 99 235 / 18%);
+
+  --gradient-text: linear-gradient(120deg, #0b1220 25%, #1d4ed8 72%, #0e7490 100%);
+  --gradient-surface: linear-gradient(160deg, #ffffff 0%, #f2f7ff 100%);
 }
 
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    color-scheme: dark;
-    --accent: #00d4ff;
-    --accent-2: #b300ff;
-    --whatsapp: #00d4ff;
-    --surface: rgba(20, 20, 25, 0.85);
-    --surface-raised: #1a1a22;
-    --warn: #f0b429;
-    --bg: #09090b;
-    --text: #e0e0e0;
-    --muted: #808080;
-    --border: rgba(0, 212, 255, 0.2);
-    --danger: #ff6b6b;
-    --focus: #00d4ff;
-    --btn-bg: #00d4ff;
-    --btn-text: #000000;
-    --shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
-  }
+@media (max-width: 860px) {
+  :root { --header-height: 66px; }
 }
