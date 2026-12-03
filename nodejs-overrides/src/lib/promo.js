@@ -6,6 +6,7 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const TIPS_URL = 'https://tipsaudit.com/api/v1/predictions';
 const FOTMOB_URL = 'https://www.fotmob.com/api/data/matches?date=';
 const DEFAULT_TZ = process.env.PROMO_TZ || 'Africa/Douala';
+const HAS_INTL = typeof Intl !== 'undefined' && typeof Intl.DateTimeFormat === 'function';
 const TTL = 3 * 60 * 1000;
 
 const cache = { tips: null, tipsAt: 0, fotmob: new Map() };
@@ -49,31 +50,53 @@ async function fetchFotmob(dateCompact, force = false) {
 }
 
 function dateInTz(date, tz = DEFAULT_TZ) {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit'
-  }).formatToParts(date);
-  const get = t => (parts.find(p => p.type === t) || {}).value;
-  return `${get('year')}-${get('month')}-${get('day')}`;
+  if (HAS_INTL) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(date);
+      const get = t => (parts.find(p => p.type === t) || {}).value;
+      return `${get('year')}-${get('month')}-${get('day')}`;
+    } catch (e) { /* fallback ci-dessous */ }
+  }
+  // Fallback sans Intl (runtime mobile) : Africa/Douala (UTC+1).
+  const d = new Date(date);
+  if (Number.isNaN(d.getTime())) return null;
+  const douala = new Date(d.getTime() + 3600000);
+  return douala.toISOString().slice(0, 10);
 }
 
 function timeInTz(date, tz = DEFAULT_TZ) {
-  try {
-    return new Intl.DateTimeFormat('fr-FR', {
-      timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false
-    }).format(date);
-  } catch (e) {
-    return new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', hour12: false }).format(date);
+  if (HAS_INTL) {
+    try {
+      return new Intl.DateTimeFormat('fr-FR', {
+        timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false
+      }).format(date);
+    } catch (e) { /* fallback ci-dessous */ }
+    try {
+      return new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', hour12: false }).format(date);
+    } catch (e) { /* fallback ci-dessous */ }
   }
+  // Fallback sans Intl (runtime mobile) : Africa/Douala (UTC+1).
+  const d = new Date(date);
+  if (Number.isNaN(d.getTime())) return '—';
+  const douala = new Date(d.getTime() + 3600000);
+  return `${String(douala.getUTCHours()).padStart(2, '0')}:${String(douala.getUTCMinutes()).padStart(2, '0')}`;
 }
 
 function dateLabelInTz(date, tz = DEFAULT_TZ) {
-  try {
-    return new Intl.DateTimeFormat('fr-FR', {
-      timeZone: tz, weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric'
-    }).format(date);
-  } catch (e) {
-    return date.toISOString().slice(0, 10);
+  if (HAS_INTL) {
+    try {
+      return new Intl.DateTimeFormat('fr-FR', {
+        timeZone: tz, weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric'
+      }).format(date);
+    } catch (e) { /* fallback ci-dessous */ }
   }
+  // Fallback sans Intl (runtime mobile) : Africa/Douala (UTC+1).
+  const d = new Date(date);
+  if (Number.isNaN(d.getTime())) return 'Date indisponible';
+  const douala = new Date(d.getTime() + 3600000);
+  return douala.toISOString().slice(0, 10);
 }
 
 function norm(s) {
@@ -88,7 +111,8 @@ function norm(s) {
 }
 
 function loose(a, b) {
-  return !!a && !!b && (a === b || a.includes(b) || b.includes(a));
+  // Comparaison exacte après normalisation : évite les faux positifs par sous-chaîne.
+  return Boolean(a && b && a === b);
 }
 
 function buildFotmobIndex(fotmobData) {
@@ -152,6 +176,7 @@ function smScoreNumber(value) {
     const goals = Number(value.goals);
     return Number.isFinite(goals) ? goals : null;
   }
+  if (value == null || value === '') return null;
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
 }
@@ -177,7 +202,8 @@ function parseSportmonksFixture(f) {
   const state = f.state || {};
   const stateText = `${state.name || ''} ${state.short_name || ''}`.toLowerCase().trim();
   const stateId = Number(f.state_id);
-  const started = stateId !== 1 && !/not started|\bns\b/.test(stateText);
+  const knownStarted = Number.isFinite(stateId) || Boolean(stateText);
+  const started = knownStarted && stateId !== 1 && !/not started|\bns\b/.test(stateText);
   const finished = stateId === 5 || /\b(ft|aet|pen|full time|finished)\b/.test(stateText);
   const cancelled = /(cancelled|postponed|abandoned|awarded)/.test(stateText);
 
@@ -194,14 +220,15 @@ function parseSportmonksFixture(f) {
 
   const kickoff = f.starting_at_timestamp
     ? new Date(Number(f.starting_at_timestamp) * 1000)
-    : (f.starting_at ? new Date(String(f.starting_at).replace(' ', 'T') + 'Z') : null);
+    : (f.starting_at ? new Date(String(f.starting_at).replace(' ', 'T')) : null);
+  const validKickoff = kickoff && !Number.isNaN(kickoff.getTime()) ? kickoff : null;
 
   return {
     fixtureId: f.id,
     league: (f.league && f.league.name) || 'Autres',
     home,
     away,
-    kickoff,
+    kickoff: validKickoff,
     score,
     minute,
     started,
@@ -352,9 +379,11 @@ function favorite(odds) {
 async function getTodayMatches({ tz = DEFAULT_TZ, force = false } = {}) {
   const now = new Date();
   const today = dateInTz(now, 'UTC');
-  const dateLabel = new Intl.DateTimeFormat('fr-FR', {
-    timeZone: 'UTC', weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric'
-  }).format(new Date(today + 'T12:00:00Z'));
+  const dateLabel = HAS_INTL
+    ? (function () { try { return new Intl.DateTimeFormat('fr-FR', {
+        timeZone: 'UTC', weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric'
+      }).format(new Date(today + 'T12:00:00Z')); } catch (e) { return today; } })()
+    : today;
 
   let tips = null;
   try { tips = await fetchTips(force); } catch (e) { tips = null; }
@@ -370,7 +399,7 @@ async function getTodayMatches({ tz = DEFAULT_TZ, force = false } = {}) {
         league: (e.league || 'Autres').trim(),
         home: e.home,
         away: e.away,
-        kickoff: e.timeTS ? new Date(e.timeTS) : new Date(now),
+        kickoff: e.timeTS ? new Date(e.timeTS) : null,
         odds: null,
         probs: null,
         tip: null,
@@ -388,7 +417,9 @@ async function getTodayMatches({ tz = DEFAULT_TZ, force = false } = {}) {
         url: null
       };
     });
-    matches.sort((a, b) => a.kickoff - b.kickoff);
+    matches.sort((a, b) =>
+      (a.kickoff ? a.kickoff.getTime() : Infinity) - (b.kickoff ? b.kickoff.getTime() : Infinity)
+    );
     return { date: today, tz, dateLabel, matches, fallback: true };
   }
 
@@ -648,7 +679,8 @@ async function mapLimit(items, limit, fn) {
       try { out[i] = await fn(arr[i], i); } catch (e) { out[i] = null; }
     }
   }
-  const n = Math.max(1, Math.min(limit, arr.length));
+  const requested = Number.isFinite(Number(limit)) ? Math.floor(Number(limit)) : 1;
+  const n = Math.max(1, Math.min(Math.max(1, requested), arr.length));
   await Promise.all(Array.from({ length: n }, worker));
   return out;
 }
@@ -814,7 +846,8 @@ async function getBetBetterPicks({ force = false, limit = 10 } = {}) {
         if (pick.locked || pick.leanOnly) return null;
         const prob = Number(pick.modelProbabilityPct);
         const odd = Number(pick.fairOdds);
-        if (!Number.isFinite(prob) || !Number.isFinite(odd)) return null;
+        if (!Number.isFinite(prob) || prob <= 0 || prob >= 100) return null;
+        if (!Number.isFinite(odd) || odd <= 1) return null;
         if (prob <= 50 || odd <= 1.5) return null;
 
         const kickoff = new Date(pick.gameTimeUtc);

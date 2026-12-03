@@ -130,29 +130,16 @@ const magenta = text => paint(text, ANSI.magenta);
 
 /* ─────────────── CADRES AU STYLE UNIQUE ─────────────── */
 
-const HAS_ICON_REGEX = /^[\s]*(?:[│┊|•✦\-*>✔✅❌⚠️💡📌👤📱🌍🎖️👑👥📊🏷️🆔📅📝🎬🎵🔢🌐🧠⚡🟢🔴🟡])|^[\u{1F300}-\u{1FAFF}]/u;
-
 /**
  * Boite au style ╭┄┄『 』┄❍ ... ╰┄┄┄┄┄┄┄┄┄┄┄┄⪼
- * Supporte les sauts de lignes et les emojis contextuels
+ * Word-wrap : 1ere ligne │✦, continuations │␣␣
  */
 const box = (heading, rows = []) => {
   const body = [];
   for (const r of rows) {
-    if (r === undefined || r === null) continue;
-    const str = String(r);
-    if (!str.trim()) {
-      body.push('│');
-      continue;
-    }
-    const wrapped = wrapText(str, 34);
+    const wrapped = wrapText(r, 32);
     wrapped.forEach((line, i) => {
-      const hasIcon = HAS_ICON_REGEX.test(line);
-      if (hasIcon) {
-        body.push(i === 0 ? `│ ${line}` : `│   ${line}`);
-      } else {
-        body.push(i === 0 ? `│✦ ${line}` : `│  ${line}`);
-      }
+      body.push(i === 0 ? `│✦ ${line}` : `│  ${line}`);
     });
   }
   return buildFrame(heading, body);
@@ -286,32 +273,13 @@ const signatureBox = () =>
 
 const renderNotice = (heading, lines) => {
   const body = [];
-  let icon = '✦';
-  let cleanHeading = heading;
-  if (heading === 'SUCCÈS') { icon = '✅'; cleanHeading = 'SUCCÈS'; }
-  else if (heading === 'ERREUR') { icon = '❌'; cleanHeading = 'ATTENTION'; }
-  else if (heading === 'INFO') { icon = '💡'; cleanHeading = 'GUIDE & INFO'; }
-
-  body.push('│');
   for (const line of lines) {
-    if (line === undefined || line === null) continue;
-    const str = String(line);
-    if (!str.trim()) {
-      body.push('│');
-      continue;
-    }
-    const wrapped = wrapText(str, 34);
+    const wrapped = wrapText(line, 32);
     wrapped.forEach((chunk, i) => {
-      const hasOwnIcon = HAS_ICON_REGEX.test(chunk);
-      if (hasOwnIcon) {
-        body.push(i === 0 ? `│ ${chunk}` : `│   ${chunk}`);
-      } else {
-        body.push(i === 0 ? `│ ${icon} ${chunk}` : `│   ${chunk}`);
-      }
+      body.push(i === 0 ? `│✦ ${chunk}` : `│  ${chunk}`);
     });
   }
-  body.push('│');
-  return buildFrame(cleanHeading, body);
+  return buildFrame(heading, body);
 };
 
 const renderInfo = lines => renderNotice('INFO', lines);

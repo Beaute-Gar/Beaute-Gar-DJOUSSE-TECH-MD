@@ -16,15 +16,16 @@ module.exports = {
     try {
       const mentions = m.message?.extendedTextMessage?.contextInfo?.mentionedJid || [];
       const quoted = m.message?.extendedTextMessage?.contextInfo?.participant;
+      const senderJid = m.key?.participant || from;
       
-      const myNumber = db.getSetting('botNumber');
-      const isMe = mentions.length === 0 && !quoted;
-      
-      let target = isMe ? (myNumber + '@s.whatsapp.net') : (mentions[0] || quoted);
+      const target = (mentions.length > 0 ? mentions[0] : quoted) || senderJid;
       
       if (!target) {
         return sock.sendMessage(from, { text: style.renderError(['Mentionnez quelqu\'un.']) });
       }
+
+      const myNumber = db.getSetting('botNumber');
+      const isMe = target === (myNumber ? (myNumber + '@s.whatsapp.net') : null) || target === sock.user?.id;
 
       let meta = null;
       if (isGroup(from)) {

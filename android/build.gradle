@@ -5,6 +5,8 @@ buildscript {
     repositories {
         google()
         mavenCentral()
+        // Miroir qui conserve encore l'artefact FFmpegKit original 6.0-2 (retire de Maven Central).
+        maven { url 'https://maven.aliyun.com/repository/central' }
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:8.7.2'
@@ -21,6 +23,8 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        // Conserve FFmpegKit original 6.0-2 (libwebp + libx264), absent de Maven Central.
+        maven { url 'https://maven.aliyun.com/repository/central' }
     }
 }
 

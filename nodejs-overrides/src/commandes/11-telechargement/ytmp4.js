@@ -83,12 +83,14 @@ module.exports = {
         '-y',
         '-i', rawInput,
         '-c:v', 'libx264',
+        '-preset', 'ultrafast',
+        '-crf', '26',
         '-pix_fmt', 'yuv420p',
         '-c:a', 'aac',
         '-b:a', '128k',
         '-movflags', '+faststart',
         outputMp4
-      ]);
+      ], 300000);
 
       const videoBuffer = fs.readFileSync(outputMp4);
       await sock.sendMessage(targetChat, {

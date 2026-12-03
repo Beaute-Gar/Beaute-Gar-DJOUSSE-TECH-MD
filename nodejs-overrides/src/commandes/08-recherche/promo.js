@@ -3,240 +3,142 @@
 const style = require('../../config/style');
 const {
   getTodayMatches,
-  getBetBetterPicks,
-  enrichWithRealOdds,
-  enrichWithSportmonksOdds,
   timeInTz,
   dateInTz,
   dateLabelInTz,
-  norm,
   DEFAULT_TZ
 } = require('../../lib/promo');
+const { attachSharp, blendProb } = require('../../lib/sharpOdds');
 
-const COUPON_COUNT = 10;
-const MIN_PROB = 0.50;
-const MIN_ODDS = 1.50;
-const STAKE = Math.max(100, parseInt(process.env.PROMO_STAKE || '1000', 10) || 1000);
+const MAX_MATCHES = Math.max(1, Math.min(50, Number(process.env.PROMO_MAX_MATCHES) || 20));
+const PICK_LABEL = { home: '1 (Domicile)', draw: 'X (Nul)', away: '2 (Extérieur)' };
 
-const PICK_KEY = { '1': 'home', X: 'draw', '2': 'away' };
-const PICK_LABEL = { '1': '1 (Domicile)', X: 'X (Nul)', '2': '2 (Extérieur)' };
-
-function fmtOdds(n) {
-  const v = Number(n);
-  return Number.isFinite(v) && v > 0 ? v.toFixed(2) : '-';
+function validProbability(value) {
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 && n <= 1 ? n : null;
 }
 
-function fmtMoney(value) {
-  const n = Math.max(0, Math.round(Number(value) || 0));
-  return new Intl.NumberFormat('fr-FR').format(n).replace(/[\u202f\u00a0]/g, ' ');
+function pct(value) {
+  const n = validProbability(value);
+  return n == null ? '—' : `${(n * 100).toFixed(1)}%`;
 }
 
-function fmtPct(value) {
-  const p = Number(value);
-  if (!Number.isFinite(p)) return '-';
-  const pct = p * 100;
-  if (pct > 0 && pct < 0.01) return '<0.01%';
-  return `${pct.toFixed(2)}%`;
-}
-
-function pickFromMatch(mt) {
-  const probs = mt.probs || {};
-  const entries = [
-    ['1', Number(probs.home)],
-    ['X', Number(probs.draw)],
-    ['2', Number(probs.away)]
-  ].filter(([, p]) => Number.isFinite(p) && p > 0 && p < 1);
-
-  if (entries.length) {
-    entries.sort((a, b) => b[1] - a[1]);
-    return { label: entries[0][0], prob: entries[0][1] };
+function getProbabilities(match) {
+  const model = match && match.probs && typeof match.probs === 'object' ? match.probs : {};
+  const market = match && match.sharp && match.sharp.probs ? match.sharp.probs : null;
+  const result = {};
+  for (const key of ['home', 'draw', 'away']) {
+    const p = blendProb(model[key], market && market[key]);
+    result[key] = validProbability(p);
   }
 
-  const fair = mt.odds || {};
-  const oddsEntries = [
-    ['1', Number(fair.home)],
-    ['X', Number(fair.draw)],
-    ['2', Number(fair.away)]
-  ].filter(([, o]) => Number.isFinite(o) && o > 1);
+  // Ne pas afficher de probabilités partielles comme si elles formaient un modèle complet.
+  if (Object.values(result).some(v => v == null)) return null;
+  const sum = result.home + result.draw + result.away;
+  if (!Number.isFinite(sum) || sum <= 0) return null;
 
-  if (!oddsEntries.length) return null;
-  oddsEntries.sort((a, b) => a[1] - b[1]);
-  const label = oddsEntries[0][0];
-  return { label, prob: 1 / oddsEntries[0][1] };
+  // Normalisation pour éviter les écarts d'arrondi entre sources.
+  return {
+    home: result.home / sum,
+    draw: result.draw / sum,
+    away: result.away / sum
+  };
 }
 
-function marketOddFor(mt, pick) {
-  const key = PICK_KEY[pick.label] || 'home';
-  const markets = [mt.real, mt.sm].filter(Boolean);
-  let book = null;
+function prepareMatch(match) {
+  const probabilities = getProbabilities(match);
+  if (!probabilities) return null;
 
-  for (const market of markets) {
-    const value = Number(market[key]);
-    if (!Number.isFinite(value) || value <= 1) continue;
-    if (!book || value > Number(book[key])) book = market;
-  }
+  const ranked = Object.entries(probabilities).sort((a, b) => b[1] - a[1]);
+  const [favorite, favoriteProbability] = ranked[0];
 
-  const fair = mt.odds ? Number(mt.odds[key]) : NaN;
-  if (book) return { odd: Number(book[key]), book };
-  if (Number.isFinite(fair) && fair > 1) return { odd: fair, book: null };
-  return { odd: null, book: null };
+  return {
+    league: String(match.league || 'Autres'),
+    home: String(match.home || 'Équipe domicile'),
+    away: String(match.away || 'Équipe extérieure'),
+    kickoff: match.kickoff ? new Date(match.kickoff) : null,
+    probabilities,
+    favorite,
+    favoriteProbability,
+    source: match.sharp && match.sharp.source ? match.sharp.source : 'Modèle / données disponibles'
+  };
 }
 
-function matchKey(c) {
-  return `${norm(c.home)}|${norm(c.away)}`;
-}
+function renderMatch(match, index, tz) {
+  const kickoff = match.kickoff && !Number.isNaN(match.kickoff.getTime())
+    ? timeInTz(match.kickoff, tz)
+    : 'Heure indisponible';
 
-async function getTipCoupons() {
-  const { matches } = await getTodayMatches();
-  const candidates = matches
-    .filter(mt => !(mt.live && (mt.live.cancelled || mt.live.finished)))
-    .map(mt => ({ mt, pick: pickFromMatch(mt) }))
-    .filter(x => x.pick && x.pick.prob > MIN_PROB)
-    .sort((a, b) => b.pick.prob - a.pick.prob)
-    .slice(0, 25);
-
-  if (!candidates.length) return [];
-
-  await Promise.all([
-    enrichWithRealOdds(candidates.map(c => c.mt)),
-    enrichWithSportmonksOdds(candidates.map(c => c.mt))
-  ]);
-
-  return candidates
-    .map(({ mt, pick }) => {
-      const market = marketOddFor(mt, pick);
-      if (!Number.isFinite(market.odd) || market.odd <= MIN_ODDS) return null;
-      return {
-        source: 'TipsAudit',
-        league: mt.league,
-        home: mt.home,
-        away: mt.away,
-        kickoff: mt.kickoff,
-        market: '1X2',
-        pickLabel: PICK_LABEL[pick.label],
-        prob: pick.prob,
-        odd: market.odd,
-        book: market.book,
-        edge: market.book ? pick.prob * market.odd - 1 : null
-      };
-    })
-    .filter(Boolean);
-}
-
-async function getCoupons() {
-  const today = dateInTz(new Date(), 'UTC');
-  let coupons = [];
-
-  try {
-    const betBetter = await getBetBetterPicks({ limit: COUPON_COUNT });
-    coupons = betBetter.filter(c => dateInTz(c.kickoff, 'UTC') === today);
-  } catch (_) {
-    coupons = [];
-  }
-
-  if (coupons.length < COUPON_COUNT) {
-    const tips = await getTipCoupons();
-    const seen = new Set(coupons.map(matchKey));
-
-    for (const c of tips) {
-      if (coupons.length >= COUPON_COUNT) break;
-      const key = matchKey(c);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      coupons.push(c);
-    }
-  }
-
-  coupons = coupons
-    .filter(c => Number.isFinite(c.prob) && c.prob > MIN_PROB && Number.isFinite(c.odd) && c.odd > MIN_ODDS)
-    .sort((a, b) => b.prob - a.prob)
-    .slice(0, COUPON_COUNT);
-
-  return coupons;
-}
-
-function renderCoupons(coupons, dateLabel, tz) {
-  const totalStake = STAKE * coupons.length;
-  const totalReturn = coupons.reduce((sum, c) => sum + STAKE * c.odd, 0);
-  const allProb = coupons.reduce((prob, c) => prob * c.prob, 1);
-  const expectedWins = coupons.reduce((sum, c) => sum + c.prob, 0);
-
-  const lines = [
-    style.frameHeader('COUPONS VALIDES'),
-    style.row(`📅 ${dateLabel} • ${tz}`),
-    style.row(`🎟️ ${coupons.length} coupons séparés • ${fmtMoney(STAKE)} FCFA / coupon`),
-    style.row('✅ Filtre : probabilité > 50% • cote > 1.50'),
+  return [
+    style.title(`${index + 1}. ${match.league}`),
+    style.row(`⚽ ${match.home} vs ${match.away}`),
+    style.row(`🕒 ${kickoff} • ${tz}`),
+    style.row(`1 : ${pct(match.probabilities.home)}  |  X : ${pct(match.probabilities.draw)}  |  2 : ${pct(match.probabilities.away)}`),
+    style.row(`📊 Tendance statistique : ${PICK_LABEL[match.favorite]} (${pct(match.favoriteProbability)})`),
+    style.row(`ℹ️ Source : ${match.source}`),
     style.blank()
   ];
+}
 
-  coupons.forEach((c, index) => {
-    const time = timeInTz(c.kickoff, tz);
-    lines.push(style.title(`${index + 1}. ${c.league}`));
-    lines.push(style.row(`${time}  ${c.home} vs ${c.away}`));
-    lines.push(style.row(`🎯 ${c.pickLabel} @ ${c.book ? '🏦' : '≈'}${fmtOdds(c.odd)}`));
-    lines.push(style.row(`📊 Probabilité : ${(c.prob * 100).toFixed(1)}% • ✅ VALIDE`));
+async function buildReport() {
+  const result = await getTodayMatches({ tz: DEFAULT_TZ });
+  const matches = Array.isArray(result && result.matches) ? result.matches : [];
 
-    if (c.book) {
-      let detail = '🏦 Cote bookmaker';
-      if (c.book.bookCount) detail += ` (${c.book.bookCount} books)`;
-      if (Number.isFinite(c.edge) && c.edge > 0.005) {
-        detail += ` • 💎 Value +${(c.edge * 100).toFixed(1)}%`;
-      }
-      lines.push(style.row(detail));
-    } else {
-      lines.push(style.row(c.source === 'Bet Better' ? '≈ Cote juste Bet Better' : '≈ Cote équitable'));
-    }
+  // La source de marché est facultative : son indisponibilité ne bloque pas le rapport.
+  await attachSharp(matches).catch(() => matches);
 
-    lines.push(style.row(`💵 Gain potentiel : ${fmtMoney(STAKE * c.odd)} FCFA`));
-    lines.push(style.blank());
-  });
+  const analysed = matches
+    .filter(match => !(match.live && (match.live.finished || match.live.cancelled)))
+    .map(prepareMatch)
+    .filter(Boolean)
+    .sort((a, b) => b.favoriteProbability - a.favoriteProbability)
+    .slice(0, MAX_MATCHES);
 
-  lines.push(style.title('RÉSUMÉ'));
-  lines.push(style.row(`🎟️ ${coupons.length} coupons • mise totale ${fmtMoney(totalStake)} FCFA`));
-  lines.push(style.row(`🏆 Retour max : ${fmtMoney(totalReturn)} FCFA`));
-  lines.push(style.row(`📈 Bénéfice max : ${fmtMoney(totalReturn - totalStake)} FCFA`));
-  lines.push(style.row(`🎯 Probabilité que les ${coupons.length} passent : ${fmtPct(allProb)}`));
-  lines.push(style.row(`📊 Victoires attendues : ~${expectedWins.toFixed(1)}/${coupons.length}`));
-  lines.push(style.blank());
-  lines.push(style.row('Ne mise que ce que tu peux perdre. 18+.'));
-  lines.push(style.frameFooter());
-
-  return lines.join('\n');
+  return { result, analysed };
 }
 
 module.exports = {
   name: 'promo',
   aliases: ['pronostic', 'pronostics', 'prono', 'pronos', 'tips', 'cotes', 'odds'],
   category: 'recherche',
-  description: '10 coupons football valides : probabilité > 50% et cote > 1.50',
+  description: 'Analyse statistique des matchs et probabilités 1X2',
   async execute(sock, m, from) {
     try {
       await sock.sendMessage(from, {
-        text: style.renderInfo(['Recherche des 10 coupons valides (probabilité > 50%, cote > 1.50)...'])
+        text: style.renderInfo(['Analyse statistique des matchs du jour en cours...'])
       }, { quoted: m });
 
-      const coupons = await getCoupons();
+      const { result, analysed } = await buildReport();
+      const date = result && result.date ? result.date : dateInTz(new Date(), 'UTC');
+      const dateLabel = dateLabelInTz(new Date(`${date}T12:00:00Z`), DEFAULT_TZ);
 
-      if (!coupons.length) {
+      if (!analysed.length) {
         return sock.sendMessage(from, {
           text: style.renderInfo([
-            'Aucun coupon ne respecte les critères (>50% et cote >1.50) pour le moment.',
-            'Réessaie plus tard.'
+            'Aucune probabilité complète et exploitable n’est disponible pour les matchs du jour.',
+            'Les calendriers seuls ne suffisent pas à produire une estimation fiable.',
+            'Réessaie lorsque les données statistiques seront disponibles.'
           ])
         }, { quoted: m });
       }
 
-      const text = renderCoupons(
-        coupons,
-        dateLabelInTz(new Date(), DEFAULT_TZ),
-        DEFAULT_TZ
-      );
+      const lines = [
+        style.frameHeader('ANALYSE FOOTBALL • 1X2'),
+        style.row(`📅 ${dateLabel} • ${DEFAULT_TZ}`),
+        style.row(`📚 ${analysed.length} match(s) analysé(s)`),
+        style.blank()
+      ];
 
-      return sock.sendMessage(from, { text }, { quoted: m });
-    } catch (e) {
-      console.error('[PROMO]', e.message);
+      analysed.forEach((match, index) => lines.push(...renderMatch(match, index, DEFAULT_TZ)));
+      lines.push(style.row('⚠️ Les pourcentages sont des estimations, pas des certitudes ni des garanties.'));
+      lines.push(style.row('Les probabilités dépendent de la qualité et de la fraîcheur des sources.'));
+      lines.push(style.frameFooter());
+
+      await sock.sendMessage(from, { text: lines.join('\n') }, { quoted: m });
+    } catch (error) {
+      console.error('[PROMO]', error && error.stack ? error.stack : error);
       await sock.sendMessage(from, {
-        text: style.renderError(['Erreur promo : ' + (e.message || 'inconnue')])
+        text: style.renderError(['Erreur analyse : ' + (error && error.message ? error.message : 'inconnue')])
       }, { quoted: m });
     }
   }

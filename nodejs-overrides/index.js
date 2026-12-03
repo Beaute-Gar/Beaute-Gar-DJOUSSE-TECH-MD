@@ -34,6 +34,7 @@ const { openAuth, backupAll } = require('./src/core/authSafe');
 const supervisor = require('./src/core/supervisor');
 const groupOwner = require('./src/core/group-owner');
 const { getOwnerNumber, addConnectedOwner, removeConnectedOwner, setConnectedOwners } = require('./src/lib/auth');
+const { registerSession, unregisterSession } = require('./src/lib/dedupe');
 const { normalizeJid } = require('./src/lib/helpers');
 
 const SESSIONS_DIR = path.join(paths.storage, 'sessions');
@@ -84,6 +85,8 @@ function acquireInstanceLock() {
 }
 
 const activeSockets = new Map();
+const stopEpoch = new Map();            // incrémenté à chaque arrêt demandé par l'utilisateur
+const reconnectAttempts = new Map();
 
 function sessionKey(sock, fallback) {
   return normalizeJid(sock && sock.user && sock.user.id) || fallback;
@@ -125,7 +128,7 @@ async function startSession(sessionName) {
   installOutboundStyle(sock);
 
   if (process.env.MOBILE === '1' && globalThis.__DJOUSSE_MOBILE__) {
-    globalThis.__DJOUSSE_MOBILE__.attach(sock);
+    globalThis.__DJOUSSE_MOBILE__.attach(sock, sessionName);
   }
 
   if (config.humanize) {
@@ -139,26 +142,51 @@ async function startSession(sessionName) {
     const { connection, lastDisconnect } = update;
 
     if (connection === 'close') {
+      const isStoppedByUser = !!sock.__stoppedByUser;
+      if (isStoppedByUser) {
+        reconnectAttempts.delete(sessionName);
+        console.log(`[${sessionName}] Session fermée par l'utilisateur. Aucune relance.`);
+        supervisor.mark(sessionName, 'closed', 'stopped_by_user');
+        activeSockets.delete(sessionName);
+        unregisterSession(sock, sessionKey(sock, sessionName));
+        removeConnectedOwner(sessionKey(sock, sessionName));
+        try { require('./src/lib/auto-status-poster.js').stop(sock); } catch (e) {}
+        return;
+      }
+
       const current = activeSockets.get(sessionName);
       if (current && current !== sock) return;
 
       const code = lastDisconnect?.error?.output?.statusCode;
       const loggedOut = code === DisconnectReason.loggedOut;
-      const shouldReconnect = !loggedOut && code !== 405;
+      const unrecoverableCodes = [401, 403, 405];
+      const shouldReconnect = !loggedOut && !unrecoverableCodes.includes(code);
+
+      let attempts = (reconnectAttempts.get(sessionName) || 0) + 1;
 
       console.log(style.renderError([
         `[${sessionName}] Connexion fermee (${code ?? 'inconnu'})`,
-        `Reconnexion : ${shouldReconnect}`
+        `Reconnexion : ${shouldReconnect}${shouldReconnect ? ` (tentative ${attempts})` : ''}`
       ]));
 
       supervisor.mark(sessionName, shouldReconnect ? 'reconnecting' : 'closed', String(code ?? 'inconnu'));
       activeSockets.delete(sessionName);
+      unregisterSession(sock, sessionKey(sock, sessionName));
       removeConnectedOwner(sessionKey(sock, sessionName));
+      try { require('./src/lib/auto-status-poster.js').stop(sock); } catch (e) {}
 
       if (shouldReconnect) {
+        reconnectAttempts.set(sessionName, attempts);
         groupOwner.markDown(sessionKey(sock, sessionName));
-        setTimeout(() => startSession(sessionName), 3000);
+        const jitter = Math.floor(Math.random() * 1000);
+        const delay = Math.min(3000 * Math.pow(2, Math.min(attempts - 1, 5)), 60000) + jitter;
+        const epochAtSchedule = stopEpoch.get(sessionName) || 0;
+        setTimeout(() => {
+          if ((stopEpoch.get(sessionName) || 0) !== epochAtSchedule) return;
+          startSession(sessionName).catch(() => {});
+        }, delay);
       } else {
+        reconnectAttempts.delete(sessionName);
         const others = [...activeSockets.values()].filter((s) => s !== sock);
         try {
           await require('./src/jeux/actionverite').abortSession(sessionKey(sock, sessionName), others[0]);
@@ -171,7 +199,8 @@ async function startSession(sessionName) {
         } catch (e) {}
         groupOwner.releaseSession(sessionKey(sock, sessionName), 'deconnexion definitive');
 
-        if (loggedOut) {
+        const isReg = sock && sock.authState && sock.authState.creds && sock.authState.creds.registered;
+        if (loggedOut && !isReg) {
           try {
             fs.rmSync(sessionPath, { recursive: true, force: true });
             console.log(`[${sessionName}] Session locale supprimee (deconnexion definitive).`);
@@ -181,16 +210,29 @@ async function startSession(sessionName) {
     }
 
     if (connection === 'open') {
+      reconnectAttempts.delete(sessionName);
       groupOwner.markUp(sessionKey(sock, sessionName));
-      try { await sock.updateReadReceiptsPrivacy('all'); } catch (e) {}
+
+      // Ne pas forcer le changement de confidentialité à chaque connexion sauf si activé explicitement
+      if (db.getSetting('autoReadReceipts', false)) {
+        try { await sock.updateReadReceiptsPrivacy('all'); } catch (e) {}
+      }
 
       supervisor.mark(sessionName, 'open');
 
       const myNumber = sock.user.id.split(':')[0];
       db.setSetting('botNumber', myNumber);
+      registerSession(sock, myNumber);
       addConnectedOwner(myNumber);
       addConnectedOwner(sessionName);
       console.log(`[${sessionName}] Connecte : ${myNumber}`);
+
+      // Sauvegarde chiffrée automatique à la connexion
+      Promise.resolve(backupAll({
+        sessionsDir: SESSIONS_DIR,
+        backupDir: path.join(paths.storage, 'backups'),
+        secret: process.env.SESSION_BACKUP_KEY || process.env.MOBILE_SECRET
+      })).catch((e) => console.error('[backup] échec :', e && e.message));
 
       try {
         require('./src/jeux/actionverite').recover(sock).catch(() => {});
@@ -206,6 +248,17 @@ async function startSession(sessionName) {
   });
 
   sock.ev.on('creds.update', saveCreds);
+
+  // Anti-call (rejette les appels si activé)
+  sock.ev.on('call', async (calls) => {
+    try {
+      if (!db.getSetting('anticall', false)) return;
+      for (const c of calls || []) {
+        if (c.status !== 'offer') continue;
+        try { await sock.rejectCall(c.id, c.from); } catch (e) {}
+      }
+    } catch (e) {}
+  });
 
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
     supervisor.touch(sessionName);
@@ -249,6 +302,12 @@ async function startSession(sessionName) {
 
         if (db.getSetting('autoread', false) && m.key && m.key.remoteJid && m.key.remoteJid !== 'status@broadcast') {
           try { await sock.readMessages([m.key]); } catch (e) {}
+        }
+        if (db.getSetting('autotyping', false) && m.key && m.key.remoteJid && m.key.remoteJid !== 'status@broadcast') {
+          try { await sock.sendPresenceUpdate('composing', m.key.remoteJid); } catch (e) {}
+        }
+        if (db.getSetting('autorecording', false) && m.key && m.key.remoteJid && m.key.remoteJid !== 'status@broadcast') {
+          try { await sock.sendPresenceUpdate('recording', m.key.remoteJid); } catch (e) {}
         }
 
         // Statuts WhatsApp : lecture (voir) + reaction (like) automatiques.
@@ -305,6 +364,23 @@ async function startSession(sessionName) {
 // Expose startSession pour le runtime mobile
 globalThis.__DJOUSSE_START_SESSION__ = startSession;
 
+/** Coupe une session et supprime son dossier local (demande depuis l'interface). */
+function stopSession(sessionName) {
+  const name = String(sessionName || '').replace(/\D/g, '');
+  if (!/^\d{6,15}$/.test(name)) return false;
+  stopEpoch.set(name, (stopEpoch.get(name) || 0) + 1);
+  reconnectAttempts.delete(name);
+  const sock = activeSockets.get(name);
+  if (sock) {
+    sock.__stoppedByUser = true;
+    activeSockets.delete(name);
+    try { sock.end(undefined); } catch (e) {}
+  }
+  try { fs.rmSync(path.join(SESSIONS_DIR, name), { recursive: true, force: true }); } catch (e) {}
+  return true;
+}
+globalThis.__DJOUSSE_STOP_SESSION__ = stopSession;
+
 async function restoreSessions() {
   let entries = [];
   try {
@@ -322,7 +398,8 @@ async function restoreSessions() {
   for (let i = 0; i < names.length; i++) {
     const name = names[i];
     const creds = path.join(SESSIONS_DIR, name, 'creds.json');
-    if (!fs.existsSync(creds)) continue;
+    const credsBak = path.join(SESSIONS_DIR, name, 'creds.json.bak');
+    if (!fs.existsSync(creds) && !fs.existsSync(credsBak)) continue;
 
     try {
       console.log(style.renderInfo([`Restauration automatique de la session ${name}...`]));
@@ -398,6 +475,9 @@ async function startBot() {
   const restored = config.autoStart ? await restoreSessions() : [];
   if (restored.length) {
     console.log(style.renderSuccess([`${restored.length} session(s) restauree(s) : ${restored.join(', ')}`]));
+    if (process.env.MOBILE === '1' && globalThis.__DJOUSSE_MOBILE__) {
+      globalThis.__DJOUSSE_MOBILE__.setStatus('connecting');
+    }
   } else {
     console.log(style.renderInfo(['Aucune session existante a restaurer.']));
     if (process.env.MOBILE === '1' && globalThis.__DJOUSSE_MOBILE__) {

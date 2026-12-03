@@ -1,13 +1,30 @@
 'use strict';
 
-const modes = new Map();
+/**
+ * Mode SELF/PUBLIC par session.
+ *
+ * La source de verite est la meme que celle utilisee par les commandes
+ * .self / .public (lib/mode.js) : la cle "mode:<numero>" dans settings.json.
+ * Le handler recoit un identifiant de session qui peut etre :
+ *   - "13679903363:47@s.whatsapp.net" (sock.user.id)
+ *   - "13679903363" (nom de dossier / numero)
+ * On extrait donc toujours les chiffres avant "@" et avant ":".
+ */
+const db = require('./database');
 
-const getMode = (sessionId) => {
-  return modes.get(sessionId) || 'public';
-};
+const digits = (value) => String(value == null ? '' : value)
+  .split('@')[0].split(':')[0].replace(/\D/g, '');
 
-const setMode = (sessionId, mode) => {
-  modes.set(sessionId, mode);
-};
+function getMode(sessionId) {
+  const n = digits(sessionId);
+  return (n && db.getSetting('mode:' + n)) || db.getSetting('mode') || 'public';
+}
 
-module.exports = { getMode, setMode };
+function setMode(sessionId, mode) {
+  if (mode !== 'self' && mode !== 'public') throw new Error('Mode invalide : ' + mode);
+  const n = digits(sessionId);
+  db.setSetting(n ? 'mode:' + n : 'mode', mode);
+  return mode;
+}
+
+module.exports = { getMode, setMode, digits };

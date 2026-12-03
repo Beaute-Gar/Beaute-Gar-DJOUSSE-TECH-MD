@@ -14,14 +14,21 @@ function gate({ mode, isOwner, isGroup, isAdmin, isBotAdmin, cmd }) {
     reason = 'ownerOnly';
   }
 
-  // 2. Vérification adminOnly (groupe + admin du groupe)
-  if (cmd.adminOnly && isGroup && !isAdmin) {
+  // 2. Vérification adminOnly : contexte de groupe REEL + admin effectif.
+  // Un administrateur de groupe n'est pas pour autant propriétaire du bot.
+  if (cmd.adminOnly && !isGroup) {
+    action = 'deny';
+    reason = 'adminOnly';
+  } else if (cmd.adminOnly && !isAdmin) {
     action = 'deny';
     reason = 'adminOnly';
   }
 
   // 3. Vérification botAdmin (le bot doit être admin du groupe)
-  if (cmd.botAdmin && isGroup && !isBotAdmin) {
+  if (cmd.botAdmin && !isGroup) {
+    action = 'deny';
+    reason = 'botAdmin';
+  } else if (cmd.botAdmin && !isBotAdmin) {
     action = 'deny';
     reason = 'botAdmin';
   }

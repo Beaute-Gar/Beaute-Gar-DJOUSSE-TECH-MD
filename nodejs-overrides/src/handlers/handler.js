@@ -6,7 +6,7 @@ const { getGroupMeta, bindInvalidation, isAdminOf } = require('../lib/group-cach
 const { getMode } = require('../lib/session-mode');
 const { claim, sessionOwning } = require('../lib/dedupe');
 const { gate, deniedText } = require('../lib/gate');
-const { findCommand } = require('../command-loader');
+const { find: findCommand } = require('./command-handler');
 const appConfig = require('../config/config');
 const messageStyle = require('../utils/messageStyle');
 
@@ -103,6 +103,7 @@ function makeCommandSocket(sock, ctx) {
     isAdmin: ctx.isAdmin,
     isBotAdmin: ctx.isBotAdmin,
     isOwner: ctx.isOwner,
+    isSessionOwner: ctx.isSessionOwner,
     sessionId: ctx.sessionId,
     mode: ctx.mode
   });
@@ -124,21 +125,34 @@ async function onMessage(sock, sessionId, msg, config = {}) {
   const ts = Number(msg.messageTimestamp || 0);
   if (ts && Date.now() / 1000 - ts > 60) return; // rattrapage au demarrage
   const text = extractText(msg);
+  msg.body = text;
+  msg.text = text;
   if (!text.startsWith(prefix)) return;
 
   // 2. Identification de l'expediteur reel + mode de CETTE session
   const sender = resolveSender(sock, msg);
   const mode = modeOf(sessionId);
+  const sessionNumber = digits(sessionId);
 
-  // 2bis. Proprietaire d'une AUTRE session connectee : c'est elle qui traite
+  // 2bis. Proprietaire d'une AUTRE session connectee : c'est elle qui traite.
+  // Les comparaisons se font sur les chiffres du numero (sock.user.id contient
+  // un suffixe :device et un domaine @s.whatsapp.net).
   const ownerSession = sessionOwning(sender.ids);
-  if (ownerSession && ownerSession !== sessionId) return;
-  const isSessionOwner = sender.isFromMe || ownerSession === sessionId;
+  if (ownerSession && ownerSession !== sessionNumber) {
+    console.log(`[ROUTE] session=${sessionId} -> ${ownerSession} (${sender.ids.join(',')}) @ ${sender.chatJid}`);
+    return;
+  }
+  // Le proprietaire peut etre annonce par WhatsApp sous un PN ou un LID : on
+  // compare donc aussi aux identites reelles de CETTE session, sinon un message
+  // envoye depuis l'appareil principal est ignore par le socket compagnon.
+  const ownIds = botIdentities(sock);
+  const isOwnIdentity = ownIds.some((id) => sender.ids.includes(id));
+  const isSessionOwner = sender.isFromMe || ownerSession === sessionNumber || isOwnIdentity;
   const isOwner = isSessionOwner || (config.owners || [appConfig.ownerNumber]).includes(sender.number);
 
   // 3. .self : mode volontaire - protections activees pour cette session seulement
   if (mode === 'self' && !isSessionOwner) {
-    console.log(`[MODE] session=${sessionId} mode=self ignore ${sender.number} @ ${sender.chatJid}`);
+    console.log(`[MODE] session=${sessionId} mode=self ignore ${sender.number} @ ${sender.chatJid} ids=${sender.ids.join(',')}`);
     return;
   }
 
@@ -146,7 +160,19 @@ async function onMessage(sock, sessionId, msg, config = {}) {
   const dupKey = `${sessionId}:${sender.chatJid}:${msg.key.id}`;
   if (handled.has(dupKey)) return;
   remember(handled, dupKey);
-  if (!claim(sender.chatJid, msg.key.id, sessionId)) return;
+
+  // Cles de repli : certaines sessions peuvent voir le meme evenement avec des
+  // identifiants WhatsApp differents (PN / LID). On ajoute donc une empreinte
+  // basee sur l'horodatage, le texte et l'expediteur normalise.
+  const eventKeys = [];
+  const eventTs = Number(msg.messageTimestamp || 0);
+  if (eventTs && text) {
+    for (const id of sender.ids) {
+      const n = digits(id);
+      if (n) eventKeys.push(`${sender.chatJid}:${eventTs}:${text}:${n}`);
+    }
+  }
+  if (!claim(sender.chatJid, msg.key.id, sessionId, eventKeys)) return;
 
   // 4bis. Extraction du nom de commande et des arguments
   const body = text.slice(prefix.length).trim();
@@ -179,12 +205,40 @@ async function onMessage(sock, sessionId, msg, config = {}) {
   if (decision.action === 'ignore') return;
   if (decision.action === 'deny') return reply(deniedText(decision.reason, sender.number));
 
+  // 6bis. Réaction automatique sur le message déclencheur de la commande
+  const categoryEmojis = {
+    general: '✨',
+    groupe: '👥',
+    'sticker-media': '🖼️',
+    outils: '🛠️',
+    fun: '🎭',
+    recherche: '🔍',
+    owner: '👑',
+    telechargement: '📥',
+    divers: '⚡'
+  };
+  const reactEmoji = command.react || command.reaction || categoryEmojis[command.category] || '⚡';
+
+  try {
+    if (msg.key && msg.key.remoteJid) {
+      await sock.sendMessage(sender.chatJid, { react: { text: reactEmoji, key: msg.key } });
+    }
+  } catch (reactErr) {
+    // Non-bloquant si la réaction échoue
+  }
+
   // 7. Execution de la commande (une seule fois, quelle que soit sa signature)
-  const ctx = { sender, msg, reply, meta, isAdmin, isBotAdmin, isOwner, sessionId, mode, from: sender.chatJid, args };
+  const ctx = { sender, msg, reply, meta, isAdmin, isBotAdmin, isOwner, isSessionOwner, sessionId, mode, from: sender.chatJid, args };
   try {
     const res = command.execute(makeCommandSocket(sock, ctx), msg, sender.chatJid, args, ctx);
     if (res && typeof res.then === 'function') await res;
   } catch (e) {
+    try {
+      if (msg.key && msg.key.remoteJid) {
+        await sock.sendMessage(sender.chatJid, { react: { text: '❌', key: msg.key } });
+      }
+    } catch (_) {}
+
     // On journalise l'erreur REELLE : elle n'est plus masquee par un fallback.
     console.error(`[CMD] erreur dans ${rawName}:`, (e && e.stack) || e);
     try {

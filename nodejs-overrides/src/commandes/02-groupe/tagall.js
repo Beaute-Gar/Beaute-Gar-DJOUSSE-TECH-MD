@@ -8,6 +8,8 @@ module.exports = {
   aliases: ['everyone'],
   category: 'groupe',
   description: 'Mentionne tous les membres',
+  adminOnly: true,
+  groupOnly: true,
   async execute(sock, m, from, args) {
     if (!isGroup(from)) return sock.sendMessage(from, { text: style.renderError(['Réservé aux groupes.']) });
     const meta = await getGroupMeta(sock, from);
