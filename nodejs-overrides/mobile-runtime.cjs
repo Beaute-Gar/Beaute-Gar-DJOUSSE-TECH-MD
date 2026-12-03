@@ -38,7 +38,7 @@ function emitStatus() {
     ? { state: e.status, number: e.number, connection: e.connection }
     : { state: state.status, number: state.number, connection: state.connection };
   const extra = e ? (e.extra || {}) : (state.extra || {});
-  emit('bot:status', Object.assign(base, extra, { total: sessions.size }));
+  emit('bot:status', Object.assign(base, extra, { total: sessions.size, uptimeMs: process.uptime() * 1000 }));
 }
 
 function emitSessions() {

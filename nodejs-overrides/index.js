@@ -33,6 +33,7 @@ const { installLogger, closeLogger } = require('./src/lib/logger');
 const { openAuth, backupAll } = require('./src/core/authSafe');
 const supervisor = require('./src/core/supervisor');
 const groupOwner = require('./src/core/group-owner');
+const groupAllowlist = require('./src/lib/group-allowlist');
 const { getOwnerNumber, addConnectedOwner, removeConnectedOwner, setConnectedOwners } = require('./src/lib/auth');
 const { registerSession, unregisterSession } = require('./src/lib/dedupe');
 const { normalizeJid } = require('./src/lib/helpers');
@@ -234,6 +235,13 @@ async function startSession(sessionName) {
         secret: process.env.SESSION_BACKUP_KEY || process.env.MOBILE_SECRET
       })).catch((e) => console.error('[backup] échec :', e && e.message));
 
+      // Phase 20: synchroniser les groupes autorisés pour cette session
+      try {
+        groupAllowlist.syncSessionGroups(sessionName, sock).then((list) => {
+          console.log(`[${sessionName}] Groupes synchronisés: ${list.length}`);
+        }).catch((e) => console.error('[group-allowlist] sync initiale:', e && e.message));
+      } catch (e) { console.error('[group-allowlist] sync initiale:', e && e.message); }
+
       try {
         require('./src/jeux/actionverite').recover(sock).catch(() => {});
       } catch (e) {}
@@ -265,6 +273,10 @@ async function startSession(sessionName) {
     if (type !== 'notify') return;
     for (const m of messages) {
       const jid = m.key && m.key.remoteJid;
+      if (jid && jid.endsWith('@g.us')) {
+        try { if (!groupAllowlist.isGroupAuthorized(sessionName, jid)) continue; }
+        catch (e) { console.error('[group-allowlist] deny-on-error:', e && e.message); continue; }
+      }
       if (jid && jid.endsWith('@g.us') && !groupOwner.canRead(sock, jid)) continue;
       cacheMessage(m);
       // PROTECTIONS : c'était le maillon manquant. Sans cet appel, les réglages
@@ -283,6 +295,10 @@ async function startSession(sessionName) {
     try {
       const allowed = (updates || []).filter((u) => {
         const jid = u && u.key && u.key.remoteJid;
+        if (jid && jid.endsWith('@g.us')) {
+          try { if (!groupAllowlist.isGroupAuthorized(sessionName, jid)) return false; }
+          catch (e) { return false; }
+        }
         return !jid || !jid.endsWith('@g.us') || groupOwner.canRead(sock, jid);
       });
       if (!allowed.length) return;
@@ -297,6 +313,10 @@ async function startSession(sessionName) {
     for (const m of messages) {
       try {
         const jid = m.key && m.key.remoteJid;
+        if (jid && jid.endsWith('@g.us')) {
+          try { if (!groupAllowlist.isGroupAuthorized(sessionName, jid)) continue; }
+          catch (e) { console.error('[group-allowlist] deny-on-error:', e && e.message); continue; }
+        }
         if (jid && jid.endsWith('@g.us') && !groupOwner.canRead(sock, jid)) continue;
         try { rememberMessage(m); } catch (e) {}
 
@@ -352,10 +372,23 @@ async function startSession(sessionName) {
 
   sock.ev.on('group-participants.update', async (update) => {
     try {
+      const gid = update && (update.id || update.jid);
+      if (gid && gid.endsWith('@g.us')) {
+        try { if (!groupAllowlist.isGroupAuthorized(sessionName, gid)) return; }
+        catch (e) { return; }
+      }
       await handleGroupEvent(sock, update);
     } catch (err) {
       console.error('[GROUP EVENT ERROR]', err.message);
     }
+  });
+
+  // Phase 20: keep allowlist in sync with WhatsApp group changes
+  sock.ev.on('groups.upsert', async () => {
+    try { await groupAllowlist.syncSessionGroups(sessionName, sock); } catch (e) {}
+  });
+  sock.ev.on('groups.update', async () => {
+    try { await groupAllowlist.syncSessionGroups(sessionName, sock); } catch (e) {}
   });
 
   return sock;

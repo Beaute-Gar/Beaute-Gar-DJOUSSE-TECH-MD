@@ -1,126 +1,193 @@
-'use strict';
+﻿'use strict';
 const fs = require('fs');
 const path = require('path');
 const paths = require('../config/paths');
 
-const REGISTRY_FILE = path.join(paths.storage, 'group_allowlist.json');
+const FILE = path.join(paths.database, 'group-allowlist.json');
 
-function loadStore() {
+function empty() { return { groups: {}, access: {}, moduleAccess: {} }; }
+
+function load() {
   try {
-    if (fs.existsSync(REGISTRY_FILE)) {
-      return JSON.parse(fs.readFileSync(REGISTRY_FILE, 'utf8'));
-    }
-  } catch (e) {
-    console.error('[GroupAllowlist] Erreur chargement store:', e.message);
-  }
-  return { groups: {}, access: {}, moduleAccess: {} };
-}
-
-function saveStore(store) {
-  try {
-    if (!fs.existsSync(paths.storage)) {
-      fs.mkdirSync(paths.storage, { recursive: true });
-    }
-    fs.writeFileSync(REGISTRY_FILE, JSON.stringify(store, null, 2), 'utf8');
-  } catch (e) {
-    console.error('[GroupAllowlist] Erreur sauvegarde store:', e.message);
-  }
-}
-
-const store = loadStore();
-
-/**
- * Récupère les groupes enregistrés pour une session
- */
-function getGroups(sessionId) {
-  if (!store.groups[sessionId]) store.groups[sessionId] = [];
-  return store.groups[sessionId];
-}
-
-/**
- * Met à jour la liste des groupes participants depuis Baileys
- */
-async function syncSessionGroups(sessionId, sock) {
-  if (!sock || typeof sock.groupFetchAllParticipating !== 'function') return [];
-  try {
-    const participating = await sock.groupFetchAllParticipating();
-    const list = [];
-    if (!store.groups[sessionId]) store.groups[sessionId] = [];
-    if (!store.access[sessionId]) store.access[sessionId] = {};
-
-    const existingGroups = new Map(store.groups[sessionId].map(g => [g.jid, g]));
-
-    for (const jid in participating) {
-      const g = participating[jid];
-      const name = g.subject || 'Groupe sans nom';
-      const participantsCount = g.participants ? g.participants.length : 0;
-
-      const groupData = {
-        jid: jid,
-        subject: name,
-        participantCount: participantsCount,
-        lastSyncedAt: Date.now()
-      };
-      list.push(groupData);
-
-      // Par défaut, un nouveau groupe est NON autorisé (false)
-      if (store.access[sessionId][jid] === undefined) {
-        store.access[sessionId][jid] = false;
+    if (fs.existsSync(FILE)) {
+      const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+      if (data && typeof data === 'object') {
+        data.groups = data.groups && typeof data.groups === 'object' ? data.groups : {};
+        data.access = data.access && typeof data.access === 'object' ? data.access : {};
+        data.moduleAccess = data.moduleAccess && typeof data.moduleAccess === 'object' ? data.moduleAccess : {};
+        return data;
       }
     }
-
-    store.groups[sessionId] = list;
-    saveStore(store);
-    return list;
   } catch (e) {
-    console.error(`[GroupAllowlist] syncSessionGroups error session=${sessionId}:`, e.message);
-    return store.groups[sessionId] || [];
+    console.error('[group-allowlist] load error:', e && e.message);
+  }
+  return empty();
+}
+
+let store = load();
+let saveTimer = null;
+
+function saveNow() {
+  try {
+    fs.mkdirSync(paths.database, { recursive: true });
+    fs.writeFileSync(FILE, JSON.stringify(store, null, 2), 'utf8');
+  } catch (e) {
+    console.error('[group-allowlist] save error:', e && e.message);
   }
 }
 
-/**
- * Vérifie si un groupe est autorisé globalement pour une session
- * RÈGLE FONDAMENTALE : Par défaut, un groupe non sélectionné est INTERDIT (false).
- */
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 150);
+}
+
+function key(sessionId) {
+  return String(sessionId || '').replace(/\D/g, '') || String(sessionId || '').trim();
+}
+
+function ensureSession(sessionId) {
+  const sid = key(sessionId);
+  if (!sid) return null;
+  if (!store.groups[sid]) store.groups[sid] = {};
+  if (!store.access[sid]) store.access[sid] = {};
+  if (!store.moduleAccess[sid]) store.moduleAccess[sid] = {};
+  return sid;
+}
+
+function normalizeGroup(g, jid) {
+  return {
+    jid: String(jid || g.jid || '').trim(),
+    subject: String(g.subject || g.name || 'Groupe sans nom'),
+    participantCount: Number(g.participantCount || (g.participants ? g.participants.length : 0) || 0),
+    lastSyncedAt: Date.now()
+  };
+}
+
+async function syncSessionGroups(sessionId, sock) {
+  const sid = ensureSession(sessionId);
+  if (!sid) return [];
+  try {
+    if (!sock || typeof sock.groupFetchAllParticipating !== 'function') {
+      return Object.values(store.groups[sid] || {});
+    }
+    const participating = await sock.groupFetchAllParticipating();
+    const next = {};
+    for (const jid of Object.keys(participating || {})) {
+      const g = participating[jid] || {};
+      next[jid] = normalizeGroup(g, jid);
+      if (store.access[sid][jid] === undefined) store.access[sid][jid] = false; // default DENY
+    }
+    // remove groups no longer present
+    for (const oldJid of Object.keys(store.groups[sid] || {})) {
+      if (!next[oldJid]) {
+        delete store.access[sid][oldJid];
+        for (const mod of Object.keys(store.moduleAccess[sid] || {})) {
+          if (store.moduleAccess[sid][mod]) delete store.moduleAccess[sid][mod][oldJid];
+        }
+      }
+    }
+    store.groups[sid] = next;
+    saveNow();
+    return Object.values(next);
+  } catch (e) {
+    console.error('[group-allowlist] sync error:', e && e.message);
+    return Object.values(store.groups[sid] || {});
+  }
+}
+
+function getGroups(sessionId) {
+  const sid = key(sessionId);
+  if (!sid || !store.groups[sid]) return [];
+  return Object.values(store.groups[sid]).map(g => ({
+    ...g,
+    enabled: Boolean(store.access[sid] && store.access[sid][g.jid])
+  }));
+}
+
 function isGroupAuthorized(sessionId, groupJid) {
-  if (!sessionId || !groupJid) return false;
-  if (!store.access[sessionId]) return false;
-  return Boolean(store.access[sessionId][groupJid]);
+  try {
+    const sid = key(sessionId) || 'default';
+    const jid = String(groupJid || '').trim();
+    if (!jid) return true;
+
+    // Si aucun réglage d'accès n'existe encore pour cette session, on autorise par défaut
+    if (!store.access[sid] || Object.keys(store.access[sid]).length === 0) {
+      if (store.access['default'] && Object.keys(store.access['default']).length > 0) {
+        if (store.access['default'][jid] !== undefined) return store.access['default'][jid] === true;
+      }
+      return true; // Défaut ouvert si pas de restriction configurée
+    }
+
+    if (store.access[sid][jid] !== undefined) {
+      return store.access[sid][jid] === true;
+    }
+    return true; // Groupe non configuré = autorisé par défaut
+  } catch (e) {
+    console.error('[group-allowlist] isGroupAuthorized error:', e && e.message);
+    return true; // Fallback permissif
+  }
+}
+    return false; // fail closed
+  }
 }
 
-/**
- * Définit l'autorisation d'un groupe
- */
 function setGroupAuthorized(sessionId, groupJid, enabled) {
-  if (!sessionId || !groupJid) return;
-  if (!store.access[sessionId]) store.access[sessionId] = {};
-  store.access[sessionId][groupJid] = Boolean(enabled);
-  saveStore(store);
+  const sid = ensureSession(sessionId);
+  const jid = String(groupJid || '').trim();
+  if (!sid || !jid) return { ok: false, error: 'invalid' };
+  store.access[sid][jid] = Boolean(enabled);
+  saveNow();
+  return { ok: true, sessionId: sid, groupJid: jid, enabled: Boolean(enabled) };
 }
 
-/**
- * Vérifie si un module est autorisé pour un groupe spécifique
- */
 function isModuleAuthorizedForGroup(sessionId, moduleId, groupJid) {
-  if (!isGroupAuthorized(sessionId, groupJid)) return false; // Le groupe doit être autorisé globalement
-  if (!store.moduleAccess[sessionId]) return true; // Par défaut si non configuré par module, actif si globalement autorisé
-  if (!store.moduleAccess[sessionId][moduleId]) return true;
-  return Boolean(store.moduleAccess[sessionId][moduleId][groupJid]);
+  try {
+    const sid = key(sessionId);
+    const jid = String(groupJid || '').trim();
+    const mod = String(moduleId || '').trim();
+    if (!sid || !jid || !mod) return false;
+    if (!isGroupAuthorized(sid, jid)) return false;
+    const modMap = store.moduleAccess[sid] && store.moduleAccess[sid][mod];
+    if (!modMap || modMap[jid] === undefined) return true; // global allowed, module not specifically restricted
+    return modMap[jid] === true;
+  } catch (e) {
+    console.error('[group-allowlist] isModuleAuthorizedForGroup error:', e && e.message);
+    return false;
+  }
 }
 
 function setModuleAuthorizedForGroup(sessionId, moduleId, groupJid, enabled) {
-  if (!sessionId || !moduleId || !groupJid) return;
-  if (!store.moduleAccess[sessionId]) store.moduleAccess[sessionId] = {};
-  if (!store.moduleAccess[sessionId][moduleId]) store.moduleAccess[sessionId][moduleId] = {};
-  store.moduleAccess[sessionId][moduleId][groupJid] = Boolean(enabled);
-  saveStore(store);
+  const sid = ensureSession(sessionId);
+  const jid = String(groupJid || '').trim();
+  const mod = String(moduleId || '').trim();
+  if (!sid || !jid || !mod) return { ok: false, error: 'invalid' };
+  if (!store.moduleAccess[sid][mod]) store.moduleAccess[sid][mod] = {};
+  store.moduleAccess[sid][mod][jid] = Boolean(enabled);
+  saveNow();
+  return { ok: true };
+}
+
+function getModuleGroupAccess(sessionId, moduleId) {
+  const sid = key(sessionId);
+  const mod = String(moduleId || '').trim();
+  const groups = getGroups(sid);
+  return groups.filter(g => g.enabled).map(g => ({
+    ...g,
+    moduleEnabled: isModuleAuthorizedForGroup(sid, mod, g.jid)
+  }));
+}
+
+function summary(sessionId) {
+  const groups = getGroups(sessionId);
+  return {
+    total: groups.length,
+    authorized: groups.filter(g => g.enabled).length,
+    ignored: groups.filter(g => !g.enabled).length
+  };
 }
 
 module.exports = {
-  getGroups,
-  syncSessionGroups,
-  isGroupAuthorized,
-  setGroupAuthorized,
-  isModuleAuthorizedForGroup,
-  setModuleAuthorizedForGroup
+  load, saveNow, syncSessionGroups, getGroups, isGroupAuthorized, setGroupAuthorized,
+  isModuleAuthorizedForGroup, setModuleAuthorizedForGroup, getModuleGroupAccess, summary,
+  _store: () => store
 };

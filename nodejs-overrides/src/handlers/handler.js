@@ -131,24 +131,13 @@ async function onMessage(sock, sessionId, msg, config = {}) {
 
   // 2. Identification de l'expediteur reel + mode de CETTE session
   const sender = resolveSender(sock, msg);
-
-  // Phase 20 : Middleware centralise d'autorisation des groupes (Allowlist)
-  if (sender.isGroup) {
-    const { isGroupAuthorized } = require('../lib/group-allowlist');
-    if (!isGroupAuthorized(sessionId, sender.chatJid)) {
-      return; // Groupe non autorise -> Ignore
-    }
-  }
-
   const mode = modeOf(sessionId);
-  const sessionNumber = digits(sessionId);
+  const sessionNumber = digits(sessionId) || digits(sock?.user?.id) || '';
 
   // 2bis. Proprietaire d'une AUTRE session connectee : c'est elle qui traite.
-  // Les comparaisons se font sur les chiffres du numero (sock.user.id contient
-  // un suffixe :device et un domaine @s.whatsapp.net).
   const ownerSession = sessionOwning(sender.ids);
-  if (ownerSession && ownerSession !== sessionNumber) {
-    console.log(`[ROUTE] session=${sessionId} -> ${ownerSession} (${sender.ids.join(',')}) @ ${sender.chatJid}`);
+  if (ownerSession && sessionNumber && ownerSession !== sessionNumber) {
+    console.log(`[ROUTE] session=${sessionId} (${sessionNumber}) -> ${ownerSession} (${sender.ids.join(',')}) @ ${sender.chatJid}`);
     return;
   }
   // Le proprietaire peut etre annonce par WhatsApp sous un PN ou un LID : on
