@@ -60,7 +60,7 @@ Débloquez l'expérience ultime avec notre formule Premium :
 
 💡 **À PROPOS DE DJOUSSE TECH EVOLUTION**
 Slogan : *Des solutions fiables pour un avenir sans limites.*  
-Support client : support@djoussetech.com  
+Support client : Beautegar@gmail.com  
 Site web : https://djoussetech.com
 
 ---
@@ -123,5 +123,5 @@ Unlock maximum power with DJOUSSE TECH Premium:
 
 💡 **ABOUT DJOUSSE TECH EVOLUTION**
 Slogan: *Reliable solutions for a limit-less future.*  
-Customer Support: support@djoussetech.com  
-Official Website: https://djoussetech.com
+Customer Support: Beautegar@gmail.com  
+Official Website: https://beaute-gar-djousse-tech-md-web.vercel.app

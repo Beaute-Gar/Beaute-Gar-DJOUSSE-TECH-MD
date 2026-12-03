@@ -2,7 +2,7 @@
 
 **Dernière mise à jour** : 28 Novembre 2026  
 **Éditeur** : DJOUSSE TECH EVOLUTION  
-**Contact Support** : support@djoussetech.com  
+**Contact Support** : Beautegar@gmail.com  
 **Application** : DJOUSSE TECH (com.djoussetech.md)  
 
 ---
@@ -59,5 +59,5 @@ Vous conservez à tout moment le contrôle total de vos données :
 ## 6. CONTACT SUPPORT ET MODIFICATIONS
 
 Pour toute question relative à cette politique de confidentialité ou à l'exercice de vos droits :
-- **Email** : support@djoussetech.com
-- **Site Web** : https://djoussetech.com
+- **Email** : Beautegar@gmail.com
+- **Site Web** : https://beaute-gar-djousse-tech-md-web.vercel.app

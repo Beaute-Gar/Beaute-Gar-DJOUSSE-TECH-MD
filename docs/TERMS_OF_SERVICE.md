@@ -2,7 +2,7 @@
 
 **Dernière mise à jour** : 28 Novembre 2026  
 **Éditeur** : DJOUSSE TECH EVOLUTION  
-**Contact** : support@djoussetech.com  
+**Contact** : Beautegar@gmail.com  
 
 ---
 
