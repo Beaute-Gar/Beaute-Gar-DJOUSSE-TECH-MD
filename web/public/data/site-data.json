@@ -6,9 +6,9 @@
   "siteOrigin": "https://beaute-gar-djousse-tech-md-web.vercel.app",
   "stats": {
     "categories": 12,
-    "commands_menu": 209,
-    "commands_registry": 209,
-    "aliases": 150,
+    "commands_menu": 222,
+    "commands_registry": 222,
+    "aliases": 172,
     "protections": 13
   },
   "links": {
@@ -47,7 +47,7 @@
       "n": 5,
       "icon": "🧰",
       "name": "Outils",
-      "count": 19
+      "count": 26
     },
     {
       "n": 6,
@@ -59,13 +59,13 @@
       "n": 7,
       "icon": "🎲",
       "name": "Fun",
-      "count": 27
+      "count": 29
     },
     {
       "n": 8,
       "icon": "🔍",
       "name": "Recherche",
-      "count": 13
+      "count": 17
     },
     {
       "n": 9,

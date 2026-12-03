@@ -1,63 +1,30 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#070b14" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f5f8fd" media="(prefers-color-scheme: light)">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="dark light"><meta name="theme-color" content="#070b14">
   <title>Installation et hébergement — DJOUSSE TECH MD</title>
-  <meta name="description" content="Installe DJOUSSE TECH MD, configure son environnement et héberge le worker WhatsApp sur une machine locale, un VPS, Docker, Fly.io ou Render.">
+  <meta name="description" content="Installe DJOUSSE TECH MD, configure son environnement et héberge le worker WhatsApp sur un VPS, en Docker, sur Render ou Fly.io.">
   <link rel="canonical" href="https://beaute-gar-djousse-tech-md-web.vercel.app/installation.html">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="fr_FR">
-  <meta property="og:title" content="Installation et hébergement — DJOUSSE TECH MD">
-  <meta property="og:description" content="Prérequis, configuration .env, démarrage et options d’hébergement multiplateforme.">
-  <meta property="og:url" content="https://beaute-gar-djousse-tech-md-web.vercel.app/installation.html">
-  <meta property="og:site_name" content="DJOUSSE TECH MD">
-  <meta property="og:image" content="https://beaute-gar-djousse-tech-md-web.vercel.app/assets/og-image.png">
-  <meta property="og:image:alt" content="Aperçu du site DJOUSSE TECH MD">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Installation et hébergement — DJOUSSE TECH MD">
-  <meta name="twitter:description" content="Guide de déploiement du bot WhatsApp.">
-  <meta name="twitter:image" content="https://beaute-gar-djousse-tech-md-web.vercel.app/assets/og-image.png">
+  <meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Installation et hébergement — DJOUSSE TECH MD"><meta property="og:description" content="Prérequis, configuration .env, démarrage et options d’hébergement multiplateforme."><meta property="og:url" content="https://beaute-gar-djousse-tech-md-web.vercel.app/installation.html"><meta property="og:site_name" content="DJOUSSE TECH MD"><meta property="og:image" content="https://beaute-gar-djousse-tech-md-web.vercel.app/assets/og-image.png"><meta property="og:image:alt" content="Aperçu du site DJOUSSE TECH MD">
+  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Installation et hébergement — DJOUSSE TECH MD"><meta name="twitter:description" content="Guide de déploiement du bot WhatsApp."><meta name="twitter:image" content="https://beaute-gar-djousse-tech-md-web.vercel.app/assets/og-image.png">
   <link rel="icon" href="./favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
-  <link rel="manifest" href="./site.webmanifest">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap">
+  <link rel="manifest" href="./site.webmanifest"><link rel="manifest" href="./manifest.webmanifest">
   <script src="./js/theme-init.js"></script>
-  <link rel="stylesheet" href="./css/tokens.css?v=20261203">
-  <link rel="stylesheet" href="./css/base.css?v=20261203">
-  <link rel="stylesheet" href="./css/components.css?v=20261203">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap"><link rel="stylesheet" href="./css/tokens.css"><link rel="stylesheet" href="./css/base.css"><link rel="stylesheet" href="./css/components.css"><link rel="stylesheet" href="./css/premium.css">
   <script src="./js/config.js"></script>
   <script type="module" src="./js/main.js"></script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "TechArticle",
-    "headline": "Installer et héberger DJOUSSE TECH MD",
-    "description": "Prérequis, configuration, démarrage et hébergement du worker WhatsApp DJOUSSE TECH MD.",
-    "inLanguage": "fr",
-    "url": "https://beaute-gar-djousse-tech-md-web.vercel.app/installation.html",
-    "author": { "@type": "Organization", "name": "DJOUSSE TECH" }
-  }
-  </script>
 </head>
 <body>
-  <a class="skip-link" href="#contenu">Aller au contenu</a>
-  <div class="reading-progress" data-reading-progress aria-hidden="true"><div class="reading-progress__bar"></div></div>
-
-  <header class="site-header">
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="./index.html">
-        <span class="brand-mark"><img src="./assets/logo.png" width="40" height="40" alt=""></span>
-        <span class="brand-name">DJOUSSE TECH<small>WHATSAPP AUTOMATION</small></span>
+      <a class="brand" href="./index.html" aria-label="DJOUSSE TECH MD, accueil">
+        <img src="./assets/logo.png" width="38" height="38" alt="">
+        <span class="brand-name">DJOUSSE TECH<small>ASSISTANT WHATSAPP TEXTE</small></span>
       </a>
+      <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="navigation" aria-label="Ouvrir le menu">☰</button>
       <nav class="site-nav" id="navigation" data-site-nav data-open="false" aria-label="Navigation principale">
         <a href="./commandes.html">Commandes</a>
         <a href="./connexion.html">Connexion</a>
@@ -66,80 +33,25 @@
         <a href="./faq.html">FAQ</a>
       </nav>
       <div class="header-actions">
-        <button class="icon-button" type="button" data-theme-toggle aria-label="Activer le thème clair" title="Passer au thème clair"><span data-theme-icon aria-hidden="true">☼</span></button>
-        <a class="github-link" data-link="github" href="https://github.com/Beaute-Gar/Beaute-Gar-DJOUSSE-TECH-MD" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir le dépôt GitHub (nouvel onglet)">
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Activer le thème clair" title="Changer de thème"><span data-theme-icon aria-hidden="true">☼</span></button>
+        <a class="github-link" data-link="github" href="https://github.com/Beaute-Gar/Beaute-Gar-DJOUSSE-TECH-MD" aria-label="Ouvrir le dépôt GitHub de DJOUSSE TECH MD">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.12.08 1.72 1.15 1.72 1.15 1 .1.83 2.02 3.25 1.54.1-.73.4-1.22.7-1.5-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.24 1.16-3.03-.12-.28-.5-1.44.11-3 0 0 .95-.3 3.08 1.16a10.7 10.7 0 0 1 5.6 0c2.13-1.45 3.08-1.16 3.08-1.16.61 1.56.23 2.72.11 3 .72.79 1.16 1.8 1.16 3.03 0 4.32-2.64 5.27-5.15 5.55.4.35.75 1.03.75 2.08v3.08c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"/></svg><span>GitHub</span>
         </a>
-        <a class="button button--primary header-cta" href="./connexion.html" data-track-cta="header-connect">Connecter un numéro</a>
       </div>
-      <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="navigation" aria-label="Ouvrir le menu">
-        <span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span>
-      </button>
     </div>
   </header>
-
-  <main id="contenu">
-    <section class="page-hero">
-      <div class="container">
-        <nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="./index.html">Accueil</a><span aria-hidden="true">/</span><span aria-current="page">Installation</span></nav>
-        <span class="eyebrow">Documentation</span>
-        <h1>Installer et héberger ton bot.</h1>
-        <p class="lead">Le site vitrine est statique ; le worker WhatsApp doit tourner séparément sur un environnement persistant. Ce guide reprend les commandes et fichiers réellement présents dans le dépôt.</p>
-        <div class="hero-note"><span><span class="status-dot" aria-hidden="true"></span>Node.js ≥ 22.22</span><span>Worker persistant requis</span><span>Licence MIT</span></div>
-      </div>
-    </section>
-
-    <section class="container section--compact">
-      <div class="toc-layout">
-        <nav class="toc" aria-label="Sommaire de l’installation">
-          <strong>Sur cette page</strong>
-          <label class="field" for="install-search">
-            <span class="field-label">Rechercher</span>
-            <input class="input" id="install-search" type="search" placeholder="Ex. Docker, pairing…" data-install-search>
-          </label>
-          <div class="toc-links">
-            <a href="#prerequis">Prérequis</a>
-            <a href="#installation">Cloner et installer</a>
-            <a href="#configuration">Configuration</a>
-            <a href="#demarrage">Démarrer</a>
-            <a href="#service">Service détaché</a>
-            <a href="#hebergement">Hébergement</a>
-            <a href="#regles">Règles d’or</a>
-          </div>
-        </nav>
-
-        <article class="prose" data-article>
-          <section id="prerequis" data-search-section>
-            <h2>Prérequis</h2>
-            <ul>
-              <li><strong>Node.js ≥ 22.22</strong> (exigé par <code>@distube/ytdl-core</code> et Baileys) ; vérifie avec <code>node -v</code>.</li>
-              <li>Un numéro WhatsApp secondaire est fortement conseillé.</li>
-              <li><code>ffmpeg</code> est fourni via <code>ffmpeg-static</code> ; rien à installer à l’extérieur.</li>
-              <li>Docker est facultatif, uniquement pour l’hébergement en conteneur.</li>
-            </ul>
-            <div class="callout callout--info">
-              <strong>Deux parties distinctes</strong>
-              <span>Le site et les relais <code>/api</code> sont hébergés sur Vercel. Le worker WhatsApp doit rester dans un environnement persistant séparé, avec son dossier <code>storage/</code>.</span>
-            </div>
-          </section>
-
-          <section id="installation" data-search-section>
-            <h2>Cloner et installer</h2>
-            <div class="code-block">
-              <div class="code-block__head"><span class="lights"><i></i><i></i><i></i></span><span>Terminal</span><button class="copy-button" type="button" data-copy-target="install-clone">Copier</button></div>
-              <pre id="install-clone"><code>git clone https://github.com/Beaute-Gar/Beaute-Gar-DJOUSSE-TECH-MD.git
+<main id="contenu">
+  <section class="page-hero"><div class="container"><span class="eyebrow">Documentation</span><h1>Installer et héberger ton bot.</h1><p class="lead">Le site vitrine est statique; le worker WhatsApp doit tourner séparément sur un environnement persistant.</p></div></section>
+  <section class="container section--compact"><div class="toc-layout">
+    <nav class="toc" aria-label="Sommaire de l’installation"><strong>Sur cette page</strong><label class="field small" for="install-search"><span>Rechercher</span><input class="input" id="install-search" type="search" placeholder="Ex. Docker, pairing…" data-install-search></label><a href="#prerequis">Prérequis</a><a href="#installation">Installation</a><a href="#configuration">Configuration</a><a href="#demarrage">Démarrer</a><a href="#service">Service détaché</a><a href="#hebergement">Hébergement cloud</a><a href="#regles">Règles d’or</a>
+    </nav>
+    <article class="prose">
+      <section id="prerequis" data-search-section><h2>Prérequis</h2><ul><li><strong>Node.js ≥ 22.22</strong> (exigé par <code>@distube/ytdl-core</code> et Baileys) ; vérifie avec <code>node -v</code>.</li><li>Un numéro WhatsApp secondaire est fortement conseillé.</li><li><code>ffmpeg</code> est fourni via <code>ffmpeg-static</code>; rien à installer à l’extérieur.</li><li>Docker est facultatif, uniquement pour l’hébergement en conteneur.</li></ul></section>
+      <section id="installation" data-search-section><h2>Cloner et installer</h2><div class="code-block"><button class="copy-button" type="button" data-copy-target="install-clone">Copier</button><pre id="install-clone">git clone https://github.com/Beaute-Gar/Beaute-Gar-DJOUSSE-TECH-MD.git
 cd DJOUSSE-TECH-MD
-npm install</code></pre>
-            </div>
-            <p>Le dépôt contient le bot, le site statique et les fichiers de déploiement alternatifs. Le contexte de build Docker reste la racine du dépôt.</p>
-          </section>
-
-          <section id="configuration" data-search-section>
-            <h2>Configurer l’instance</h2>
-            <p>Copie <code>.env.example</code> vers <code>.env</code> à la racine, puis remplis au minimum l’identité et le propriétaire. Le modèle complet et commenté reste <code>.env.example</code> : ne devine pas les noms de variables.</p>
-            <div class="code-block">
-              <div class="code-block__head"><span class="lights"><i></i><i></i><i></i></span><span>.env</span><button class="copy-button" type="button" data-copy-target="env-example">Copier</button></div>
-              <pre id="env-example"><code># ── Identité ─────────────────────────────────────
+npm install</pre></div></section>
+      <section id="configuration" data-search-section><h2>Configurer l’instance</h2><p>Copie <code>.env.example</code> vers <code>.env</code> à la racine, puis remplis au minimum l’identité et le propriétaire. Le modèle complet et commenté reste <code>.env.example</code> : ne devine pas les noms de variables.</p>
+        <div class="code-block"><button class="copy-button" type="button" data-copy-target="env-example">Copier</button><pre id="env-example"># ── Identité ─────────────────────────────────────
 BOT_NAME=DJOUSSE TECH MD
 PREFIX=.
 OWNER_NUMBER=237XXXXXXXXX
@@ -176,131 +88,45 @@ NIGHT_TZ=Africa/Douala
 
 # ── Protections (valeurs par défaut) ─────────────
 BADWORDS_LIGHT=true
-BADWORDS_KICK=</code></pre>
-            </div>
-            <p class="muted small">Toutes les clés sont facultatives sauf l’identité. Sans clé IA, les commandes concernées renvoient un message explicite. Les protections se règlent ensuite par commande dans chaque groupe (<code>.antilink on</code>, <code>.welcome on</code>…). Le fichier <code>.env</code> n’est jamais commité et ne doit jamais être publié.</p>
-            <div class="callout callout--danger">
-              <strong>Ne publie jamais tes secrets.</strong>
-              <span><code>.env</code>, <code>storage/sessions/</code>, les tokens et les clés API restent sur l’hôte. Le JavaScript du site ne doit jamais contenir <code>PAIRING_API_TOKEN</code> ni une clé de fournisseur.</span>
-            </div>
-          </section>
-
-          <section id="demarrage" data-search-section>
-            <h2>Démarrer</h2>
-            <div class="code-block">
-              <div class="code-block__head"><span class="lights"><i></i><i></i><i></i></span><span>Terminal</span><button class="copy-button" type="button" data-copy-target="start-command">Copier</button></div>
-              <pre id="start-command"><code>npm start</code></pre>
-            </div>
-            <p>La console demande un numéro : saisis-le au format international sans <code>+</code> (ex. <code>237690000000</code>). Le bot affiche ensuite un code d’appairage à 8 caractères. Dans WhatsApp : <strong>Appareils connectés → Connecter un appareil → Associer avec un numéro de téléphone</strong>. Les identifiants sont écrits dans <code>storage/sessions/</code>, ignoré par git.</p>
-            <p>Les commandes <code>liste</code> et <code>quitter</code> restent disponibles dans la console. Aux démarrages suivants, les sessions enregistrées se reconnectent seules tant que <code>AUTO_START=true</code>.</p>
-            <div class="callout">
-              <strong>Le code d’appairage est sensible.</strong>
-              <span>Ne le publie pas et ne l’envoie à personne. Si tu utilises le formulaire du site, le relais transmet uniquement la demande au service configuré.</span>
-            </div>
-          </section>
-
-          <section id="service" data-search-section>
-            <h2>Service détaché (PM2)</h2>
-            <p><code>ecosystem.config.cjs</code> décrit le processus <code>dte-bot</code> (redémarrage automatique, limite mémoire). PM2 le maintient actif après la fermeture du terminal.</p>
-            <div class="code-block">
-              <div class="code-block__head"><span class="lights"><i></i><i></i><i></i></span><span>PM2</span><button class="copy-button" type="button" data-copy-target="service-commands">Copier</button></div>
-              <pre id="service-commands"><code>npm install -g pm2
+BADWORDS_KICK=</pre></div>
+        <p class="muted small">Toutes les clés sont facultatives sauf l’identité. Sans clé IA, les commandes concernées renvoient un message explicite. Les protections se règlent ensuite par commande dans chaque groupe (<code>.antilink on</code>, <code>.welcome on</code>…). Le fichier <code>.env</code> n’est jamais commité et ne doit jamais être publié.</p>
+      </section>
+      <section id="demarrage" data-search-section><h2>Démarrer</h2><div class="code-block"><button class="copy-button" type="button" data-copy-target="start-command">Copier</button><pre id="start-command">npm start</pre></div><p>La console demande un numéro : saisis-le au format international sans <code>+</code> (ex. <code>237690000000</code>). Le bot affiche ensuite un code d’appairage à 8 caractères. Dans WhatsApp : <strong>Appareils connectés → Connecter un appareil → Associer avec un numéro de téléphone</strong>. Les identifiants sont écrits dans <code>storage/sessions/</code>, ignoré par git.</p><p>Les commandes <code>liste</code> et <code>quitter</code> restent disponibles dans la console. Aux démarrages suivants, les sessions enregistrées se reconnectent seules tant que <code>AUTO_START=true</code>.</p>
+      <section id="service" data-search-section><h2>Service détaché (PM2)</h2><p><code>ecosystem.config.cjs</code> décrit le processus <code>dte-bot</code> (redémarrage automatique, limite mémoire). PM2 le maintient actif après la fermeture du terminal.</p><div class="code-block"><button class="copy-button" type="button" data-copy-target="service-commands">Copier</button><pre id="service-commands">npm install -g pm2
 pm2 start ecosystem.config.cjs
 pm2 status
 pm2 logs dte-bot
-pm2 save</code></pre>
-            </div>
-            <p>Le bot tient aussi son propre journal quotidien dans <code>storage/logs/</code> (un fichier par date, conservé 14 jours). Suivi en direct sous Windows : <code>Get-Content storage\logs\*.log -Tail 20 -Wait</code>.</p>
-            <p class="muted small">Sous Linux, <code>pm2 startup</code> puis <code>pm2 save</code> relancent le service après un redémarrage. Sous Windows, le plus simple est une tâche du Planificateur de tâches au démarrage de session.</p>
-          </section>
-
-          <section id="hebergement" data-search-section>
-            <h2>Hébergement (machine locale + ngrok ou alternatives)</h2>
-            <p>Le bot/serveur tourne sur <strong>votre machine locale</strong> (recommandé dans cette configuration) et peut être exposé au site Vercel via un tunnel <strong>ngrok</strong> (HTTPS). Les fichiers de déploiement alternatifs sont regroupés dans <code>deployment/</code> ; le contexte de build reste la racine du dépôt.</p>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead><tr><th scope="col">Plateforme</th><th scope="col">Fichier / outil</th><th scope="col">Notes</th></tr></thead>
-                <tbody>
-                  <tr><th scope="row">Machine locale (serveur)</th><td><code>backend/</code> + <code>ngrok.yml</code> + <code>deploy/</code></td><td>Démarrer l’API locale (127.0.0.1), lancer le tunnel ngrok, puis configurer l’URL API côté Vercel (<code>PUBLIC_API_URL</code> / <code>PAIRING_API_URL</code>). Voir <code>deploy/README.md</code>.</td></tr>
-                  <tr><th scope="row">VPS / Docker Compose</th><td><code>deployment/docker-compose.yml</code></td><td><code>docker compose -f deployment/docker-compose.yml up -d --build</code> (volume <code>storage/</code> persistant).</td></tr>
-                  <tr><th scope="row">Docker générique</th><td><code>deployment/Dockerfile</code></td><td>Build/run avec <code>-v ./storage:/app/storage</code>.</td></tr>
-                  <tr><th scope="row">Fly.io</th><td><code>deployment/fly.toml</code></td><td><code>fly deploy --config deployment/fly.toml --dockerfile deployment/Dockerfile</code>.</td></tr>
-                  <tr><th scope="row">Vercel (site)</th><td><code>web/vercel.json</code></td><td>Root Directory = <code>web</code> ; site statique + fonctions relais <code>/api</code> (sans héberger le worker WhatsApp).</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <p>Vercel héberge le site et les relais <code>/api</code> ; le worker/serveur applicatif tourne sur votre machine (ou une alternative) et doit rester accessible et persistant.</p>
-          </section>
-
-          <section id="regles" data-search-section>
-            <h2>Règles d’or (local &amp; tunnel)</h2>
-            <ol>
-              <li><strong>Persistance :</strong> conservez tout le dossier <code>storage/</code> (sessions, base, téléchargements, logs). Sans lui, réappairage et perte de configuration.</li>
-              <li><strong>Code d’appairage :</strong> affiché dans la console interactive du bot. Pour un service sans console, appairez en local puis copiez <code>storage/sessions/</code>.</li>
-              <li><strong>Une seule instance :</strong> un seul déploiement actif par numéro WhatsApp.</li>
-              <li><strong>Secrets &amp; exposition :</strong> <code>.env</code> reste sur l’hôte (jamais dans Git/site) ; le backend écoute en local (127.0.0.1) et n’est exposé que via le tunnel ngrok configuré.</li>
-            </ol>
-            <div class="callout">
-              <strong>Important</strong>
-              <span>Le worker Baileys doit être exécuté dans un environnement persistant. Les fonctions serverless de Vercel servent au site et au relais sécurisé du jumelage, pas au worker WhatsApp.</span>
-            </div>
-            <div class="doc-actions">
-              <a class="button button--primary" href="./connexion.html">Passer au jumelage</a>
-              <a class="button" href="./securite.html">Lire les règles de sécurité</a>
-            </div>
-          </section>
-        </article>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-brand-col">
-          <a class="footer-brand" href="./index.html"><span class="brand-mark"><img src="./assets/logo.png" width="34" height="34" alt=""></span> DJOUSSE TECH MD</a>
-          <p class="footer-copy">Assistant WhatsApp en texte, protections DJOUSSE GUARD, IA et outils pour les communautés francophones.</p>
-          <p class="footer-note">Projet indépendant, non affilié à WhatsApp ou Meta. Licence MIT. <span data-attribution>Créé par Djousse Uriel</span></p>
-          <div class="footer-badges"><span class="badge badge--success">MIT</span><span class="badge">Node.js ≥ 22</span></div>
-        </div>
-        <div class="footer-col">
-          <h3>Produit</h3>
-          <ul class="footer-links">
-            <li><a href="./commandes.html">Catalogue des commandes</a></li>
-            <li><a href="./connexion.html">Jumeler un numéro</a></li>
-            <li><a href="./installation.html">Installation</a></li>
-            <li><a href="./securite.html">Sécurité</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h3>Ressources</h3>
-          <ul class="footer-links">
-            <li><a href="./faq.html">Questions fréquentes</a></li>
-            <li><a href="./installation.html#configuration">Configuration</a></li>
-            <li><a data-link="github" href="https://github.com/Beaute-Gar/Beaute-Gar-DJOUSSE-TECH-MD" target="_blank" rel="noopener noreferrer">Dépôt GitHub</a></li>
-            <li><a href="./securite.html#confidentialite">Données &amp; confidentialité</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h3>Légal</h3>
-          <ul class="footer-links">
-            <li><a href="./politique-de-confidentialite.html">Confidentialité</a></li>
-            <li><a href="./conditions-generales.html">Conditions générales</a></li>
-            <li><a href="./mentions-legales.html">Mentions légales</a></li>
-            <li><a href="./politique.html">Utilisation responsable</a></li>
-            <li><a href="#" data-manage-cookies>Gérer les cookies</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <span>© 2026 DJOUSSE TECH · Douala, Cameroun</span>
-        <span data-site-tagline>Des solutions fiables pour un avenir sans limites</span>
-      </div>
-    </div>
-  </footer>
-
+pm2 save</pre></div><p>Le bot tient aussi son propre journal quotidien dans <code>storage/logs/</code> (un fichier par date, conservé 14 jours). Suivi en direct sous Windows : <code>Get-Content storage\logs\*.log -Tail 20 -Wait</code>.</p><p class="muted small">Sous Linux, <code>pm2 startup</code> puis <code>pm2 save</code> relancent le service après un redémarrage. Sous Windows, le plus simple est une tâche du Planificateur de tâches au démarrage de session.</p></section>
+      <section id="hebergement" data-search-section><h2>Hébergement (machine locale + ngrok ou alternatives)</h2><p>Le bot/serveur tourne sur <strong>votre machine locale</strong> (recommandé dans cette configuration) et peut être exposé au site Vercel via un tunnel <strong>ngrok</strong> (HTTPS). Les fichiers de déploiement alternatifs sont regroupés dans <code>deployment/</code> ; le contexte de build reste la racine du dépôt.</p>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Plateforme</th><th>Fichier / outil</th><th>Notes</th></tr></thead><tbody>
+          <tr><th scope="row">Machine locale (serveur)</th><td><code>backend/</code> + <code>ngrok.yml</code> + <code>deploy/</code></td><td>Démarrer l’API locale (127.0.0.1), lancer le tunnel ngrok, puis configurer l’URL API côté Vercel (<code>PUBLIC_API_URL</code> / <code>PAIRING_API_URL</code>). Voir <code>deploy/README.md</code>.</td></tr>
+          <tr><th scope="row">VPS / Docker Compose</th><td><code>deployment/docker-compose.yml</code></td><td><code>docker compose -f deployment/docker-compose.yml up -d --build</code> (volume <code>storage/</code> persistant).</td></tr>
+          <tr><th scope="row">Docker générique</th><td><code>deployment/Dockerfile</code></td><td>Build/run avec <code>-v ./storage:/app/storage</code>.</td></tr>
+          <tr><th scope="row">Fly.io</th><td><code>deployment/fly.toml</code></td><td><code>fly deploy --config deployment/fly.toml --dockerfile deployment/Dockerfile</code>.</td></tr>
+          <tr><th scope="row">Vercel (site)</th><td><code>web/vercel.json</code></td><td>Root Directory = <code>web</code> ; site statique + fonctions relais <code>/api</code> (sans héberger le worker WhatsApp).</td></tr>
+        </tbody></table></div>
+        <p>Vercel héberge le site et les relais <code>/api</code> ; le worker/serveur applicatif tourne sur votre machine (ou une alternative) et doit rester accessible et persistant.</p>
+      </section>
+      <section id="regles" data-search-section><h2>Règles d’or (local & tunnel)</h2><ol><li><strong>Persistance :</strong> conservez tout le dossier <code>storage/</code> (sessions, base, téléchargements, logs). Sans lui, réappairage et perte de configuration.</li><li><strong>Code d’appairage :</strong> affiché dans la console interactive du bot. Pour un service sans console, appairez en local puis copiez <code>storage/sessions/</code>.</li><li><strong>Une seule instance :</strong> un seul déploiement actif par numéro WhatsApp.</li><li><strong>Secrets & exposition :</strong> <code>.env</code> reste sur l’hôte (jamais dans Git/site) ; le backend écoute en local (127.0.0.1) et n’est exposé que via le tunnel ngrok configuré.</li></ol></section>
+      <div class="callout"><strong>Important</strong><span>Le worker Baileys doit être exécuté dans un environnement persistant. Les fonctions serverless de Vercel servent au site et au relais sécurisé du jumelage, pas au worker WhatsApp.</span></div>
+    </article>
+  </div></section>
+</main>
+<footer class="site-footer"><div class="container footer-grid">
+    <p class="footer-copy"><strong>DJOUSSE TECH MD</strong> · Édité par DJOUSSE TECH · Licence MIT<br><span data-site-tagline>Des solutions fiables pour un avenir sans limites</span> · Projet indépendant, non affilié à WhatsApp ou Meta. <span data-attribution>Créé par Djousse Uriel</span></p>
+    <nav class="footer-links" aria-label="Liens de pied de page">
+      <a href="./politique-de-confidentialite.html">Confidentialité</a>
+      <a href="./conditions-generales.html">Conditions</a>
+      <a href="./mentions-legales.html">Mentions légales</a>
+      <a href="./politique.html">Utilisation responsable</a>
+      <a href="./securite.html">Sécurité</a>
+      <a href="./faq.html">FAQ</a>
+      <a href="#" data-manage-cookies>Gérer les cookies</a>
+    </nav>
+  </div></footer>
   <script src="./js/consent.js" defer></script>
   <script src="./js/analytics.js" defer></script>
   <script src="./js/errors.js" defer></script>
+<script src="./js/ux.js" defer></script>
 </body>
 </html>

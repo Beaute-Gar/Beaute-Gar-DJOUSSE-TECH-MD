@@ -261,6 +261,17 @@ async function startSession(sessionName) {
   // 4. Sauvegarde des identifiants
   sock.ev.on('creds.update', saveCreds);
 
+  // 4bis. Anti-call (rejette les appels si activé)
+  sock.ev.on('call', async (calls) => {
+    try {
+      if (!db.getSetting('anticall', false)) return;
+      for (const c of calls || []) {
+        if (c.status !== 'offer') continue;
+        try { await sock.rejectCall(c.id, c.from); } catch (e) {}
+      }
+    } catch (e) {}
+  });
+
   // 5. Mise en cache des messages pour l'ANTI-DELETE
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
     supervisor.touch(sessionName);
@@ -302,6 +313,12 @@ async function startSession(sessionName) {
 
         if (db.getSetting('autoread', false) && m.key && m.key.remoteJid && m.key.remoteJid !== 'status@broadcast') {
           try { await sock.readMessages([m.key]); } catch (e) {}
+        }
+        if (db.getSetting('autotyping', false) && m.key && m.key.remoteJid && m.key.remoteJid !== 'status@broadcast') {
+          try { await sock.sendPresenceUpdate('composing', m.key.remoteJid); } catch (e) {}
+        }
+        if (db.getSetting('autorecording', false) && m.key && m.key.remoteJid && m.key.remoteJid !== 'status@broadcast') {
+          try { await sock.sendPresenceUpdate('recording', m.key.remoteJid); } catch (e) {}
         }
         if (m.key && m.key.remoteJid === 'status@broadcast') {
           try {

@@ -25,7 +25,28 @@ const digits = (j) => (j || '').split('@')[0].split(':')[0].replace(/\D/g, '');
 // ─────────────────────────────────────────────────────────────────────────────
 // Initialisation du socket et suivi des messages envoyés
 // ─────────────────────────────────────────────────────────────────────────────
+const STYLE_FLAG = Symbol.for('djousse.outboundStyle');
+
+function styleOutgoing(content) {
+  if (!content || typeof content !== 'object' || Array.isArray(content)) return;
+  if (content.noStyle || content.styleOff || content.__raw) return;
+  if (typeof content.text === 'string') content.text = style.renderOutgoingText(content.text);
+  if (typeof content.caption === 'string') content.caption = style.renderOutgoingText(content.caption);
+}
+
+function installOutboundStyle(sock) {
+  if (!sock || sock[STYLE_FLAG]) return sock;
+  try { sock[STYLE_FLAG] = true; } catch (e) {}
+  const orig = sock.sendMessage.bind(sock);
+  sock.sendMessage = async (...args) => {
+    styleOutgoing(args[1]);
+    return orig(...args);
+  };
+  return sock;
+}
+
 function trackSends(sock) {
+  installOutboundStyle(sock);
   const orig = sock.sendMessage.bind(sock);
   sock.sendMessage = async (...args) => {
     const res = await orig(...args);
@@ -35,7 +56,6 @@ function trackSends(sock) {
   };
 }
 
-// extraction du texte du message
 function extractText(msg) {
   const c = normalizeMessageContent(msg.message) || {};
   return (c.conversation || c.extendedTextMessage?.text || c.imageMessage?.caption || c.videoMessage?.caption || '').trim();
@@ -54,6 +74,8 @@ async function onMessage(sock, sessionId, msg) {
   const ts = Number(msg.messageTimestamp || 0);
   if (ts && Date.now() / 1000 - ts > 60) return; // rattrapage au démarrage
   const text = extractText(msg);
+  msg.body = text;
+  msg.text = text;
   if (!text.startsWith(config.prefix)) return;
 
   // 2. ✅ Identification de l'expéditeur réel + mode de CETTE session
@@ -110,7 +132,7 @@ async function onMessage(sock, sessionId, msg) {
 
   // 7. Exécution de la commande (signature réelle : sock, msg, from, args)
   try {
-    await command.execute(sock, msg, sender.chatJid, args);
+    await command.execute.call(command, sock, msg, sender.chatJid, args);
   } catch (e) {
     console.error(`[CMD] erreur dans ${rawName}:`, e);
     await sock.sendMessage(sender.chatJid, { text: style.renderError([`Une erreur est survenue dans la commande *${rawName}*.`]), mentions: [sender.jid] }, { quoted: msg });

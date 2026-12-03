@@ -1,4 +1,4 @@
-ï»¿'use strict';
+'use strict';
 const fs = require('fs');
 const path = require('path');
 const style = require('../config/style');
@@ -154,9 +154,9 @@ async function handleAntiDelete(sock, updates) {
       let meta = null;
       try { meta = await getGroupMeta(sock, chatId); } catch (e) {}
       const label = pretty(phoneOf(sock, meta, sender) || sender);
-      const caption = `ðŸš« *ANTI-DELETE*\n\n` +
-                      `ðŸ‘¤ Auteur : ${label}\n` +
-                      `ðŸ“ Message supprimÃ© :\n\n`;
+      const caption = `?? *ANTI-DELETE*\n\n` +
+                      `?? Auteur : ${label}\n` +
+                      `?? Message supprimé :\n\n`;
 
       const text = originalMsg.message.conversation ||
                    originalMsg.message.extendedTextMessage?.text ||
@@ -245,29 +245,41 @@ async function captureViewOnce(sock, m) {
   const info = describeMedia(m);
   if (!info.type || !info.media) return null;
 
-  // Media masque par WhatsApp (appareil lie) : aucune cle, aucun chemin.
-  if (!hasDownloadKeys(info.media)) return null;
+  const tryDownload = async (target) => downloadMediaMessage(target, 'buffer', {}, {
+    reuploadRequest: sock && typeof sock.updateMediaMessage === 'function'
+      ? (msg) => sock.updateMediaMessage(msg)
+      : undefined
+  });
 
+  let buffer = null;
   try {
-    const buffer = await downloadMediaMessage(m, 'buffer', {}, {
-      reuploadRequest: sock && typeof sock.updateMediaMessage === 'function'
-        ? (target) => sock.updateMediaMessage(target)
-        : undefined
-    });
-    if (!buffer || !buffer.length) return null;
+    buffer = await tryDownload(m);
+  } catch (_) {}
 
-    const data = {
-      buffer,
-      type: info.type,
-      mimetype: info.media.mimetype,
-      caption: info.media.caption || info.media.fileName || '',
-      ptt: !!info.media.ptt
-    };
-    saveStoredMedia(chatId, id, data);
-    return data;
-  } catch (e) {
+  if (!buffer && sock && typeof sock.updateMediaMessage === 'function') {
+    try {
+      const updated = await sock.updateMediaMessage(m);
+      if (updated) buffer = await tryDownload(updated);
+    } catch (_) {}
+  }
+
+  if (!buffer) {
+    if (!hasDownloadKeys(info.media)) {
+      console.log('[VV-CAPTURE] view-once masqué sans clés:', chatId, id);
+    }
     return null;
   }
+
+  const data = {
+    buffer,
+    type: info.type,
+    mimetype: info.media.mimetype,
+    caption: info.media.caption || info.media.fileName || '',
+    ptt: !!info.media.ptt
+  };
+  saveStoredMedia(chatId, id, data);
+  console.log('[VV-CAPTURE] view-once capturé:', info.type, id);
+  return data;
 }
 
 function getStoredMedia(chatId, id) {

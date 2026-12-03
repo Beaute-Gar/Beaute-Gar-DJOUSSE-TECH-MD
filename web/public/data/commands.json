@@ -1,7 +1,7 @@
 {
   "generatedFrom": "src/commandes",
-  "registry": 209,
-  "aliases": 150,
+  "registry": 222,
+  "aliases": 172,
   "categories": 12,
   "partial": false,
   "commands": [
@@ -896,6 +896,32 @@
       "description": "Affiche la date actuelle"
     },
     {
+      "name": "define",
+      "aliases": [
+        "definition",
+        "dico",
+        "dict"
+      ],
+      "category": 5,
+      "categorySlug": "outils",
+      "access": "public",
+      "accessConfirmed": true,
+      "description": "Recherche la définition et la prononciation d’un mot"
+    },
+    {
+      "name": "fancy",
+      "aliases": [
+        "font",
+        "police",
+        "styletext"
+      ],
+      "category": 5,
+      "categorySlug": "outils",
+      "access": "public",
+      "accessConfirmed": true,
+      "description": "Convertit un texte en plusieurs styles typographiques artistiques"
+    },
+    {
       "name": "fetch",
       "aliases": [
         "curl",
@@ -906,6 +932,19 @@
       "access": "public",
       "accessConfirmed": true,
       "description": "Récupère le contenu d’une URL (texte/JSON)"
+    },
+    {
+      "name": "genpass",
+      "aliases": [
+        "genmdp",
+        "mdp",
+        "password"
+      ],
+      "category": 5,
+      "categorySlug": "outils",
+      "access": "public",
+      "accessConfirmed": true,
+      "description": "Génère un mot de passe fort et sécurisé"
     },
     {
       "name": "md5",
@@ -926,6 +965,18 @@
       "description": "Génère un QR code à partir d’un texte"
     },
     {
+      "name": "qrcode",
+      "aliases": [
+        "genqr",
+        "qr"
+      ],
+      "category": 5,
+      "categorySlug": "outils",
+      "access": "public",
+      "accessConfirmed": true,
+      "description": "Génère un QR Code à partir d’un texte ou d’un lien"
+    },
+    {
       "name": "random",
       "aliases": [
         "rand"
@@ -935,6 +986,19 @@
       "access": "public",
       "accessConfirmed": true,
       "description": "Génère un nombre aléatoire (ex: .random 1 100)"
+    },
+    {
+      "name": "say",
+      "aliases": [
+        "dit",
+        "parle",
+        "tts"
+      ],
+      "category": 5,
+      "categorySlug": "outils",
+      "access": "public",
+      "accessConfirmed": true,
+      "description": "Convertit un texte en synthèse vocale (audio)"
     },
     {
       "name": "sha1",
@@ -957,6 +1021,19 @@
       "access": "public",
       "accessConfirmed": true,
       "description": "Raccourcit une URL. Usage : .shorten <url>"
+    },
+    {
+      "name": "shorturl",
+      "aliases": [
+        "reducteur",
+        "shorten",
+        "tinyurl"
+      ],
+      "category": 5,
+      "categorySlug": "outils",
+      "access": "public",
+      "accessConfirmed": true,
+      "description": "Raccourcit une URL longue via TinyURL"
     },
     {
       "name": "ssweb",
@@ -1003,6 +1080,19 @@
       "access": "public",
       "accessConfirmed": true,
       "description": "Programme un rappel (ex: .timer 5m)"
+    },
+    {
+      "name": "tr",
+      "aliases": [
+        "traduction",
+        "traduire",
+        "translate"
+      ],
+      "category": 5,
+      "categorySlug": "outils",
+      "access": "public",
+      "accessConfirmed": true,
+      "description": "Traduit un texte dans la langue choisie"
     },
     {
       "name": "translate",
@@ -1207,6 +1297,18 @@
       "description": "Lance un dé à 6 faces"
     },
     {
+      "name": "emix",
+      "aliases": [
+        "emojimix",
+        "mixemoji"
+      ],
+      "category": 7,
+      "categorySlug": "fun",
+      "access": "public",
+      "accessConfirmed": true,
+      "description": "Fusionne deux emojis en une image/sticker unique (Emoji Kitchen)"
+    },
+    {
       "name": "ephoto",
       "aliases": [
         "effet",
@@ -1380,6 +1482,20 @@
       "description": "Choix entre deux options"
     },
     {
+      "name": "truthordare",
+      "aliases": [
+        "action",
+        "dare",
+        "truth",
+        "verite"
+      ],
+      "category": 7,
+      "categorySlug": "fun",
+      "access": "public",
+      "accessConfirmed": true,
+      "description": "Jeu d’Action ou Vérité en groupe"
+    },
+    {
       "name": "waifu",
       "aliases": [
         "neko"
@@ -1447,6 +1563,19 @@
       "description": "Infos football (équipe, prochain/dernier match, classement). Usage : .football <équipe> | .football classement <ligue>"
     },
     {
+      "name": "forex",
+      "aliases": [
+        "change",
+        "devise",
+        "taux"
+      ],
+      "category": 8,
+      "categorySlug": "recherche",
+      "access": "public",
+      "accessConfirmed": true,
+      "description": "Affiche les taux de change actuels des monnaies (USD, EUR, FCFA/XAF, GBP)"
+    },
+    {
       "name": "github",
       "aliases": [
         "gh"
@@ -1456,6 +1585,18 @@
       "access": "public",
       "accessConfirmed": true,
       "description": "Recherche un utilisateur GitHub"
+    },
+    {
+      "name": "githubstalk",
+      "aliases": [
+        "ghstalk",
+        "github"
+      ],
+      "category": 8,
+      "categorySlug": "recherche",
+      "access": "public",
+      "accessConfirmed": true,
+      "description": "Affiche les informations d’un profil GitHub"
     },
     {
       "name": "google",
@@ -1522,6 +1663,28 @@
       "access": "public",
       "accessConfirmed": true,
       "description": "10 coupons football valides : probabilité > 50% et cote > 1.50"
+    },
+    {
+      "name": "pronostic",
+      "aliases": [],
+      "category": 8,
+      "categorySlug": "recherche",
+      "access": "public",
+      "accessConfirmed": true,
+      "description": "Pronostic football avance : modele Poisson + cotes du marche, sans publication automatique"
+    },
+    {
+      "name": "ticket",
+      "aliases": [
+        "billet",
+        "ticketcomplet",
+        "ticketfoot"
+      ],
+      "category": 8,
+      "categorySlug": "recherche",
+      "access": "public",
+      "accessConfirmed": true,
+      "description": "Ticket foot complet : tous les matchs du jour en un seul combiné"
     },
     {
       "name": "wiki",

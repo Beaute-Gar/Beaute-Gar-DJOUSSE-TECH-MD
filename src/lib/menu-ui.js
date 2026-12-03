@@ -12,6 +12,7 @@ const fs = require('fs');
 const db = require('./database');
 const cmdHandler = require('../handlers/command-handler');
 const interactive = require('./interactive');
+const { formatUptime } = require('./helpers');
 
 const CATEGORIES = [
   { key: 'general', label: 'GENERAL' },
@@ -70,13 +71,19 @@ function listFor(catKey) {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-function headerLines(config) {
+function headerLines(config, ctx = {}) {
+  const currentMode = db.getSetting('mode') || 'public';
+  const uptime = formatUptime(Date.now() - (config.startTime || Date.now()));
+  const sender = ctx.sender || ctx.from || ctx.user || '';
+  const userTag = sender ? '@' + String(sender).split('@')[0].split(':')[0] : '@user';
   return [
     '╭┄┄『 MENU DU BOT 』┄❍',
-    '│',
     `│✦ Nom : ${getBotName(config)}`,
     `│✦ Prefix : ${getPrefix(config)}`,
     `│✦ Total : ${cmdHandler.commands.size} commandes`,
+    `│✦ Mode : ${currentMode === 'self' ? 'Privé' : 'Public'}`,
+    `│✦ Uptime : ${uptime}`,
+    `│✦ User : ${userTag}`,
     '│'
   ];
 }
@@ -89,8 +96,8 @@ function footerLines(config) {
   ];
 }
 
-function buildMenuSummaryText(config) {
-  const lines = headerLines(config);
+function buildMenuSummaryText(config, ctx = {}) {
+  const lines = headerLines(config, ctx);
   lines.pop(); // retire le separateur avant les categories
   lines.push('│');
 
@@ -113,7 +120,7 @@ function buildMenuSummaryText(config) {
   return lines.join('\n');
 }
 
-function buildCategoryText(catKey, config) {
+function buildCategoryText(catKey, config, ctx = {}) {
   const cat = CATEGORIES.find(c => c.key === catKey);
   const label = cat ? cat.label : String(catKey || '').toUpperCase();
   const list = listFor(catKey);
@@ -123,34 +130,24 @@ function buildCategoryText(catKey, config) {
   }
 
   const prefix = getPrefix(config);
-  const lines = headerLines(config);
+  const lines = headerLines(config, ctx);
   lines.push(`│「 ${label} 」 ⟨ ${list.length} ⟩`);
   for (const c of list) lines.push(`│  ✦ ${prefix}${c.name}`);
   lines.push(...footerLines(config));
   return lines.join('\n');
 }
 
-function buildFullMenuText(config) {
+function buildFullMenuText(config, ctx = {}) {
   const prefix = getPrefix(config);
-  let menuText = '╭┄┄『 MENU DU BOT 』┄❍\n│\n';
-  menuText += `│✦ Nom : ${getBotName(config)}\n`;
-  menuText += `│✦ Prefix : ${prefix}\n`;
-  menuText += `│✦ Total : ${cmdHandler.commands.size} commandes\n│\n`;
+  let menuText = headerLines(config, ctx).join('\n') + '\n';
 
   for (const cat of CATEGORIES) {
     const list = listFor(cat.key);
     if (!list.length) continue;
-    menuText += `│「 ${cat.label} 」 ⟨ ${list.length} ⟩\n`;
+    menuText += `│『 ${cat.label} 』 (${list.length})\n`;
     for (const c of list) {
-      menuText += `│  ✦ ${prefix}${c.name}\n`;
+      menuText += `│  • ${prefix}${c.name}\n`;
     }
-    menuText += '│\n';
-  }
-
-  const highlights = highlightLines(config);
-  if (highlights.length) {
-    menuText += '│「 NOUVEAU 」\n';
-    menuText += highlights.join('\n') + '\n';
     menuText += '│\n';
   }
 
@@ -164,7 +161,7 @@ function readLogo() {
 }
 
 async function sendSummary(sock, from, m, config) {
-  const text = buildMenuSummaryText(config);
+  const text = buildMenuSummaryText(config, { from, sender: m?.key?.participant || m?.key?.remoteJid || from });
   const logo = readLogo();
 
   if (logo) {
@@ -217,7 +214,7 @@ async function sendInteractiveSummary(sock, from, m, config) {
 }
 
 async function sendFullMenu(sock, from, m, config) {
-  const text = buildFullMenuText(config);
+  const text = buildFullMenuText(config, { from, sender: m?.key?.participant || m?.key?.remoteJid || from });
   const logo = readLogo();
 
   // Une legende WhatsApp est limitee a ~1024 caracteres : le menu complet
@@ -286,7 +283,7 @@ async function sendMenu(sock, from, m, config, opts = {}) {
       return;
     }
 
-    await sock.sendMessage(from, { text: buildCategoryText(cat.key, config) }, { quoted: m });
+    await sock.sendMessage(from, { text: buildCategoryText(cat.key, config, { from, sender: m?.key?.participant || m?.key?.remoteJid || from }) }, { quoted: m });
     return;
   }
 

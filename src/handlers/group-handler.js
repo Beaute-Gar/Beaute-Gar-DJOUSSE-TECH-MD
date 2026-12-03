@@ -158,62 +158,32 @@ async function sendPresentation(sock, groupId, jid, caption, extraMentions = [])
 
 function welcomeCaption(sock, meta, jid, participant, position, memberCount) {
   const identity = buildIdentity(sock, meta, jid, participant);
-  const subject = meta.subject || 'le groupe';
-  const adminCount = (meta.participants || []).filter(
-    (p) => p.admin === 'admin' || p.admin === 'superadmin'
-  ).length;
-  const desc = String(meta.desc || '').replace(/\s+/g, ' ').trim();
-  const created = formatCreation(meta.creation);
-
-  const lines = [
-    `👋 Salut @${identity.phoneDigits} !`,
-    `👤 Nom du compte : ${identity.accountName}`,
-    identity.registeredName ? `📇 Enregistré sous : ${identity.registeredName}` : null,
-    `📱 Numéro : ${identity.phoneDisplay}`,
-    identity.country ? `🌍 Pays : ${identity.country}` : null,
-    `🎖️ Membre : ${ordinal(position)} sur ${memberCount}`,
-    `👑 Admins : ${adminCount}`,
-    `🏷️ Groupe : ${subject}`,
-    desc ? `📝 Description : ${desc.length > 120 ? desc.slice(0, 117) + '...' : desc}` : null,
-    created ? `📅 Groupe créé le : ${created}` : null,
-    `🕒 Arrivée : ${formatDate()} à ${formatTime()}`
-  ].filter(Boolean);
-
+  const subject = String(meta.subject || 'le groupe').replace(/\s+/g, ' ').trim();
   return [
-    style.box('BIENVENUE', lines),
-    '',
-    `Bienvenue dans *${subject}* ! 🎉`,
-    `> ${db.getSetting('botName', config.botName)}`
+    '╭┄┄『 BIENVENUE 』┄❍',
+    '│',
+    `│✦ Membre : @${identity.phoneDigits}`,
+    `│✦ Groupe : ${subject}`,
+    `│✦ Membres : ${memberCount}`,
+    '│✦ Aide : Tape .menu',
+    '│',
+    '╰┄┄┄┄┄┄┄┄┄┄┄┄⪼'
   ].join('\n');
 }
 
 function goodbyeCaption(sock, meta, jid, participant, previousCount, author) {
   const identity = buildIdentity(sock, meta, jid, participant);
-  const subject = meta.subject || 'le groupe';
+  const subject = String(meta.subject || 'le groupe').replace(/\s+/g, ' ').trim();
   const removedByAdmin = !isSelfActor(jid, participant, author);
-  const actorIdentity = removedByAdmin ? buildIdentity(sock, meta, author, { id: author }) : null;
-
-  const lines = [
-    removedByAdmin ? `🛡️ @${identity.phoneDigits} a été retiré` : `🚪 @${identity.phoneDigits} a quitté`,
-    `👤 Nom du compte : ${identity.accountName}`,
-    identity.registeredName ? `📇 Enregistré sous : ${identity.registeredName}` : null,
-    `📱 Numéro : ${identity.phoneDisplay}`,
-    identity.country ? `🌍 Pays : ${identity.country}` : null,
-    removedByAdmin ? `👮 Retiré par : @${actorIdentity.phoneDigits}` : '🚶 Départ volontaire',
-    removedByAdmin && actorIdentity.accountName !== 'Non renseigné'
-      ? `📇 Admin : ${actorIdentity.accountName}`
-      : null,
-    `👥 Nous étions ${previousCount} membres`,
-    `🏷️ Groupe : ${subject}`,
-    `🕒 Départ : ${formatDate()} à ${formatTime()}`
-  ].filter(Boolean);
-
   return [
-    style.box(removedByAdmin ? 'RETRAIT' : 'DÉPART', lines),
-    '',
-    removedByAdmin
-      ? `Un administrateur a retiré un membre de *${subject}*.`
-      : `Merci d'avoir fait partie de *${subject}*.`
+    '╭┄┄『 AU REVOIR 』┄❍',
+    '│',
+    `│✦ Membre : @${identity.phoneDigits}`,
+    `│✦ Groupe : ${subject}`,
+    `│✦ Membres : ${Math.max(0, previousCount - 1)}`,
+    `│✦ Statut : ${removedByAdmin ? 'Retiré du groupe' : 'A quitté le groupe'}`,
+    '│',
+    '╰┄┄┄┄┄┄┄┄┄┄┄┄⪼'
   ].join('\n');
 }
 
@@ -274,7 +244,7 @@ async function handleGroupEvent(sock, update) {
         console.error('[GROUP] bienvenue:', e.message);
         try {
           await sock.sendMessage(id, {
-            text: `👋 Bienvenue @${normalizeJid(jid)} dans *${meta.subject || 'le groupe'}* !`,
+            text: `Bienvenue @${normalizeJid(jid)} dans *${meta.subject || 'le groupe'}* !`,
             mentions: [jid]
           });
         } catch (err) {}

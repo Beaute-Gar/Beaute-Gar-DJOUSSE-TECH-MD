@@ -33,6 +33,29 @@ async function viaGNews(category, lang, max) {
   return data.articles.map((a) => '• ' + a.title + ' — ' + ((a.source && a.source.name) || ''));
 }
 
+async function viaWebz(query, max) {
+  const key = process.env.WEBZ_API_KEY;
+  if (!key) return null;
+  const q = query && query !== '*' ? query : 'news';
+  const url = 'https://api.webz.io/api/news'
+    + '?token=' + encodeURIComponent(key)
+    + '&q=' + encodeURIComponent(q)
+    + '&sort=crawled'
+    + '&format=json'
+    + '&size=' + max
+    + '&webz_reporter=true'
+    + '&includeSyndicated=false'
+    + '&allowNewsHistory=false';
+  const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+  const data = await res.json().catch(() => ({}));
+  const posts = Array.isArray(data.posts) ? data.posts : [];
+  if (!res.ok || !posts.length) {
+    const detail = data.error || data.message || ('HTTP ' + res.status);
+    throw new Error(detail);
+  }
+  return posts.slice(0, max).map((p) => '• ' + (p.title || 'Sans titre') + ' — ' + ((p.thread && p.thread.site) || p.author || 'Webz'));
+}
+
 // Repli sans cle : flux RSS gratuit.
 async function viaRss() {
   const res = await fetch('https://www.francetvinfo.fr/titres.rss');
@@ -47,7 +70,7 @@ module.exports = {
   name: 'news',
   aliases: ['actu'],
   category: 'recherche',
-  description: 'Dernieres actualites (GNews, repli RSS)',
+  description: 'Dernieres actualites (GNews/Webz, repli RSS)',
   async execute(sock, m, from, args = []) {
     const catArg = (args[0] || 'general').toLowerCase();
     const category = CATEGORIES[catArg] || 'general';
@@ -65,6 +88,16 @@ module.exports = {
 
     if (!lines || !lines.length) {
       try {
+        const query = category === 'general' ? 'news' : category;
+        lines = await viaWebz(query, 5);
+        source = 'Webz.io';
+      } catch (e) {
+        console.error('[news] Webz indisponible:', e.message);
+      }
+    }
+
+    if (!lines || !lines.length) {
+      try {
         lines = await viaRss();
         source = 'France Info (RSS)';
       } catch (e) {
@@ -77,7 +110,7 @@ module.exports = {
     }
 
     await sock.sendMessage(from, {
-      text: style.box('ACTUALITES · ' + category.toUpperCase(), [...lines, 'Source : ' + source])
+      text: style.box('ACTUALITES • ' + category.toUpperCase(), [...lines, 'Source : ' + source])
     });
   }
 };
