@@ -107,7 +107,7 @@ heberge sur GitHub Releases (taille trop grande pour Vercel).
 |---|---|---|
 | 01-general, 02-groupe, 03-protection | Garder | Coeur du bot, JS pur |
 | 04-sticker-media : sticker, take, steal, toimg, toaudio, tovideo, voice, emojimix | Retirer (v1) | ffmpeg / binaires |
-| 04-sticker-media : blur, readqr, wallpaper, removebg, remini, viewonce | Tester | Depend de jimp/API (rapport) |
+| 04-sticker-media : blur, readqr, wallpaper, removebg, remini | Tester | Depend de jimp/API (rapport) |
 | 05-outils, 08-recherche, 07-fun | Garder | JS pur / API publiques |
 | 06-ia (ai, gpt, gpt4, imagine, vision...) | Garder, fusionner | Cles API via proxy backend |
 | 09-owner : eval, exec, shutdown, restart, sessions | Retirer | Execution distante, inutile en local |

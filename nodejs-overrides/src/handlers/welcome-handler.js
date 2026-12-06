@@ -1,6 +1,7 @@
-﻿'use strict';
+'use strict';
 const config = require('../config/config');
 const db = require('../lib/database');
+const i18n = require('../lib/i18n');
 const { phoneOf, pretty } = require('../lib/phone');
 
 async function handleGroupJoin(sock, update) {
@@ -19,28 +20,29 @@ async function handleGroupJoin(sock, update) {
     const phoneDigits = (phone || String(jid).split('@')[0].split(':')[0]);
     const memberCount = (groupMetadata.participants || []).length;
     const subject = String(groupMetadata.subject || 'le groupe').replace(/\s+/g, ' ').trim();
+    const prefix = (config && config.prefix) || '.';
 
     try {
       if (action === 'add') {
         const text = [
-          '╭┄┄『 BIENVENUE 』┄❍',
+          `╭┄┄『 ${i18n.t('moderation.welcome_title')} 』┄❍`,
           '│',
-          `│✦ Membre : @${phoneDigits}`,
-          `│✦ Groupe : ${subject}`,
-          `│✦ Membres : ${memberCount}`,
-          '│✦ Aide : Tape .menu',
+          `│✦ ${i18n.t('moderation.welcome_member')} : @${phoneDigits}`,
+          `│✦ ${i18n.t('moderation.welcome_group')} : ${subject}`,
+          `│✦ ${i18n.t('moderation.welcome_members')} : ${memberCount}`,
+          `│✦ ${i18n.t('moderation.welcome_help', { prefix })}`,
           '│',
           '╰┄┄┄┄┄┄┄┄┄┄┄┄⪼'
         ].join('\n');
         await sock.sendMessage(id, { text, mentions: [jid] });
       } else if (action === 'remove') {
         const text = [
-          '╭┄┄『 AU REVOIR 』┄❍',
+          `╭┄┄『 ${i18n.t('moderation.goodbye_title')} 』┄❍`,
           '│',
-          `│✦ Membre : @${phoneDigits}`,
-          `│✦ Groupe : ${subject}`,
-          `│✦ Membres : ${Math.max(0, memberCount)}`,
-          '│✦ Statut : A quitté le groupe',
+          `│✦ ${i18n.t('moderation.welcome_member')} : @${phoneDigits}`,
+          `│✦ ${i18n.t('moderation.welcome_group')} : ${subject}`,
+          `│✦ ${i18n.t('moderation.welcome_members')} : ${Math.max(0, memberCount)}`,
+          `│✦ ${i18n.t('moderation.goodbye_status')}`,
           '│',
           '╰┄┄┄┄┄┄┄┄┄┄┄┄⪼'
         ].join('\n');

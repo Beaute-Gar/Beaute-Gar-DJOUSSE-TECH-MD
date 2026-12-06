@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 const style = require('../../config/style');
 const auth = require('../../lib/auth');
 const { setMode } = require('../../lib/session-mode');

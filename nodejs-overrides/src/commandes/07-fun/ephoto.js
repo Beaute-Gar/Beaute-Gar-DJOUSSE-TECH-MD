@@ -54,7 +54,7 @@ module.exports = {
         return sock.sendMessage(from, { text: style.renderError(['Texte manquant. Ex : .ephoto fire Nick']) }, { quoted: m });
       }
 
-      await sock.sendMessage(from, { react: { text: 'ðŸŽ¨', key: m.key } });
+      await sock.sendMessage(from, { react: { text: '🎨', key: m.key } });
 
       const result = await mumaker.ephoto(EFFECTS[effect], text);
       if (!result || !result.image) throw new Error('Aucune image recue.');

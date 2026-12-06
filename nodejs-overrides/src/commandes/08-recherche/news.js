@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 const style = require('../../config/style');
 
 const CATEGORIES = {

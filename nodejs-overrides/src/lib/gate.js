@@ -55,17 +55,20 @@ function gate({ mode, isOwner, isGroup, isAdmin, isBotAdmin, cmd }) {
   return { action, reason };
 }
 
+const i18n = require('./i18n');
+
+const DENIED_KEYS = {
+  ownerOnly: 'errors.owner_only',
+  adminOnly: 'errors.admin_only',
+  botAdmin: 'errors.bot_not_admin',
+  groupOnly: 'errors.group_only',
+  privateOnly: 'errors.private_only',
+  selfMode: 'errors.self_mode',
+  unknown: 'errors.access_denied'
+};
+
 function deniedText(reason, number) {
-  const messages = {
-    ownerOnly: `⛔ Cette commande est réservée au propriétaire du bot.`,
-    adminOnly: `⛔ Cette commande est réservée aux administrateurs du groupe.`,
-    botAdmin: `⛔ Le bot doit être administrateur du groupe pour cette commande.`,
-    groupOnly: `⛔ Cette commande ne fonctionne que dans un groupe.`,
-    privateOnly: `⛔ Cette commande ne fonctionne qu'en conversation privée.`,
-    selfMode: `🔇 Cette session est en mode .self, elle ignore les commandes des autres.`,
-    unknown: `⛔ Accès refusé à cette commande.`
-  };
-  return messages[reason] || messages.unknown;
+  return i18n.t(DENIED_KEYS[reason] || DENIED_KEYS.unknown);
 }
 
 module.exports = { gate, deniedText };

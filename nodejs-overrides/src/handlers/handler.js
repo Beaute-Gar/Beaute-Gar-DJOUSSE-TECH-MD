@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 
 const { normalizeMessageContent, jidNormalizedUser } = require('@whiskeysockets/baileys');
 const { resolveSender, botIdentities } = require('../lib/sender');
@@ -9,6 +9,7 @@ const { gate, deniedText } = require('../lib/gate');
 const { find: findCommand } = require('./command-handler');
 const appConfig = require('../config/config');
 const messageStyle = require('../utils/messageStyle');
+const i18n = require('../lib/i18n');
 
 const TTL = 120_000;
 const sentIds = new Set(); // anti-boucle : IDs des messages envoyes par le bot
@@ -32,6 +33,7 @@ function styledText(value) {
   if (!text || text.length > 4000) return value;
   if (text.startsWith('╭') || text.includes('```')) return value;
   if (/^https?:\/\/\S+$/.test(text)) return value;
+  if (/^(?:✅|❌|⚠️|ℹ️|⏳|🛡️|✔️)/u.test(text)) return value; // reponses courtes i18n : pas de cadre
   if (/^[A-Z0-9][A-Z0-9-]{3,31}$/.test(text)) return value; // codes a recopier
   return messageStyle.format(text);
 }
@@ -123,7 +125,7 @@ async function onMessage(sock, sessionId, msg, config = {}) {
   if (msg.message.protocolMessage) return;
   if (sentIds.has(msg.key.id)) return;
   const ts = Number(msg.messageTimestamp || 0);
-  if (ts && Date.now() / 1000 - ts > 60) return; // rattrapage au demarrage
+  if (ts && Date.now() / 1000 - ts > 300) return; // tolérance de 5 minutes au démarrage / reconnexion
   const text = extractText(msg);
   msg.body = text;
   msg.text = text;
@@ -179,7 +181,7 @@ async function onMessage(sock, sessionId, msg, config = {}) {
   const command = find(rawName);
   if (!command) {
     await sock.sendMessage(sender.chatJid, {
-      text: messageStyle.error([`Commande inconnue : ${prefix}${rawName}`, `Tapez ${prefix}menu`]),
+      text: i18n.t('errors.unknown_command', { prefix, command: rawName }),
       mentions: [sender.jid]
     }, { quoted: msg });
     return;
@@ -203,19 +205,261 @@ async function onMessage(sock, sessionId, msg, config = {}) {
   if (decision.action === 'ignore') return;
   if (decision.action === 'deny') return reply(deniedText(decision.reason, sender.number));
 
-  // 6bis. Réaction automatique sur le message déclencheur de la commande
+  // 6bis. Réaction automatique contextuelle sur le message déclencheur de la commande
   const categoryEmojis = {
     general: '✨',
     groupe: '👥',
+    protection: '🛡️',
     'sticker-media': '🖼️',
     outils: '🛠️',
+    ia: '🤖',
     fun: '🎭',
     recherche: '🔍',
     owner: '👑',
     telechargement: '📥',
+    jeux: '🎮',
     divers: '⚡'
   };
-  const reactEmoji = command.react || command.reaction || categoryEmojis[command.category] || '⚡';
+
+  const COMMAND_EMOJIS = {
+    // General
+    ping: '🏓',
+    alive: '🟢',
+    menu: '📜',
+    help: '📜',
+    aide: '📜',
+    profil: '👤',
+    profile: '👤',
+    whois: '👤',
+    repo: '📦',
+    git: '📦',
+    story: '📸',
+    status: '📸',
+    statut: '📸',
+    device: '📱',
+    info: 'ℹ️',
+    getid: '🆔',
+
+    // Groupe & Admin
+    admins: '🛡️',
+    admin: '🛡️',
+    gcfullpp: '🖼️',
+    groupinfo: 'ℹ️',
+    infogroup: 'ℹ️',
+    hidetag: '📢',
+    tagall: '📢',
+    tagadmin: '📢',
+    members: '👥',
+    invite: '🔗',
+    link: '🔗',
+    ban: '🚫',
+    kick: '🚫',
+    remove: '🚫',
+    promote: '⭐',
+    demote: '⬇️',
+    lock: '🔒',
+    unlock: '🔓',
+    close: '🔒',
+    open: '🔓',
+
+    // Media & Sticker
+    sticker: '🎨',
+    stiker: '🎨',
+    s: '🎨',
+    blur: '🌫️',
+    qc: '💬',
+    quote: '💬',
+    removebg: '✂️',
+    nobg: '✂️',
+
+    // Outils & Utils
+    define: '📖',
+    dict: '📖',
+    fancy: '✨',
+    style: '✨',
+    font: '✨',
+    fetch: '🌐',
+    get: '🌐',
+    genpass: '🔑',
+    password: '🔑',
+    npm: '📦',
+    qrcode: '📲',
+    qr: '📲',
+    say: '🗣️',
+    tts: '🗣️',
+    shorturl: '🔗',
+    tinyurl: '🔗',
+    tr: '🌐',
+    translate: '🌐',
+
+    // IA
+    ai: '🤖',
+    gpt: '🤖',
+    gemini: '🤖',
+    analyze: '🧠',
+    chat: '💬',
+
+    // Fun & Jeux
+    '8ball': '🎱',
+    actionverite: '🎯',
+    truthordare: '🎯',
+    td: '🎯',
+    couplepp: '👩‍❤️‍👨',
+    couple: '👩‍❤️‍👨',
+    emix: '😍',
+    emoji: '😍',
+    ephoto: '🎨',
+    photofun: '🎨',
+    waifu: '💖',
+    lg: '🐺',
+    loupgarou: '🐺',
+    modenuit: '🌙',
+    nightmode: '🌙',
+    quiz: '❓',
+    tictactoe: '❌',
+    ttt: '❌',
+    morpion: '❌',
+    anime: '🌸',
+
+    // Recherche
+    forex: '💶',
+    currency: '💶',
+    githubstalk: '🐙',
+    ghstalk: '🐙',
+    news: '📰',
+    promo: '🎟️',
+    pronostic: '⚽',
+    prono: '⚽',
+    ticket: '🎟️',
+    weather: '🌤️',
+    meteo: '🌤️',
+
+    // Owner
+    alwaysonline: '🟢',
+    anticall: '📞',
+    autorecording: '🎙️',
+    autotyping: '⌨️',
+    fullpp: '🖼️',
+    setpp: '🖼️',
+    join: '🚪',
+    public: '🔓',
+    self: '🔒',
+    updater: '🔄',
+    update: '🔄',
+    shutdown: '🔌',
+    stop: '🔌',
+    restart: '🔄',
+    reboot: '🔄',
+    setprefix: '⚙️',
+    setowner: '👑',
+    setbio: '✏️',
+    setbotname: '🤖',
+    unblock: '🔓',
+    block: '🔒',
+    sessions: '📱',
+
+    // Telechargement
+    ytmp3: '🎵',
+    play: '🎵',
+    song: '🎵',
+    music: '🎵',
+    ytmp4: '🎬',
+    video: '🎬',
+    tiktok: '📱',
+    tt: '📱',
+    facebook: '📘',
+    fb: '📘',
+    instagram: '📸',
+    ig: '📸',
+    twitter: '🐦',
+    x: '🐦',
+    spotify: '🎧',
+    shazam: '🎧',
+    apk: '📲',
+    gdrive: '📂',
+    mediafire: '📂',
+    gitclone: '📦',
+    lyrics: '🎙️',
+    soundcloud: '☁️',
+
+    // Protection
+    addword: '⛔',
+    removeword: '⛔',
+    antibadword: '🛡️',
+    antibot: '🛡️',
+    anticontact: '🛡️',
+    antidelete: '🛡️',
+    antidocument: '🛡️',
+    antiflood: '🛡️',
+    antiforward: '🛡️',
+    antilink: '🛡️',
+    antilive: '🛡️',
+    antimedia: '🛡️',
+    antipoll: '🛡️',
+    antispam: '🛡️',
+    antistatus: '🛡️',
+    antisticker: '🛡️',
+    antitag: '🛡️',
+    antivirtex: '🛡️',
+    antivoice: '🛡️',
+    blacklist: '🚫',
+    whitelist: '✅',
+    warn: '⚠️',
+    resetwarn: '🧹',
+    warnings: '⚠️',
+    warnlimit: '⚠️',
+    scamcheck: '🔍',
+
+    // Divers
+    afk: '💤',
+    backup: '💾',
+    bookmark: '📌',
+    note: '📝',
+    notes: '📝',
+    pastebin: '📋',
+    remind: '⏰',
+    timer: '⏰',
+    report: '🐛',
+    bug: '🐛',
+    save: '📌',
+    stats: '📊',
+    botstats: '📊',
+    todo: '📝',
+    task: '📝'
+  };
+
+  function resolveCommandReaction(cmd, name) {
+    if (cmd && cmd.react) return cmd.react;
+    if (cmd && cmd.reaction) return cmd.reaction;
+
+    const clean = String(name || (cmd && cmd.name) || '').toLowerCase().replace(/^[!./#]+/, '').trim();
+    if (COMMAND_EMOJIS[clean]) return COMMAND_EMOJIS[clean];
+
+    if (cmd && Array.isArray(cmd.aliases)) {
+      for (const alias of cmd.aliases) {
+        const a = String(alias).toLowerCase().replace(/^[!./#]+/, '').trim();
+        if (COMMAND_EMOJIS[a]) return COMMAND_EMOJIS[a];
+      }
+    }
+
+    if (clean.includes('yt') || clean.includes('song') || clean.includes('play') || clean.includes('music') || clean.includes('audio')) return '🎵';
+    if (clean.includes('video') || clean.includes('movie') || clean.includes('mp4')) return '🎬';
+    if (clean.includes('down') || clean.includes('dl')) return '📥';
+    if (clean.includes('ai') || clean.includes('gpt') || clean.includes('bot')) return '🤖';
+    if (clean.includes('photo') || clean.includes('img') || clean.includes('pic')) return '🖼️';
+    if (clean.includes('sticker') || clean.includes('stiker')) return '🎨';
+    if (clean.includes('tag') || clean.includes('all')) return '📢';
+    if (clean.includes('group') || clean.includes('gc')) return '👥';
+    if (clean.includes('warn')) return '⚠️';
+    if (clean.includes('anti')) return '🛡️';
+    if (clean.includes('pass') || clean.includes('key')) return '🔑';
+    if (clean.includes('link') || clean.includes('url')) return '🔗';
+    if (clean.includes('game') || clean.includes('play')) return '🎮';
+
+    return (cmd && categoryEmojis[cmd.category]) || '⚡';
+  }
+
+  const reactEmoji = resolveCommandReaction(command, rawName);
 
   try {
     if (msg.key && msg.key.remoteJid) {
@@ -271,4 +515,4 @@ async function handleMessage(sock, msg) {
   await onMessage(sock, sessionId, msg, config);
 }
 
-module.exports = { attachHandler, onMessage, handleMessage, installOutboundStyle, styleOutgoing };
+module.exports = { attachHandler, onMessage, handleMessage, installOutboundStyle, styleOutgoing, makeCommandSocket };

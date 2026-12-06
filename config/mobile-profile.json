@@ -13,6 +13,7 @@
                            "04-sticker-media/tovideo.js",
                            "04-sticker-media/voice.js",
                            "04-sticker-media/emojimix.js",
+                           "04-sticker-media/viewonce.js",
                            "11-telechargement/ytmp3.js",
                            "11-telechargement/ytmp4.js",
                            "11-telechargement/play.js",

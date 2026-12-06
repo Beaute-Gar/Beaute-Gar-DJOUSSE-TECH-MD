@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 const fs = require('fs');
 const path = require('path');
 const paths = require('../config/paths');
@@ -54,11 +54,32 @@ function ensureSession(sessionId) {
   return sid;
 }
 
-function normalizeGroup(g, jid) {
+function normalizeGroup(g, jid, botIds) {
+  const participants = Array.isArray(g && g.participants) ? g.participants : [];
+  const admins = participants.filter(p => p && (p.admin === 'admin' || p.admin === 'superadmin'));
+  const cleanIds = Array.isArray(botIds) ? botIds.map(x => String(x || '').split('@')[0].split(':')[0]).filter(Boolean) : [];
+  const botIsAdmin = cleanIds.length > 0 && admins.some(p => {
+    const pid = String(p.id || '').split('@')[0].split(':')[0];
+    const plid = String(p.lid || '').split('@')[0].split(':')[0];
+    return cleanIds.includes(pid) || (plid && cleanIds.includes(plid));
+  });
   return {
-    jid: String(jid || g.jid || '').trim(),
-    subject: String(g.subject || g.name || 'Groupe sans nom'),
-    participantCount: Number(g.participantCount || (g.participants ? g.participants.length : 0) || 0),
+    jid: String(jid || (g && g.jid) || '').trim(),
+    subject: String((g && (g.subject || g.name)) || 'Groupe sans nom'),
+    pictureUrl: (g && g.pictureUrl) ? String(g.pictureUrl) : null,
+    pictureCheckedAt: Number((g && g.pictureCheckedAt) || 0),
+    participantCount: Number((g && (g.participantCount || g.size)) || participants.length || 0),
+    adminCount: admins.length || Number((g && g.adminCount) || 0),
+    botIsAdmin: g && g.botIsAdmin !== undefined ? Boolean(g.botIsAdmin) : botIsAdmin,
+    announce: Boolean(g && g.announce),
+    restrict: Boolean(g && g.restrict),
+    ephemeralDuration: Number((g && g.ephemeralDuration) || 0),
+    isCommunity: Boolean(g && g.isCommunity),
+    isCommunityAnnounce: Boolean(g && g.isCommunityAnnounce),
+    linkedParent: (g && g.linkedParent) ? String(g.linkedParent) : null,
+    desc: String((g && g.desc) || '').slice(0, 500),
+    owner: (g && g.owner) ? String(g.owner) : null,
+    creation: Number((g && g.creation) || 0),
     lastSyncedAt: Date.now()
   };
 }
@@ -70,11 +91,19 @@ async function syncSessionGroups(sessionId, sock) {
     if (!sock || typeof sock.groupFetchAllParticipating !== 'function') {
       return Object.values(store.groups[sid] || {});
     }
+    const botIds = [sock.user && sock.user.id, sock.user && sock.user.lid].filter(Boolean);
     const participating = await sock.groupFetchAllParticipating();
     const next = {};
     for (const jid of Object.keys(participating || {})) {
       const g = participating[jid] || {};
-      next[jid] = normalizeGroup(g, jid);
+      const prev = store.groups[sid] && store.groups[sid][jid];
+      next[jid] = normalizeGroup(g, jid, botIds);
+      if (prev) {
+        // Les metadonnees WhatsApp ne contiennent pas la photo de profil :
+        // on conserve le cache local tant qu'il n'est pas rafraichi.
+        if (!next[jid].pictureUrl && prev.pictureUrl) next[jid].pictureUrl = prev.pictureUrl;
+        if (prev.pictureCheckedAt) next[jid].pictureCheckedAt = prev.pictureCheckedAt;
+      }
       if (store.access[sid][jid] === undefined) store.access[sid][jid] = false; // default DENY
     }
     // remove groups no longer present
@@ -127,9 +156,6 @@ function isGroupAuthorized(sessionId, groupJid) {
     return true; // Fallback permissif
   }
 }
-    return false; // fail closed
-  }
-}
 
 function setGroupAuthorized(sessionId, groupJid, enabled) {
   const sid = ensureSession(sessionId);
@@ -177,6 +203,22 @@ function getModuleGroupAccess(sessionId, moduleId) {
   }));
 }
 
+function setGroupPictures(sessionId, pictures) {
+  const sid = key(sessionId);
+  if (!sid || !store.groups[sid] || !pictures) return false;
+  const now = Date.now();
+  let changed = false;
+  for (const jid of Object.keys(pictures)) {
+    const g = store.groups[sid][jid];
+    if (!g) continue;
+    g.pictureUrl = pictures[jid] || null;
+    g.pictureCheckedAt = now;
+    changed = true;
+  }
+  if (changed) saveNow();
+  return changed;
+}
+
 function summary(sessionId) {
   const groups = getGroups(sessionId);
   return {
@@ -189,5 +231,6 @@ function summary(sessionId) {
 module.exports = {
   load, saveNow, syncSessionGroups, getGroups, isGroupAuthorized, setGroupAuthorized,
   isModuleAuthorizedForGroup, setModuleAuthorizedForGroup, getModuleGroupAccess, summary,
+  setGroupPictures,
   _store: () => store
 };

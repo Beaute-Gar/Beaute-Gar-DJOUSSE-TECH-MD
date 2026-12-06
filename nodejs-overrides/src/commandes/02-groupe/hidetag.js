@@ -10,15 +10,15 @@ module.exports = {
   adminOnly: true,
   groupOnly: true,
   async execute(sock, m, from, args) {
-    if (!isGroup(from)) return sock.sendMessage(from, { text: style.renderError(['Réservé aux groupes.']) });
+    if (!isGroup(from)) return sock.sendMessage(from, { text: style.tError('errors.group_only') });
     const meta = await getGroupMeta(sock, from);
     if (!meta || !Array.isArray(meta.participants)) {
-      return sock.sendMessage(from, { text: style.renderError(['Impossible de récupérer les membres.']) });
+      return sock.sendMessage(from, { text: style.tError('errors.members_unavailable') });
     }
 
     const text = args.join(' ') || (m.message?.extendedTextMessage?.contextInfo?.quotedMessage?.conversation || '');
     if (!text) {
-      return sock.sendMessage(from, { text: style.renderError(['Veuillez fournir un texte à diffuser ou répondre à un message.']) });
+      return sock.sendMessage(from, { text: style.tWarn('errors.need_text') });
     }
 
     const mentions = meta.participants.map(p => p.id).filter(Boolean);

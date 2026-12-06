@@ -142,7 +142,7 @@ async function awaitResult(p, entry, sink) {
 async function runHandlerTests() {
   const handler = require(path.join(NODE, 'src', 'handlers', 'handler'));
   // Le bot PC expose onMessage() ; l'APK expose handleMessage().
-  const inputs = ['.menu', '.menu all', '.vv', '.uptime', '.meme', '.antisticker on', '.statut', '.statut on', '.inconnu'];
+  const inputs = ['.menu', '.menu all', '.uptime', '.meme', '.antisticker on', '.statut', '.statut on', '.inconnu'];
   const out = [];
   for (const input of inputs) {
     const sink = [];

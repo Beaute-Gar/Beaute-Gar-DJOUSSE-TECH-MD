@@ -11,3 +11,6 @@ node_modules
 local-gradle/
 .artifacts/
 *.idsig
+scripts/*-results.json
+screen_check.png
+www.rar

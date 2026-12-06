@@ -102,7 +102,9 @@ function handleUpdate(entry, sock, update) {
 
   if (u.qr) {
     entry.qrSeen = true;
+    entry.lastQr = String(u.qr);
     console.log('[mobile] [' + entry.key + '] QR recu');
+    emit('pair:qr', { number: entry.number || entry.key, qr: String(u.qr) });
   }
   if (u.connection) {
     entry.connection = u.connection;
@@ -179,6 +181,11 @@ function attach(sock, sessionName) {
       sock.ev.on('connection.update', function (u) { handleUpdate(entry, sock, u); });
     } catch (e) {
       console.error('[mobile] attach(' + key + ') :', (e && e.stack) || e);
+    }
+    try {
+      if (typeof globalThis.__DJOUSSE_ON_SOCK__ === 'function') globalThis.__DJOUSSE_ON_SOCK__(sock, key);
+    } catch (e) {
+      console.error('[mobile] hook socket :', e && e.message);
     }
   }
 
@@ -355,6 +362,24 @@ function resetSessions() {
   emitStatus();
 }
 
+/** Met en pause les sessions actives sans supprimer les identifiants sur disque. */
+function setPausedState() {
+  for (const entry of sessions.values()) {
+    entry.status = 'stopped';
+    entry.connection = 'close';
+    entry.socketOpen = false;
+    entry.qrSeen = false;
+    entry.sock = null;
+  }
+  state.status = 'stopped';
+  state.connection = 'close';
+  state.socketOpen = false;
+  state.qrSeen = false;
+  state.sock = null;
+  emitSessions();
+  emitStatus();
+}
+
 module.exports = {
   init: init,
   attach: attach,
@@ -367,6 +392,7 @@ module.exports = {
   sessionCount: sessionCount,
   removeSession: removeSession,
   resetSessions: resetSessions,
+  setPausedState: setPausedState,
   ownerNumber: ownerNumber,
   emit: emit,
   snapshot: snapshot

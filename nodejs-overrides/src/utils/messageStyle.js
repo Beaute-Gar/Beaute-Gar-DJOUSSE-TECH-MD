@@ -24,14 +24,9 @@ const asLines = (value) => {
   return String(value).split(/\r?\n/);
 };
 
-function notice(heading, lines) {
-  const body = [];
-  for (const line of lines) {
-    style.wrapText(line, 32).forEach((chunk, i) => {
-      body.push(i === 0 ? '│✦ ' + chunk : '│  ' + chunk);
-    });
-  }
-  return style.buildFrame(heading, body);
+function notice(mark, lines) {
+  const body = lines.map((l) => String(l ?? '')).filter((l) => l.trim()).join('\n');
+  return body ? mark + ' ' + body : '';
 }
 
 function success(value) {
@@ -41,13 +36,13 @@ function error(value) {
   return style.renderError(asLines(value));
 }
 function warning(value) {
-  return notice('ATTENTION', asLines(value));
+  return notice('⚠️', asLines(value));
 }
 function info(value) {
   return style.renderInfo(asLines(value));
 }
 function loading(value) {
-  return notice('TRAITEMENT', asLines(value || 'Patientez...'));
+  return notice('⏳', asLines(value || 'Patientez...'));
 }
 function menu(value) {
   const lines = asLines(value);

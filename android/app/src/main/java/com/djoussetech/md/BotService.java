@@ -15,14 +15,33 @@ import androidx.core.app.NotificationCompat;
 
 /**
  * Service au premier plan DJOUSSE TECH (FGS - Special Use).
- * Assure le fonctionnement continu du moteur local et permet l'arrêt manuel immédiat
- * conformément aux directives de la Google Play Console.
+ * Assure le fonctionnement continu du moteur local et permet l'arrêt manuel immédiat.
  */
 public class BotService extends Service {
     public static final String CHANNEL_ID = "djousse_bot_channel";
     public static final String ACTION_STOP_SERVICE = "com.djoussetech.md.ACTION_STOP_SERVICE";
+    public static final String ACTION_STATE_CHANGED = "com.djoussetech.md.BOT_SERVICE_STATE";
+    public static final String EXTRA_RUNNING = "running";
+    public static final String EXTRA_REASON = "reason";
+
     private static final int NOTIF_ID = 1001;
+    private static volatile boolean running = false;
     private PowerManager.WakeLock wakeLock;
+
+    public static boolean isRunning() {
+        return running;
+    }
+
+    private void notifyState(boolean isRunning, String reason) {
+        running = isRunning;
+        try {
+            Intent b = new Intent(ACTION_STATE_CHANGED);
+            b.setPackage(getPackageName());
+            b.putExtra(EXTRA_RUNNING, isRunning);
+            b.putExtra(EXTRA_REASON, reason);
+            sendBroadcast(b);
+        } catch (Exception ignored) { }
+    }
 
     @Override
     public void onCreate() {
@@ -42,6 +61,12 @@ public class BotService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && ACTION_STOP_SERVICE.equals(intent.getAction())) {
+            notifyState(false, "notification");
+            if (Build.VERSION.SDK_INT >= 24) {
+                stopForeground(STOP_FOREGROUND_REMOVE);
+            } else {
+                stopForeground(true);
+            }
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -64,6 +89,7 @@ public class BotService extends Service {
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentIntent(piOpen)
                 .setOngoing(true)
+                .setOnlyAlertOnce(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Arrêter le service", piStop);
 
@@ -84,15 +110,19 @@ public class BotService extends Service {
             wakeLock.acquire();
         }
 
+        notifyState(true, "started");
         return START_STICKY;
     }
 
     @Override
     public void onDestroy() {
-        if (wakeLock != null && wakeLock.isHeld()) {
-            wakeLock.release();
-            wakeLock = null;
-        }
+        notifyState(false, "destroyed");
+        try {
+            if (wakeLock != null && wakeLock.isHeld()) {
+                wakeLock.release();
+            }
+        } catch (Exception ignored) { }
+        wakeLock = null;
         super.onDestroy();
     }
 

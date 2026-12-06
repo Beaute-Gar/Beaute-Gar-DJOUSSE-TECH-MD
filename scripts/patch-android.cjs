@@ -35,6 +35,9 @@ if (x.indexOf('.BotService') === -1) {
 if (x.indexOf('android:largeHeap') === -1) {
   x = x.replace('<application', '<application android:largeHeap="true"');
 }
+if (x.indexOf('android:windowSoftInputMode') === -1) {
+  x = x.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:windowSoftInputMode="adjustResize"');
+}
 fs.writeFileSync(mf, x);
 console.log('  manifeste patche');
 

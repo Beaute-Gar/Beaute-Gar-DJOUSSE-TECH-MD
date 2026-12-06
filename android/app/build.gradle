@@ -7,14 +7,14 @@ android {
         applicationId "com.djoussetech.md"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 50
-        versionName "5.0.0"
+        versionCode 51
+        versionName "5.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             abiFilters "arm64-v8a", "armeabi-v7a", "x86_64"
         }
         aaptOptions {
-             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!ffmpeg'
         }
     }
     packaging {
@@ -22,7 +22,7 @@ android {
             useLegacyPackaging = true
             keepDebugSymbols += "**/libffmpeg.so"
             // Node.js Mobile et FFmpegKit embarquent chacun libc++_shared.so.
-            // Même ABI C++ : on garde une seule copie pour éviter le conflit.
+            // MÃªme ABI C++ : on garde une seule copie pour Ã©viter le conflit.
             pickFirsts += ['**/libc++_shared.so']
         }
     }
@@ -63,7 +63,7 @@ dependencies {
     // Google Play Billing Library v8.0.0 (Conforme Google Play Payments Policy)
     implementation 'com.android.billingclient:billing:8.0.0'
     // FFmpegKit original 6.0-2 full-gpl : contient libwebp (stickers) et libx264 (.ytmp4).
-    // L'artefact n'est plus sur Maven Central ; le miroir Aliyun est declaré dans android/build.gradle.
+    // L'artefact n'est plus sur Maven Central ; le miroir Aliyun est declarÃ© dans android/build.gradle.
     implementation 'com.arthenica:ffmpeg-kit-full-gpl:6.0-2'
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"

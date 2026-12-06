@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 const messageStyle = require('../../utils/messageStyle');
 const { downloadMediaMessage } = require('@whiskeysockets/baileys');
 const media = require('../../compat/media');

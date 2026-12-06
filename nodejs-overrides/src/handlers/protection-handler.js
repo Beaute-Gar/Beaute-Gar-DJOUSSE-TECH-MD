@@ -228,10 +228,7 @@ async function applySanction({ sock, from, sender, violation, botAdmin, deleteKe
   if (severe) {
     if (!botAdmin) {
       await sock.sendMessage(from, {
-        text: style.renderError([
-          `${label} : ${violation}.`,
-          'Infraction grave, mais je ne suis pas admin : expulsion impossible.'
-        ]),
+        text: style.tWarn('moderation.severe_no_admin', { member: label, violation }),
         mentions: [sender]
       });
       return;
@@ -239,11 +236,11 @@ async function applySanction({ sock, from, sender, violation, botAdmin, deleteKe
     try {
       await kick(sock, from, sender);
       await sock.sendMessage(from, {
-        text: style.renderError([`${label} expulsé (${violation}).`]),
+        text: style.tWarn('moderation.removed_violation', { member: label, violation }),
         mentions: [sender]
       });
     } catch (e) {
-      await sock.sendMessage(from, { text: style.renderError([`Expulsion impossible : ${e.message}`]) });
+      await sock.sendMessage(from, { text: style.tError('moderation.removal_failed') });
     }
     return;
   }
@@ -265,15 +262,15 @@ async function applySanction({ sock, from, sender, violation, botAdmin, deleteKe
         delete warns[sender];
         db.setSetting(`warns_${from}`, warns);
         await sock.sendMessage(from, {
-          text: style.renderError([`${label} expulsé (${limit} avertissements).`, `Dernière infraction : ${violation}`]),
+          text: style.tWarn('moderation.removed_after_warnings', { member: label, limit, violation }),
           mentions: [sender]
         });
       } catch (e) {
-        await sock.sendMessage(from, { text: style.renderError([`Expulsion impossible : ${e.message}`]) });
+        await sock.sendMessage(from, { text: style.tError('moderation.removal_failed') });
       }
     } else if (!throttled(`limit:${from}:${num(sender)}`, 60000)) {
       await sock.sendMessage(from, {
-        text: style.renderError([`${label} a atteint ${warns[sender]}/${limit} avertissements.`, 'Je ne suis pas admin : expulsion impossible.']),
+        text: style.tWarn('moderation.warn_limit_no_admin', { member: label, count: warns[sender], limit }),
         mentions: [sender]
       });
     }
@@ -282,13 +279,13 @@ async function applySanction({ sock, from, sender, violation, botAdmin, deleteKe
 
   // 5. Simple avertissement
   await sock.sendMessage(from, {
-    text: style.renderError([`${label} : ${violation}`, `Avertissement ${warns[sender]}/${limit}`]),
+    text: style.tWarn('moderation.warning_count', { member: label, violation, count: warns[sender], limit }),
     mentions: [sender]
   });
 
   if (!botAdmin && !throttled(`noadmin:${from}`, 120000)) {
     await sock.sendMessage(from, {
-      text: style.renderInfo(['Je ne suis pas admin du groupe.', 'Je ne peux ni supprimer les messages ni expulser. Promouvez-moi admin.'])
+      text: style.tInfo('moderation.bot_not_admin_notice')
     });
   }
 }
@@ -314,13 +311,13 @@ async function handleProtection(sock, m) {
         await kick(sock, from, sender);
         const label = m.pushName || pretty(phoneOf(sock, meta, sender) || sender);
         await sock.sendMessage(from, {
-          text: style.renderError([`${label} était dans la blacklist. Expulsé.`]),
+          text: style.tWarn('moderation.blacklist_removed', { member: label }),
           mentions: [sender]
         });
       } catch (e) { console.error('[GUARD] blacklist kick:', e.message); }
     } else if (!throttled(`blnoadmin:${from}`, 120000)) {
       await sock.sendMessage(from, {
-        text: style.renderError(['Un membre blackliste ecrit, mais je ne suis pas admin : expulsion impossible.'])
+        text: style.tWarn('moderation.blacklist_no_admin')
       });
     }
     return true;
@@ -463,13 +460,13 @@ async function handleGroupJoin(sock, update) {
         await kick(sock, id, jid);
         expelled.push(jid);
         await sock.sendMessage(id, {
-          text: style.renderError([`${label} est blacklisté. Expulsion.`]),
+          text: style.tWarn('moderation.blacklist_kick', { member: label }),
           mentions: [jid]
         });
       } catch (e) { console.error('[GUARD] join kick:', e.message); }
     } else if (!throttled(`joinnoadmin:${id}`, 120000)) {
       await sock.sendMessage(id, {
-        text: style.renderError([`${label} est blacklisté mais je ne suis pas admin : expulsion impossible.`]),
+        text: style.tWarn('moderation.blacklist_kick_no_admin', { member: label }),
         mentions: [jid]
       });
     }

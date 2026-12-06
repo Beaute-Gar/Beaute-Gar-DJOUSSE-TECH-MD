@@ -36,7 +36,7 @@ function vvPaths(chatId, id) {
 
 function pruneDir(dir, max) {
   try {
-    const metas = fs.readdirSync(dir).filter((f) => f.endsWith('.json'));
+    const metas = fs.readdirSync(dir).filter((f) => f.endsWith('.json') && !f.endsWith('.desc.json'));
     if (metas.length <= max) return;
     const entries = metas
       .map((f) => {
@@ -51,6 +51,7 @@ function pruneDir(dir, max) {
       const base = path.join(dir, entry.f.replace(/\.json$/, ''));
       try { fs.unlinkSync(base + '.json'); } catch (e) {}
       try { fs.unlinkSync(base + '.bin'); } catch (e) {}
+      try { fs.unlinkSync(base + '.desc.json'); } catch (e) {}
     }
   } catch (e) {}
 }
@@ -66,6 +67,7 @@ function saveStoredMedia(chatId, id, data) {
     store.delete(firstKey);
   }
 
+  const descriptor = data.descriptor || null;
   try {
     const p = vvPaths(chatId, id);
     ensureDir(p.dir);
@@ -77,8 +79,12 @@ function saveStoredMedia(chatId, id, data) {
       mimetype: data.mimetype || null,
       caption: data.caption || '',
       ptt: !!data.ptt,
-      savedAt: Date.now()
+      savedAt: Date.now(),
+      descriptor
     }));
+    if (descriptor) {
+      try { fs.writeFileSync(descPath(chatId, id), JSON.stringify(Object.assign({}, descriptor, { chatId, id }))); } catch (e) {}
+    }
     pruneDir(p.dir, MAX_MEDIA_PER_CHAT);
   } catch (e) {
     console.error('[VV] sauvegarde impossible :', e.message);
@@ -104,6 +110,275 @@ function loadStoredMedia(chatId, id) {
   }
 }
 
+/* ───────── Descripteurs vue unique persistés ─────────
+ * Le media d'une vue unique arrive parfois chez le bot SANS mediaKey/directPath
+ * (WhatsApp retire ces champs du quotedMessage vue unique). Le seul moyen
+ * fiable de retrouver le média plus tard est de persister, dès l'arrivée
+ * du message original, son descripteur (mediaKey + directPath + clé du
+ * message). Le buffer téléchargé à l'arrivée reste la voie prioritaire ;
+ * le descripteur permet un second essai (download direct ou
+ * updateMediaMessage, qui exige la mediaKey) après un redémarrage. */
+const descriptorStore = global.__djousseVvDescriptors || (global.__djousseVvDescriptors = new Map());
+
+function bufLen(v) {
+  try { return v ? v.length : 0; } catch (e) { return 0; }
+}
+function toB64(v) {
+  try {
+    if (!v) return null;
+    const b = Buffer.isBuffer(v) ? v : Buffer.from(v);
+    return b.length ? b.toString('base64') : null;
+  } catch (e) { return null; }
+}
+function fromB64(s) {
+  try { return s ? Buffer.from(String(s), 'base64') : null; } catch (e) { return null; }
+}
+
+function descPath(chatId, id) {
+  const p = vvPaths(chatId, id);
+  // p.meta est un chemin absolu : ne pas le repasser dans path.join(dir, ...)
+  // (cela concatènerait les deux chemins sur Android).
+  return p.meta.replace(/\.json$/, '.desc.json');
+}
+
+function saveDescriptor(chatId, id, desc) {
+  if (!chatId || !id || !desc) return null;
+  const full = Object.assign({}, desc, { chatId, id, savedAt: desc.savedAt || Date.now() });
+  if (!descriptorStore.has(chatId)) descriptorStore.set(chatId, new Map());
+  descriptorStore.get(chatId).set(id, full);
+  try {
+    const p = vvPaths(chatId, id);
+    ensureDir(p.dir);
+    fs.writeFileSync(descPath(chatId, id), JSON.stringify(full));
+    pruneDir(p.dir, MAX_MEDIA_PER_CHAT);
+  } catch (e) {
+    console.error('[VV-DESC] sauvegarde descripteur impossible :', e && e.message);
+  }
+  return full;
+}
+
+function loadDescriptor(chatId, id) {
+  try {
+    const f = descPath(chatId, id);
+    if (fs.existsSync(f)) {
+      const d = JSON.parse(fs.readFileSync(f, 'utf8'));
+      if (d && d.type) return d;
+    }
+    const p = vvPaths(chatId, id);
+    if (fs.existsSync(p.meta)) {
+      const meta = JSON.parse(fs.readFileSync(p.meta, 'utf8'));
+      if (meta && meta.descriptor && meta.descriptor.type) return Object.assign({ chatId, id }, meta.descriptor);
+    }
+  } catch (e) {}
+  return null;
+}
+
+function getStoredDescriptor(chatId, id) {
+  if (!chatId || !id) return null;
+  const store = descriptorStore.get(chatId);
+  if (store && store.get(id)) return store.get(id);
+  const disk = loadDescriptor(chatId, id);
+  if (disk) {
+    if (!descriptorStore.has(chatId)) descriptorStore.set(chatId, new Map());
+    descriptorStore.get(chatId).set(id, disk);
+    return disk;
+  }
+  return null;
+}
+
+function descriptorFromMessage(m, info) {
+  if (!m || !m.key) return null;
+  const inf = info || describeMedia(m);
+  if (!inf || !inf.type || !inf.media) return null;
+  const media = inf.media;
+  return {
+    chatId: m.key.remoteJid,
+    id: m.key.id,
+    type: inf.type,
+    mimetype: media.mimetype || null,
+    caption: media.caption || '',
+    fileName: media.fileName || '',
+    ptt: !!media.ptt,
+    participant: m.key.participant || null,
+    participantPn: m.key.participantPn || m.key.senderPn || null,
+    participantAlt: m.key.participantAlt || m.key.remoteJidAlt || null,
+    fromMe: !!m.key.fromMe,
+    mediaKeyB64: toB64(media.mediaKey),
+    directPath: media.directPath || null,
+    url: media.url || null,
+    fileSha256B64: toB64(media.fileSha256),
+    fileLength: media.fileLength != null ? String(media.fileLength) : null,
+    width: media.width || null,
+    height: media.height || null,
+    seconds: media.seconds || null,
+    savedAt: Date.now(),
+  };
+}
+
+function mediaFromDescriptor(desc) {
+  if (!desc || !desc.type) return null;
+  const media = {
+    mimetype: desc.mimetype || undefined,
+    caption: desc.caption || undefined,
+    fileName: desc.fileName || undefined,
+    ptt: desc.ptt || undefined,
+    viewOnce: true,
+    viewOnceV2: true,
+  };
+  const mk = fromB64(desc.mediaKeyB64);
+  if (mk) media.mediaKey = mk;
+  const sha = fromB64(desc.fileSha256B64);
+  if (sha) media.fileSha256 = sha;
+  if (desc.directPath) media.directPath = desc.directPath;
+  // Baileys exige la présence de la propriété `url` pour accepter le média :
+  // on la pose toujours (vide si absente), directPath reste prioritaire.
+  media.url = desc.url || '';
+  if (desc.fileLength) { try { media.fileLength = Number(desc.fileLength); } catch (e) {} }
+  if (desc.width) media.width = desc.width;
+  if (desc.height) media.height = desc.height;
+  if (desc.seconds) media.seconds = desc.seconds;
+  return media;
+}
+
+function buildMessageFromDescriptor(desc) {
+  if (!desc || !desc.type || !desc.chatId || !desc.id) return null;
+  const media = mediaFromDescriptor(desc);
+  if (!media) return null;
+  return {
+    key: {
+      remoteJid: desc.chatId,
+      id: desc.id,
+      participant: desc.participant || undefined,
+      participantPn: desc.participantPn || undefined,
+      participantAlt: desc.participantAlt || undefined,
+      fromMe: !!desc.fromMe,
+    },
+    message: {
+      viewOnceMessageV2: {
+        message: { [desc.type + 'Message']: media },
+      },
+    },
+  };
+}
+
+/* Recherche multi-chat par stanzaId : le même contact peut arriver sous
+ * sa forme PN (1367…@s.whatsapp.net) à la capture et sous sa forme LID
+ * (…@lid) lors d'une recuperation (ou l'inverse). L'id de message est globalement unique,
+ * on cherche donc partout avant d'abandonner. */
+function findStoredAnyChat(id) {
+  if (!id) return null;
+  for (const [chatId, store] of mediaStore.entries()) {
+    const hit = store.get(id);
+    if (hit) return { chatId, bufferData: hit, descriptor: getStoredDescriptor(chatId, id) };
+  }
+  for (const chatId of descriptorStore.keys()) {
+    const hit = getStoredDescriptor(chatId, id);
+    if (hit) return { chatId, bufferData: getStoredMedia(chatId, id), descriptor: hit };
+  }
+  try {
+    if (fs.existsSync(VV_DIR)) {
+      for (const dir of fs.readdirSync(VV_DIR)) {
+        const data = getStoredMedia(dir, id);
+        const desc = getStoredDescriptor(dir, id);
+        if (data || desc) return { chatId: dir, bufferData: data, descriptor: desc };
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+
+function getCachedMessageAnyChat(id) {
+  if (!id) return null;
+  for (const chatCache of messageCache.values()) {
+    const hit = chatCache.get(id);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+function listStoredViewOnce(chatIdFilter) {
+  const byKey = new Map();
+  const add = (chatId, id, patch) => {
+    if (!chatId || !id) return;
+    if (chatIdFilter && chatId !== chatIdFilter) return;
+    const k = chatId + '|' + id;
+    const cur = byKey.get(k) || { chatId, id, type: null, hasBuffer: false, bufferSize: 0, hasDescriptor: false, hasMediaKey: false, hasDirectPath: false, savedAt: 0, participant: null, fromMe: false };
+    Object.assign(cur, patch || {});
+    byKey.set(k, cur);
+  };
+  for (const [chatId, store] of mediaStore.entries()) {
+    for (const [id, data] of store.entries()) {
+      add(chatId, id, { type: data.type || null, hasBuffer: !!data.buffer, bufferSize: data.buffer ? data.buffer.length : 0, savedAt: data.savedAt || 0 });
+    }
+  }
+  for (const [chatId, store] of descriptorStore.entries()) {
+    for (const [id, d] of store.entries()) {
+      add(chatId, id, { type: d.type || null, hasDescriptor: true, hasMediaKey: !!d.mediaKeyB64, hasDirectPath: !!d.directPath, savedAt: d.savedAt || 0, participant: d.participant || null, fromMe: !!d.fromMe });
+    }
+  }
+  try {
+    if (fs.existsSync(VV_DIR)) {
+      const dirs = chatIdFilter ? [chatIdFilter] : fs.readdirSync(VV_DIR);
+      for (const dir of dirs) {
+        const full = path.join(VV_DIR, dir);
+        if (!fs.existsSync(full)) continue;
+        for (const f of fs.readdirSync(full)) {
+          if (f.endsWith('.desc.json')) {
+            const id = f.slice(0, -'.desc.json'.length);
+            try {
+              const d = JSON.parse(fs.readFileSync(path.join(full, f), 'utf8'));
+              add(dir, id, { type: d.type || null, hasDescriptor: true, hasMediaKey: !!d.mediaKeyB64, hasDirectPath: !!d.directPath, savedAt: d.savedAt || 0, participant: d.participant || null, fromMe: !!d.fromMe });
+            } catch (e) {}
+          } else if (f.endsWith('.json') && !f.endsWith('.desc.json')) {
+            const id = f.slice(0, -'.json'.length);
+            try {
+              const meta = JSON.parse(fs.readFileSync(path.join(full, f), 'utf8'));
+              const d = (meta && meta.descriptor) || null;
+              add(dir, id, {
+                type: (d && d.type) || (meta && meta.type) || null,
+                hasDescriptor: !!d,
+                hasMediaKey: !!(d && d.mediaKeyB64),
+                hasDirectPath: !!(d && d.directPath),
+                savedAt: (d && d.savedAt) || (meta && meta.savedAt) || 0,
+                participant: (d && d.participant) || null,
+                fromMe: !!(d && d.fromMe)
+              });
+            } catch (e) {}
+          } else if (f.endsWith('.bin')) {
+            const id = f.slice(0, -'.bin'.length);
+            try {
+              const st = fs.statSync(path.join(full, f));
+              add(dir, id, { hasBuffer: true, bufferSize: st.size, savedAt: st.mtimeMs || 0 });
+            } catch (e) {}
+          }
+        }
+      }
+    }
+  } catch (e) {}
+  return Array.from(byKey.values()).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+}
+
+function hasViewOnceFlag(obj, depth) {
+  if (!obj || typeof obj !== 'object' || depth < 0) return false;
+  if (Buffer.isBuffer(obj) || obj instanceof Uint8Array) return false;
+  if (Array.isArray(obj)) return obj.some((v) => hasViewOnceFlag(v, depth - 1));
+  for (const k of Object.keys(obj)) {
+    // Ne pas confondre un message cité (contenant une vue unique) avec le message lui-même.
+    if (k === 'quotedMessage' || k === 'contextInfo' || k === 'messageContextInfo') continue;
+    if (/viewonce/i.test(k)) return true;
+    const v = obj[k];
+    if (v && typeof v === 'object' && hasViewOnceFlag(v, depth - 1)) return true;
+  }
+  return false;
+}
+
+function isViewOnceMessage(m) {
+  if (!m) return false;
+  if (m.key && m.key.isViewOnce) return true;
+  const msg = m.message || m;
+  return hasViewOnceFlag(msg, 5);
+}
+
 function cacheMessage(msg) {
   if (!msg.message || !msg.key) return;
   const chatId = msg.key.remoteJid;
@@ -119,6 +394,16 @@ function cacheMessage(msg) {
     const firstKey = chatCache.keys().next().value;
     chatCache.delete(firstKey);
   }
+
+  // Vue unique : persister IMMÉDIATEMENT le descripteur (mediaKey/directPath).
+  // Le quotedMessage d'une future recuperation n'aura pas ces champs ; sans ce fichier,
+  // la récupération après redémarrage de l'app est impossible.
+  try {
+    if (isViewOnceMessage(msg) && msg.key.id) {
+      const desc = descriptorFromMessage(msg);
+      if (desc) saveDescriptor(chatId, msg.key.id, desc);
+    }
+  } catch (e) {}
 }
 
 async function handleAntiDelete(sock, updates) {
@@ -195,9 +480,10 @@ function getCachedMessage(chatId, id) {
 
 function hasDownloadKeys(media) {
   if (!media || typeof media !== 'object') return false;
-  const key = media.mediaKey;
+  let klen = 0;
+  try { klen = media.mediaKey ? media.mediaKey.length : 0; } catch (e) { klen = 0; }
   const location = media.directPath || media.url;
-  return !!(key && key.length && location);
+  return !!(klen && location);
 }
 
 function isZeroHash(value) {
@@ -206,11 +492,41 @@ function isZeroHash(value) {
   return buf.length === 0 || buf.every((b) => b === 0);
 }
 
+function unwrapDeep(raw) {
+  let c = raw;
+  for (let i = 0; i < 8 && c && typeof c === 'object'; i++) {
+    const inner =
+      c.viewOnceMessageV2?.message ||
+      c.viewOnceMessage?.message ||
+      c.viewOnceMessageV2Extension?.message ||
+      c.ephemeralMessage?.message ||
+      c.deviceSentMessage?.message ||
+      c.secretEncryptedMessage?.secretEncOrIntroMessage?.message ||
+      c.secretEncOrIntroMessage?.message ||
+      c.editedMessage?.message;
+    if (inner && typeof inner === 'object') { c = inner; continue; }
+    const keys = Object.keys(c).filter((k) => k !== 'messageContextInfo');
+    if (keys.length === 1) {
+      const v = c[keys[0]];
+      if (v && typeof v === 'object' && v.message && typeof v.message === 'object' && !Buffer.isBuffer(v)) { c = v.message; continue; }
+    }
+    break;
+  }
+  return c;
+}
+
 function describeMedia(messageOrContent) {
   const raw = messageOrContent && messageOrContent.message
     ? messageOrContent.message
     : messageOrContent;
-  const content = extractMessageContent(raw) || {};
+  let content = unwrapDeep(raw) || {};
+  if (!content.imageMessage && !content.videoMessage && !content.audioMessage && !content.documentMessage) {
+    try {
+      const ex = extractMessageContent(raw);
+      if (ex && (ex.imageMessage || ex.videoMessage || ex.audioMessage || ex.documentMessage)) content = ex;
+      else if (ex) content = unwrapDeep(ex) || content;
+    } catch (e) {}
+  }
   const type = content.imageMessage ? 'image'
     : content.videoMessage ? 'video'
     : content.audioMessage ? 'audio'
@@ -227,15 +543,65 @@ function describeMedia(messageOrContent) {
   };
 }
 
+function patchForDownload(target) {
+  try {
+    const clone = JSON.parse(JSON.stringify(target, (k, v) => (Buffer.isBuffer(v) ? { __bufB64: v.toString('base64') } : v)));
+    const revive = (o) => {
+      if (Array.isArray(o)) return o.map(revive);
+      if (o && typeof o === 'object') {
+        if (o.__bufB64 && Object.keys(o).length === 1) return Buffer.from(o.__bufB64, 'base64');
+        const out = {};
+        for (const k of Object.keys(o)) out[k] = revive(o[k]);
+        return out;
+      }
+      return o;
+    };
+    const msg = revive(clone);
+    const root = msg.message || msg;
+    const inner =
+      root.viewOnceMessageV2?.message ||
+      root.viewOnceMessage?.message ||
+      root.viewOnceMessageV2Extension?.message;
+    const content = inner || root;
+    for (const t of ['imageMessage', 'videoMessage', 'audioMessage', 'documentMessage']) {
+      if (content[t]) {
+        content[t].viewOnce = false;
+        content[t].viewOnceV2 = false;
+        if (!('url' in content[t])) content[t].url = '';
+      }
+    }
+    if (msg.message?.viewOnceMessageV2?.message) msg.message = msg.message.viewOnceMessageV2.message;
+    else if (msg.message?.viewOnceMessage?.message) msg.message = msg.message.viewOnceMessage.message;
+    else if (msg.message?.viewOnceMessageV2Extension?.message) msg.message = msg.message.viewOnceMessageV2Extension.message;
+    return msg;
+  } catch (e) {
+    return target;
+  }
+}
+
+function buildRetryNode(key, timestamp) {
+  const attrs = {
+    id: key && key.id ? String(key.id) : '',
+    t: String(Number(timestamp) || Math.floor(Date.now() / 1000)),
+    from: (key && (key.remoteJid || key.participant)) || '',
+    type: 'text',
+  };
+  // Un message de groupe exige le participant (et son équivalent PN/LID) :
+  // sans lui, decodeMessageNode lève « No participant in group message » et
+  // le reçu de retry n'est jamais envoyé.
+  if (key && key.participant) {
+    attrs.participant = key.participant;
+    if (key.participantAlt) {
+      if (String(key.participant).endsWith('@lid')) attrs.participant_pn = key.participantAlt;
+      else attrs.participant_lid = key.participantAlt;
+    }
+  }
+  return { tag: 'message', attrs, content: [] };
+}
+
 async function captureViewOnce(sock, m) {
-  if (!m || !m.message || !m.key) return null;
-  const msg = m.message;
-  const isViewOnce =
-    msg.viewOnceMessageV2 || msg.viewOnceMessageV2Extension ||
-    msg.viewOnceMessage || msg.imageMessage?.viewOnce ||
-    msg.videoMessage?.viewOnce || msg.audioMessage?.viewOnce ||
-    m.key.isViewOnce;
-  if (!isViewOnce) return null;
+  if (!m || !m.key) return null;
+  if (!isViewOnceMessage(m)) return null;
 
   const chatId = m.key.remoteJid;
   const id = m.key.id;
@@ -245,7 +611,53 @@ async function captureViewOnce(sock, m) {
   if (existing) return existing;
 
   const info = describeMedia(m);
-  if (!info.type || !info.media) return null;
+  if (!info.type || !info.media) {
+    // Placeholder vue unique (unavailable) : le contenu n'est pas dans le
+    // message reçu. On demande à l'appareil principal de le réexpédier
+    // (placeholder resend Baileys) ; la réponse arrivera en upsert/update
+    // et repassera par cette capture avec le contenu complet.
+    console.log('[VV-CAPTURE] vue unique placeholder sans contenu:', chatId, id,
+      'isViewOnceKey=' + !!m.key.isViewOnce, 'stub=' + (m.messageStubType || ''), 'topKeys=' + Object.keys(m.message || {}).join(','));
+    if (sock && typeof sock.requestPlaceholderResend === 'function') {
+      try {
+        const rid = await sock.requestPlaceholderResend({
+          remoteJid: chatId,
+          id,
+          fromMe: !!m.key.fromMe,
+          participant: m.key.participant || undefined,
+        }, {
+          key: m.key,
+          messageTimestamp: m.messageTimestamp,
+          pushName: m.pushName,
+          participant: m.key.participant || undefined,
+        });
+        console.log('[VV-CAPTURE] placeholder resend demandé:', rid || '-');
+      } catch (e) {
+        console.log('[VV-CAPTURE] placeholder resend échoué :', String((e && e.message) || e).slice(0, 160));
+      }
+    }
+    // Reçu de retry à l'expéditeur : son appareil réexpédie le message
+    // complet chiffré (Baileys l'utilise pour les échecs de déchiffrement).
+    // Sans effet pour nos propres envois (fromMe) : on ne se le demande pas.
+    if (sock && typeof sock.sendRetryRequest === 'function' && !m.key.fromMe) {
+      try {
+        const node = buildRetryNode(m.key, m.messageTimestamp);
+        await sock.sendRetryRequest(node);
+        console.log('[VV-CAPTURE] retry receipt envoyé à l\'expéditeur pour', id);
+      } catch (e) {
+        console.log('[VV-CAPTURE] retry receipt échoué :', String((e && e.message) || e).slice(0, 160));
+      }
+    }
+    return null;
+  }
+
+  const desc = descriptorFromMessage(m, info);
+  if (desc) saveDescriptor(chatId, id, desc);
+  console.log('[VV-CAPTURE] arrivée vue unique:', info.type, id, 'chat=' + chatId,
+    'mediaKey=' + (bufLen(info.media.mediaKey) ? bufLen(info.media.mediaKey) + 'o' : 'ABSENT'),
+    'directPath=' + (info.media.directPath ? 'oui' : 'ABSENT'),
+    'url=' + (info.media.url ? 'oui' : 'ABSENT'),
+    'zeroHash=' + info.zeroHash);
 
   const tryDownload = async (target) => downloadMediaMessage(target, 'buffer', {}, {
     reuploadRequest: sock && typeof sock.updateMediaMessage === 'function'
@@ -253,22 +665,39 @@ async function captureViewOnce(sock, m) {
       : undefined
   });
 
+  const hasMk = bufLen(info.media.mediaKey) > 0;
   let buffer = null;
-  try {
-    buffer = await tryDownload(m);
-  } catch (_) {}
-
-  if (!buffer && sock && typeof sock.updateMediaMessage === 'function') {
-    try {
+  const attempts = [];
+  attempts.push(['direct', () => tryDownload(m)]);
+  attempts.push(['patch', () => tryDownload(patchForDownload(m))]);
+  if (hasMk && sock && typeof sock.updateMediaMessage === 'function') {
+    attempts.push(['update', async () => {
       const updated = await sock.updateMediaMessage(m);
-      if (updated) buffer = await tryDownload(updated);
-    } catch (_) {}
+      if (!updated) throw new Error('updateMediaMessage sans résultat');
+      return tryDownload(updated);
+    }]);
+    attempts.push(['update+patch', async () => {
+      const updated = await sock.updateMediaMessage(patchForDownload(m));
+      if (!updated) throw new Error('updateMediaMessage(patch) sans résultat');
+      return tryDownload(updated);
+    }]);
+  }
+
+  for (let round = 1; round <= 2 && !buffer; round++) {
+    for (const [label, fn] of attempts) {
+      try {
+        const got = await fn();
+        if (got && got.length) { buffer = got; break; }
+      } catch (e) {
+        console.log('[VV-CAPTURE] essai ' + label + ' (tour ' + round + ') échoué :', String((e && e.message) || e).slice(0, 160));
+      }
+    }
+    if (!buffer && round === 1) await new Promise((r) => setTimeout(r, 600));
   }
 
   if (!buffer) {
-    if (!hasDownloadKeys(info.media)) {
-      console.log('[VV-CAPTURE] view-once masqu� sans cl�s:', chatId, id);
-    }
+    console.log('[VV-CAPTURE] téléchargement impossible pour le moment, descripteur conservé:', id,
+      hasMk ? '(les clés sont là : une recuperation pourra réessayer)' : '(sans mediaKey : récupération impossible sans le message original)');
     return null;
   }
 
@@ -277,10 +706,13 @@ async function captureViewOnce(sock, m) {
     type: info.type,
     mimetype: info.media.mimetype,
     caption: info.media.caption || info.media.fileName || '',
-    ptt: !!info.media.ptt
+    ptt: !!info.media.ptt,
+    descriptor: desc,
+    savedAt: Date.now(),
   };
   saveStoredMedia(chatId, id, data);
-  console.log('[VV-CAPTURE] view-once captur�:', info.type, id);
+  if (desc) saveDescriptor(chatId, id, desc);
+  console.log('[VV-CAPTURE] vue unique capturée:', info.type, id, buffer.length + ' octets');
   return data;
 }
 
@@ -301,9 +733,23 @@ module.exports = {
   cacheMessage,
   handleAntiDelete,
   getCachedMessage,
+  getCachedMessageAnyChat,
   messageCache,
+  mediaStore,
   captureViewOnce,
   getStoredMedia,
+  saveStoredMedia,
+  saveDescriptor,
+  getStoredDescriptor,
+  findStoredAnyChat,
+  descriptorFromMessage,
+  buildMessageFromDescriptor,
+  mediaFromDescriptor,
+  listStoredViewOnce,
+  isViewOnceMessage,
+  patchForDownload,
+  unwrapDeep,
+  buildRetryNode,
   describeMedia,
   hasDownloadKeys,
   isZeroHash

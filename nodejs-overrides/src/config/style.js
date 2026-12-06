@@ -2,9 +2,20 @@
 
 /**
  * style.js — DJOUSSE TECH EVOLUTION
- * Style unique : cadres ╭┄┄『 』┄❍ ... ╰┄┄┄┄┄┄┄┄┄┄┄┄⪼
- * Word-wrap mobile : 1ere ligne │✦, continuations │␣␣, max 32 chars
+ * Style unique :
+ * ╭━━━〔  DJOUSSE TECH 〕━━━┈⊷
+ * ┃
+ * ┃  ✦ TITRE
+ * ┃  ❍━━━━━━━━━━━━━━━━
+ * ┃
+ * ┃  ⪼ Contenu...
+ * ┃
+ * ╰━━━━━━━━━━━━━━━━━━━━━━━━━━┈⊷
+ *
+ * > *ᴘᴏᴡᴇʀᴇᴅ ʙʏ DJOUSSE TECH ᴍᴅ*
  */
+
+const i18n = require('../lib/i18n');
 
 const MATH_MAP = {};
 
@@ -44,10 +55,6 @@ function dispWidth(str) {
 
 /* ─────────────── WORD-WRAP ─────────────── */
 
-/**
- * Replie un texte sur plusieurs lignes en coupant uniquement aux espaces.
- * Ne coupe jamais un mot au milieu.
- */
 function wrapText(text, maxWidth = 32) {
   const source = String(text ?? '').replace(/[\r\n\t]+/g, ' ').trim();
   if (!source) return [''];
@@ -71,23 +78,82 @@ function wrapText(text, maxWidth = 32) {
 
 /* ─────────────── IDENTITÉ VISUELLE ─────────────── */
 
-const frameHeader = title => `╭┄┄『 ${toUnicode(title)} 』┄❍`;
-const frameFooter = () => '╰┄┄┄┄┄┄┄┄┄┄┄┄⪼';
+const frameHeader = title => `╭━━━〔  DJOUSSE TECH 〕━━━┈⊷\n┃\n┃  ${toUnicode(title).toUpperCase()}\n┃  ❍━━━━━━━━━━━━━━━━`;
+const frameFooter = () => `┃\n╰━━━━━━━━━━━━━━━━━━━━━━━━━━┈⊷\n\n> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ DJOUSSE TECH ᴍᴅ*`;
 
-const buildFrame = (title, lines) =>
-  [frameHeader(title), ...lines, frameFooter()].join('\n');
+const FRAME_MIN = 21;  // largeur interieure minimale
+const FRAME_MAX = 26;  // largeur interieure maximale : le cadre reste compact
+const FRAME_TEXT = FRAME_MAX - 2; // texte utile (prefixe "⪼ " compris)
+
+function truncateWidth(text, max) {
+  let out = '';
+  for (const ch of String(text)) {
+    if (dispWidth(out + ch) > max - 1) return out + '…';
+    out += ch;
+  }
+  return out;
+}
+
+const buildFrame = (title, lines) => {
+  const body = [];
+  for (const line of lines) {
+    if (line === '' || line === undefined || line === null) {
+      body.push('');
+    } else if (String(line).startsWith('⪼')) {
+      const clean = String(line).replace(/^[⪼]+\s*/, '');
+      body.push(`⪼ ${clean}`);
+    } else if (String(line).startsWith('•')) {
+      body.push(String(line));
+    } else if (String(line).startsWith('│✦') || String(line).startsWith('│')) {
+      body.push(String(line).replace(/^[│✦]+\s*/, ''));
+    } else {
+      body.push(String(line));
+    }
+  }
+
+  // Largeur ajustee au contenu mais plafonnee : le texte peut etre long,
+  // le cadre non (il reste lisible sur WhatsApp).
+  let titleText = toUnicode(title || 'INFORMATIONS').toUpperCase();
+  let inner = Math.max(dispWidth(titleText), 12);
+  for (const line of body) inner = Math.max(inner, Math.min(dispWidth(line), FRAME_MAX));
+  inner = Math.max(FRAME_MIN, Math.min(FRAME_MAX, inner));
+  if (dispWidth(titleText) > inner) titleText = truncateWidth(titleText, inner);
+
+  // Toute ligne plus large que le cadre est repliee a l'interieur.
+  const fitted = [];
+  for (const line of body) {
+    if (line === '' || dispWidth(line) <= inner) { fitted.push(line); continue; }
+    for (const chunk of wrapText(line, inner)) fitted.push(chunk);
+  }
+
+  const total = inner + 2; // "┃ " + contenu
+
+  const brand = '〔  DJOUSSE TECH 〕';
+  const fill = Math.max(2, total - 1 - dispWidth(brand) - 2); // ╭ + marque + ┈⊷
+  const left = Math.ceil(fill / 2);
+  const right = fill - left;
+
+  const out = [
+    `╭${'━'.repeat(left)}${brand}${'━'.repeat(right)}┈⊷`,
+    `┃ ${titleText}`,
+    `┃ ❍${'━'.repeat(Math.max(4, Math.min(inner - 2, dispWidth(titleText))))}`
+  ];
+  for (const line of fitted) out.push(line === '' ? '┃' : `┃ ${line}`);
+  out.push(`╰${'━'.repeat(Math.max(4, total - 3))}┈⊷`);
+  out.push('');
+  const signatureLong = '> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ DJOUSSE TECH ᴍᴅ*';
+  const signatureShort = '> *DJOUSSE TECH MD*';
+  out.push(dispWidth(signatureLong) <= total ? signatureLong : signatureShort);
+  return out.join('\n');
+};
 
 const listHeader = title => `╭『 ${toUnicode(title)} 』`;
-const listItem = (n, label) =>
-  `┊${String(n).padStart(2)} ⟩⟩ ${label}`;
-
-const bullet = (label, value) =>
-  `│✦ ${toUnicode(label)}${value === undefined ? '' : `: ${value}`}`;
-
-const row = text => `│ ${text}`;
-const blank = () => '│';
-const title = text => `│「 ${text} 」`;
-const note = text => `│✦ ${text}`;
+const listItem = (n, label) => `┊${String(n).padStart(2)} ⟩⟩ ${label}`;
+const bullet = (label, value) => `⪼ ${toUnicode(label)}${value === undefined ? '' : `: ${value}`}`;
+const row = text => `${text}`;
+const blank = () => '';
+const title = text => `${text}`;
+const note = text => `${text}`;
 
 /* ─────────────── COULEURS TERMINAL ─────────────── */
 
@@ -130,38 +196,29 @@ const magenta = text => paint(text, ANSI.magenta);
 
 /* ─────────────── CADRES AU STYLE UNIQUE ─────────────── */
 
-/**
- * Boite au style ╭┄┄『 』┄❍ ... ╰┄┄┄┄┄┄┄┄┄┄┄┄⪼
- * Word-wrap : 1ere ligne │✦, continuations │␣␣
- */
 const box = (heading, rows = []) => {
   const body = [];
   for (const r of rows) {
-    const wrapped = wrapText(r, 32);
+    if (!r) {
+      body.push('');
+      continue;
+    }
+    const wrapped = wrapText(r, FRAME_TEXT);
     wrapped.forEach((line, i) => {
-      body.push(i === 0 ? `│✦ ${line}` : `│  ${line}`);
+      body.push(i === 0 ? `⪼ ${line}` : line);
     });
   }
   return buildFrame(heading, body);
 };
 
-/**
- * Banniere simple au meme style.
- */
 const banner = (text) =>
-  buildFrame(
-    'BANNIERE',
-    [`│✦ ${String(text ?? '').replace(/[\r\n\t]+/g, ' ')}`]
-  );
+  buildFrame('BANNIERE', [`⪼ ${String(text ?? '').replace(/[\r\n\t]+/g, ' ')}`]);
 
-/**
- * Compatibilite : ancienne signature conservee mais redirigee vers le style unique.
- */
 const BOX_W = 48;
 const boxTop = () => frameHeader('SYSTEM');
 const boxRule = () => '';
 const boxBottom = () => frameFooter();
-const boxRow = text => `│✦ ${String(text ?? '').replace(/[\r\n\t]+/g, ' ')}`;
+const boxRow = text => `⪼ ${String(text ?? '').replace(/[\r\n\t]+/g, ' ')}`;
 
 /* ─────────────── TABLEAU DE BORD AU DÉMARRAGE ─────────────── */
 
@@ -176,71 +233,13 @@ function renderStartupDashboard(status = {}) {
   const lastError = statusValue(status.lastError, 'aucune');
 
   const rows = [
-    '',
     'DJOUSSE TECH EVOLUTION',
-    'WHATSAPP AUTOMATION SYSTEM',
-    'Des solutions fiables pour un avenir',
-    'sans limites',
-    '',
-    'SYSTEME',
-    `Processus : ${statusValue(status.process)}`,
-    `Version bot : ${statusValue(status.version)}`,
-    `Runtime Node.js : ${statusValue(status.nodeVersion)}`,
-    `Stockage : ${statusValue(status.storage)}`,
-    `Commandes : ${statusValue(status.commands, '0')} chargees`,
-    `Plugins : ${statusValue(status.plugins, '0')} charges`,
-    `Protections : ${statusValue(status.protections)}`,
-    `Intelligence IA : ${ai}`,
-    'Services externes : NON TESTES',
-    '',
-    'SESSION WHATSAPP',
-    `ID : ${statusValue(status.sessionId)}`,
     `Connexion : ${connection}`,
-    `Sessions actives : ${statusValue(status.activeSessions, '0')}`,
-    `Derniere erreur : ${lastError}`,
-    '',
-    'DJOUSSE TECH EVOLUTION'
+    `Intelligence IA : ${ai}`,
+    `Derniere erreur : ${lastError}`
   ];
 
-  const colorize = (text, color) => {
-    return supportsColor() ? `${color}${text}${ANSI.reset}` : String(text);
-  };
-
-  const content = rows.map((value, index) => {
-    let line = String(value);
-
-    if (index === 1 || index === 2 || index === 3 || index === 4) {
-      line = colorize(value, ANSI.cyan);
-    } else if (value === 'SYSTEME' || value === 'SESSION WHATSAPP') {
-      line = colorize(value, ANSI.bold + ANSI.magenta);
-    } else if (value.startsWith('Connexion :')) {
-      const state = connection.toLowerCase();
-      const color = state.includes('connect') && !state.includes('disconnect')
-        ? ANSI.green
-        : state.includes('error') || state.includes('erreur')
-          ? ANSI.red
-          : ANSI.yellow;
-      line = colorize(value, color);
-    } else if (value.startsWith('Derniere erreur :')) {
-      line = colorize(value, lastError.toLowerCase() === 'aucune' ? ANSI.green : ANSI.yellow);
-    } else if (value.startsWith('Intelligence IA :')) {
-      line = colorize(value, ai.toLowerCase().includes('activ') ? ANSI.green : ANSI.yellow);
-    } else if (value === 'Services externes : NON TESTES') {
-      line = colorize(value, ANSI.gray);
-    } else if (value === 'DJOUSSE TECH EVOLUTION') {
-      line = colorize(value, ANSI.cyan);
-    } else if (value.trim() !== '') {
-      line = colorize(value, ANSI.white);
-    }
-
-    return `│✦ ${line}`;
-  });
-
-  return [
-    frameHeader('DJOUSSE TECH | SYSTEM CONSOLE'),
-    ...content,
-    frameFooter()
-  ].join('\n');
+  return buildFrame('DJOUSSE TECH | SYSTEM CONSOLE', rows);
 }
 
 /* ─────────────── AFFICHAGE DES CATÉGORIES ─────────────── */
@@ -251,80 +250,55 @@ const catBox = (emoji, label, count) => {
   return `┏${bar}┓\n┃${inner}\n┗${bar}┛`;
 };
 
-const numItem = (n, cmd) =>
-  `┊ ${toUnicode(String(n).padStart(2, '0'))} ⟩ .${cmd}`;
+const numItem = (n, cmd) => `┊ ${toUnicode(String(n).padStart(2, '0'))} ⟩ .${cmd}`;
+const backBox = label => buildFrame('RETOUR', [label]);
 
-const backBox = label =>
-  `╭${'┄'.repeat(14)}⪼\n${listItem(0, label)}\n${frameFooter()}`;
-
-/* ─────────────── SIGNATURES ─────────────── */
-
-function signature() {
-  return `MULTI-DEVICE WHATSAPP BOT\nMADE BY DJOUSSE TECH`;
-}
-
-const signatureBox = () =>
-  `╭${'┄'.repeat(14)}⪼\n${signature()
-    .split('\n')
-    .map(line => `│  ${line}`)
-    .join('\n')}\n${frameFooter()}`;
+const signature = () => 'MULTI-DEVICE WHATSAPP BOT\nMADE BY DJOUSSE TECH';
+const signatureBox = () => buildFrame('SIGNATURE', signature().split('\n'));
 
 /* ─────────────── MESSAGES DU BOT ─────────────── */
 
-const renderNotice = (heading, lines) => {
-  const body = [];
-  for (const line of lines) {
-    const wrapped = wrapText(line, 32);
-    wrapped.forEach((chunk, i) => {
-      body.push(i === 0 ? `│✦ ${chunk}` : `│  ${chunk}`);
-    });
-  }
-  return buildFrame(heading, body);
+// Messages ordinaires : texte simple, court et leger, sans cadre.
+const plainLines = (lines) => (Array.isArray(lines) ? lines : [lines])
+  .map((l) => String(l == null ? '' : l).trim())
+  .filter(Boolean);
+
+const markFirst = (mark, lines) => {
+  const body = plainLines(lines);
+  if (!body.length) return '';
+  const first = body[0];
+  body[0] = /^(?:✅|❌|⚠️|ℹ️|⏳|🛡️|✔️|👋|🎉)/u.test(first) ? first : `${mark} ${first}`;
+  return body.join('\n');
 };
 
-const renderInfo = lines => renderNotice('INFO', lines);
-const renderSuccess = lines => renderNotice('SUCCÈS', lines);
-const renderError = lines => renderNotice('ERREUR', lines);
-const renderSaisie = hint => renderNotice('SAISISSEZ REQUIS', [hint]);
+const renderInfo = lines => markFirst('ℹ️', lines);
+const renderSuccess = lines => markFirst('✅', lines);
+const renderError = lines => markFirst('❌', lines);
+const renderSaisie = hint => markFirst('⚠️', [hint]);
+// Compatibilite : les appels historiques ne sont plus encadres.
+const renderNotice = (heading, lines) => markFirst('ℹ️', lines);
 
 function renderOutgoingText(value) {
-  if (typeof value !== 'string' || !value.trim()) return value;
-
-  const text = value.trim();
-  const alreadyRendered = [
-    '╭┄┄『 ',
-    '╭『 ',
-    '╭┄┄┄┄',
-  ].some(marker => text.startsWith(marker));
-  if (alreadyRendered) return value;
-
-  const isError = /^(?:❌|⚠|🚫|⛔|✖|error\b|erreur\b|failed\b|échec\b)/i.test(text);
-  const isSuccess = /^(?:✅|☑|✔|done\b|success\b|succès\b|completed\b|saved\b|added\b|removed\b|sent\b|updated\b|created\b)/i.test(text);
-  const heading = isError ? 'ERREUR' : isSuccess ? 'SUCCÈS' : 'INFO';
-  const lines = text.split(/\r?\n/);
-  const rendered = renderNotice(heading, lines);
-
-  if (rendered.length <= 4096) return rendered;
-
-  const compact = renderNotice(heading, [text]);
-  return compact.length <= 4096 ? compact : value;
+  // Plus d'encadrement automatique : le texte part tel quel, sans cadre.
+  return value;
 }
 
-/* ─────────────── DATE ET HEURE ─────────────── */
-
 const two = n => String(n).padStart(2, '0');
-
 function nowTime() {
   const date = new Date();
   return `${two(date.getHours())}:${two(date.getMinutes())}:${two(date.getSeconds())}`;
 }
-
 function nowDate() {
   const date = new Date();
   return `${two(date.getDate())}/${two(date.getMonth() + 1)}/${date.getFullYear()}`;
 }
 
-/* ─────────────── EXPORTS ─────────────── */
+/* Reponses courtes localisees (symboles ✅ ❌ ⚠️ ℹ️) — catalogues src/locales/*.json */
+const tSuccess = (key, params) => i18n.t(key, params);
+const tError = (key, params) => i18n.t(key, params);
+const tWarn = (key, params) => i18n.t(key, params);
+const tInfo = (key, params) => i18n.t(key, params);
+const tErrorFrom = (err, fallbackKey) => i18n.humanError(err, fallbackKey);
 
 module.exports = {
   toUnicode,
@@ -358,6 +332,11 @@ module.exports = {
   renderError,
   renderSaisie,
   renderOutgoingText,
+  tSuccess,
+  tError,
+  tWarn,
+  tInfo,
+  tErrorFrom,
   two,
   nowTime,
   nowDate

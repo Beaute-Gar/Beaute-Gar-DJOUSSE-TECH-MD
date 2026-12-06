@@ -8,7 +8,6 @@ $files = @(
     @{ local = "C:\Users\Djousse Uriel\Desktop\DJOUSSE-TECH-APK\www\nodejs\src\lib\promo.js"; entry = "assets/public/nodejs/src/lib/promo.js" },
     @{ local = "C:\Users\Djousse Uriel\Desktop\DJOUSSE-TECH-APK\www\nodejs\src\commandes\08-recherche\promo.js"; entry = "assets/public/nodejs/src/commandes/08-recherche/promo.js" },
     @{ local = "C:\Users\Djousse Uriel\Desktop\DJOUSSE-TECH-APK\www\nodejs\src\groupe\modenuit.js"; entry = "assets/public/nodejs/src/groupe/modenuit.js" },
-    @{ local = "C:\Users\Djousse Uriel\Desktop\DJOUSSE-TECH-APK\www\nodejs\src\commandes\04-sticker-media\viewonce.js"; entry = "assets/public/nodejs/src/commandes/04-sticker-media/viewonce.js" },
     @{ local = "C:\Users\Djousse Uriel\Desktop\DJOUSSE-TECH-APK\www\nodejs\src\commandes\01-general\profil.js"; entry = "assets/public/nodejs/src/commandes/01-general/profil.js" },
     @{ local = "C:\Users\Djousse Uriel\Desktop\DJOUSSE-TECH-APK\www\nodejs\lib\ffmpeg-wrapper.js"; entry = "assets/public/nodejs/lib/ffmpeg-wrapper.js" }
 )

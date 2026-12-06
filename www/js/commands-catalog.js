@@ -386,11 +386,32 @@ window.DJS_CATALOG = [
     "statusText": "Disponible (Local)"
   },
   {
+    "name": ".emojimix",
+    "cat": "sticker-media",
+    "desc": "Mix deux emojis",
+    "status": "dispo",
+    "statusText": "Disponible (Local)"
+  },
+  {
     "name": ".ephoto",
     "cat": "fun",
     "desc": "Effet texte sur image (ephoto360). Usage : .ephoto <effet> <texte>",
     "status": "dispo",
     "statusText": "Disponible (Local)"
+  },
+  {
+    "name": ".eval",
+    "cat": "owner",
+    "desc": "Evalue du code JavaScript (danger)",
+    "status": "owner",
+    "statusText": "Réservé au propriétaire"
+  },
+  {
+    "name": ".exec",
+    "cat": "owner",
+    "desc": "Execute une commande systeme (danger)",
+    "status": "owner",
+    "statusText": "Réservé au propriétaire"
   },
   {
     "name": ".facebook",
@@ -486,7 +507,14 @@ window.DJS_CATALOG = [
   {
     "name": ".getjid",
     "cat": "groupe",
-    "desc": "Affiche le numéro d'un membre (sans JID)",
+    "desc": "Affiche le numéro d’un membre (sans JID)",
+    "status": "dispo",
+    "statusText": "Disponible (Local)"
+  },
+  {
+    "name": ".gitclone",
+    "cat": "telechargement",
+    "desc": "Télécharge un dépôt GitHub en ZIP",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -598,7 +626,7 @@ window.DJS_CATALOG = [
   {
     "name": ".invite",
     "cat": "groupe",
-    "desc": "Envoie le lien d'invitation du groupe",
+    "desc": "Envoie le lien d’invitation du groupe",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -773,7 +801,7 @@ window.DJS_CATALOG = [
   {
     "name": ".pin",
     "cat": "groupe",
-    "desc": "Epingle un message (repondre au message)",
+    "desc": "Épingle un message (répondre au message)",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -792,6 +820,13 @@ window.DJS_CATALOG = [
     "statusText": "Disponible (Local)"
   },
   {
+    "name": ".play",
+    "cat": "telechargement",
+    "desc": "Recherche et télécharge de la musique (YouTube)",
+    "status": "dispo",
+    "statusText": "Disponible (Local)"
+  },
+  {
     "name": ".poem",
     "cat": "fun",
     "desc": "Genere un court poeme",
@@ -801,7 +836,7 @@ window.DJS_CATALOG = [
   {
     "name": ".poll",
     "cat": "groupe",
-    "desc": "Cree un sondage",
+    "desc": "Crée un sondage",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -960,9 +995,16 @@ window.DJS_CATALOG = [
     "statusText": "Disponible (Local)"
   },
   {
+    "name": ".restart",
+    "cat": "owner",
+    "desc": "Redemarre le bot",
+    "status": "owner",
+    "statusText": "Réservé au propriétaire"
+  },
+  {
     "name": ".revoke",
     "cat": "groupe",
-    "desc": "Reinitialise le lien du groupe",
+    "desc": "Réinitialise le lien du groupe",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -1019,6 +1061,13 @@ window.DJS_CATALOG = [
     "name": ".self",
     "cat": "owner",
     "desc": "Rend cette session privee (seul son proprietaire peut l'utiliser)",
+    "status": "owner",
+    "statusText": "Réservé au propriétaire"
+  },
+  {
+    "name": ".sessions",
+    "cat": "owner",
+    "desc": "Liste les sessions et leur etat",
     "status": "owner",
     "statusText": "Réservé au propriétaire"
   },
@@ -1114,6 +1163,13 @@ window.DJS_CATALOG = [
     "statusText": "Disponible (Local)"
   },
   {
+    "name": ".shutdown",
+    "cat": "owner",
+    "desc": "Eteint le bot",
+    "status": "owner",
+    "statusText": "Réservé au propriétaire"
+  },
+  {
     "name": ".social",
     "cat": "general",
     "desc": "Reseaux sociaux",
@@ -1170,6 +1226,20 @@ window.DJS_CATALOG = [
     "statusText": "Disponible (Local)"
   },
   {
+    "name": ".steal",
+    "cat": "sticker-media",
+    "desc": "Vole un sticker (alias de take)",
+    "status": "dispo",
+    "statusText": "Disponible (Local)"
+  },
+  {
+    "name": ".sticker",
+    "cat": "sticker-media",
+    "desc": "Convertit une image, un GIF ou une video en sticker",
+    "status": "dispo",
+    "statusText": "Disponible (Local)"
+  },
+  {
     "name": ".stopwatch",
     "cat": "outils",
     "desc": "Chronometre simple",
@@ -1201,6 +1271,13 @@ window.DJS_CATALOG = [
     "name": ".tagall",
     "cat": "groupe",
     "desc": "Mentionne tous les membres",
+    "status": "dispo",
+    "statusText": "Disponible (Local)"
+  },
+  {
+    "name": ".take",
+    "cat": "sticker-media",
+    "desc": "Prend un sticker et change son auteur",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -1247,6 +1324,13 @@ window.DJS_CATALOG = [
     "statusText": "Disponible (Local)"
   },
   {
+    "name": ".toaudio",
+    "cat": "sticker-media",
+    "desc": "Convertit une vidéo en audio",
+    "status": "dispo",
+    "statusText": "Disponible (Local)"
+  },
+  {
     "name": ".todo",
     "cat": "divers",
     "desc": "Gere une liste de taches (add/list/del)",
@@ -1254,9 +1338,23 @@ window.DJS_CATALOG = [
     "statusText": "Disponible (Local)"
   },
   {
+    "name": ".toimg",
+    "cat": "sticker-media",
+    "desc": "Convertit un sticker en image",
+    "status": "dispo",
+    "statusText": "Disponible (Local)"
+  },
+  {
     "name": ".tourl",
     "cat": "sticker-media",
     "desc": "Genere un lien pour un media (simulation locale)",
+    "status": "dispo",
+    "statusText": "Disponible (Local)"
+  },
+  {
+    "name": ".tovideo",
+    "cat": "sticker-media",
+    "desc": "Convertit un sticker animé en vidéo",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -1319,14 +1417,14 @@ window.DJS_CATALOG = [
   {
     "name": ".unmute",
     "cat": "groupe",
-    "desc": "Retablit la parole dans le groupe",
+    "desc": "Rétablit la parole dans le groupe",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
   {
     "name": ".unpin",
     "cat": "groupe",
-    "desc": "Desepingle le message courant",
+    "desc": "Désépingle le message courant",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -1352,9 +1450,9 @@ window.DJS_CATALOG = [
     "statusText": "Disponible (Local)"
   },
   {
-    "name": ".vv",
+    "name": ".voice",
     "cat": "sticker-media",
-    "desc": "Récupère et déverrouille un média envoyé en vue unique",
+    "desc": "Transforme un texte en vocal (ElevenLabs)",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -1436,6 +1534,20 @@ window.DJS_CATALOG = [
     "statusText": "Disponible (Local)"
   },
   {
+    "name": ".ytmp3",
+    "cat": "telechargement",
+    "desc": "Recherche et télécharge une piste audio YouTube au format MP3",
+    "status": "dispo",
+    "statusText": "Disponible (Local)"
+  },
+  {
+    "name": ".ytmp4",
+    "cat": "telechargement",
+    "desc": "Recherche et télécharge une vidéo YouTube au format MP4",
+    "status": "dispo",
+    "statusText": "Disponible (Local)"
+  },
+  {
     "name": ".yts",
     "cat": "recherche",
     "desc": "Recherche des vidéos YouTube",
@@ -1450,4 +1562,4 @@ window.DJS_CATALOG = [
     "statusText": "Disponible (Local)"
   }
 ];
-window.DJS_STATS = { commands: 205, aliases: 186 };
+window.DJS_STATS = { commands: 221, aliases: 193 };

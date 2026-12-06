@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 
 try {
   const dns = require('dns');
@@ -25,7 +25,7 @@ const { handleMessage, installOutboundStyle } = require('./src/handlers/handler'
 const { handleProtection } = require('./src/handlers/protection-handler');
 const { handleAutoViewOnce } = require('./src/handlers/autovv-handler');
 const { handleGroupEvent } = require('./src/handlers/group-handler');
-const { cacheMessage, handleAntiDelete, captureViewOnce, getCachedMessage } = require('./src/handlers/antidelete-handler');
+const { cacheMessage, handleAntiDelete, captureViewOnce, getCachedMessage, getCachedMessageAnyChat, findStoredAnyChat, buildMessageFromDescriptor, isViewOnceMessage } = require('./src/handlers/antidelete-handler');
 const db         = require('./src/lib/database');
 const { humanize } = require('./src/lib/humanize');
 const { rememberMessage } = require('./src/lib/member-cache');
@@ -117,10 +117,16 @@ async function startSession(sessionName) {
     browser: ['Ubuntu', 'Chrome', '20.0.04'],
     getMessage: async (key) => {
       try {
-        return getCachedMessage(key.remoteJid, key.id) || undefined;
-      } catch (e) {
-        return undefined;
-      }
+        const cached = getCachedMessage(key.remoteJid, key.id);
+        if (cached) return cached;
+        const anyChat = getCachedMessageAnyChat(key.id);
+        if (anyChat) return anyChat;
+        // Dernier recours : reconstruire le message original depuis le
+        // descripteur vue unique persisté (mediaKey/directPath d'origine).
+        const hit = findStoredAnyChat(key.id);
+        if (hit && hit.descriptor) return buildMessageFromDescriptor(hit.descriptor) || undefined;
+      } catch (e) {}
+      return undefined;
     }
   });
 
@@ -218,6 +224,9 @@ async function startSession(sessionName) {
       if (db.getSetting('autoReadReceipts', false)) {
         try { await sock.updateReadReceiptsPrivacy('all'); } catch (e) {}
       }
+      if (db.getSetting('alwaysonline', false)) {
+        try { await sock.sendPresenceUpdate('available'); } catch (e) {}
+      }
 
       supervisor.mark(sessionName, 'open');
 
@@ -270,7 +279,11 @@ async function startSession(sessionName) {
 
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
     supervisor.touch(sessionName);
-    if (type !== 'notify') return;
+    // 'notify' = temps réel ; 'append' = messages livrés à la reconnexion
+    // (app fermée pendant la réception). La capture vue unique doit aussi
+    // passer par append, sinon une vue unique reçue hors-ligne est perdue :
+    // son quotedMessage n'aura plus les clés plus tard.
+    if (type !== 'notify' && type !== 'append') return;
     for (const m of messages) {
       const jid = m.key && m.key.remoteJid;
       if (jid && jid.endsWith('@g.us')) {
@@ -278,16 +291,75 @@ async function startSession(sessionName) {
         catch (e) { console.error('[group-allowlist] deny-on-error:', e && e.message); continue; }
       }
       if (jid && jid.endsWith('@g.us') && !groupOwner.canRead(sock, jid)) continue;
-      cacheMessage(m);
-      // PROTECTIONS : c'était le maillon manquant. Sans cet appel, les réglages
-      // antisticker/antilink/antibadword/etc. n'étaient jamais évalués.
+      // Diagnostic vue unique : résumé compact des réponses PDO du téléphone
+      // (réexpédition placeholder / synchronisation d'historique à la demande).
       try {
-        await handleProtection(sock, m);
-      } catch (err) {
-        console.error('[PROTECTION ERROR]', err && err.message);
+        const mm = (m && m.message) || {};
+        const pm = mm.protocolMessage;
+        if (pm && pm.peerDataOperationRequestResponseMessage) {
+          const resp = pm.peerDataOperationRequestResponseMessage;
+          const results = Array.isArray(resp.peerDataOperationResult) ? resp.peerDataOperationResult : [];
+          const parts = results.map(function (r) {
+            const pr = r && r.placeholderMessageResendResponse;
+            const hd = r && r.historySyncOnDemandRequestResponse;
+            const bytes = pr && pr.webMessageInfoBytes
+              ? (pr.webMessageInfoBytes.length || pr.webMessageInfoBytes.byteLength || 0) : 0;
+            return 'bytes=' + bytes + ' hist=' + (hd ? Object.keys(hd).join('/') : '-');
+          });
+          console.log('[VV-DEBUG] PDO-REPONSE stanza=' + (resp.stanzaId || '-') +
+            ' resultats=' + results.length + ' ' + parts.join(' | ').slice(0, 500));
+        }
+        if (pm && pm.historySyncNotification) {
+          const hn = pm.historySyncNotification;
+          console.log('[VV-DEBUG] HISTORY-NOTIF type=' + hn.syncType + ' progression=' + hn.progress +
+            ' session=' + (hn.peerDataRequestSessionId || '-'));
+        }
+      } catch (e) {}
+
+      cacheMessage(m);
+      if (type === 'notify') {
+        // PROTECTIONS : c'était le maillon manquant. Sans cet appel, les réglages
+        // antisticker/antilink/antibadword/etc. n'étaient jamais évalués.
+        try {
+          await handleProtection(sock, m);
+        } catch (err) {
+          console.error('[PROTECTION ERROR]', err && err.message);
+        }
       }
-      await captureViewOnce(sock, m).catch(() => {});
-      await handleAutoViewOnce(sock, m);
+      try {
+        await captureViewOnce(sock, m);
+      } catch (err) {
+        console.error('[VV-CAPTURE ERROR]', err && err.message);
+      }
+      // Le renvoi auto ne concerne que les vues uniques reçues des autres :
+      // nos propres envois (ex. .toviewonce) ne doivent jamais être renvoyés.
+      if (!m.key || !m.key.fromMe) {
+        try { await handleAutoViewOnce(sock, m); } catch (err) { console.error('[AUTO-VV ERROR]', err && err.message); }
+      }
+    }
+  });
+
+  // Historique synchronisé à la connexion : capturer aussi les vues uniques
+  // qui y figurent (descripteur + essai de téléchargement immédiats).
+  sock.ev.on('messaging-history.set', async (payload) => {
+    try {
+      const msgs = (payload && Array.isArray(payload.messages)) ? payload.messages : [];
+      let count = 0;
+      for (const m of msgs) {
+        if (count >= 100) break;
+        if (!m || !m.key) continue;
+        if (!isViewOnceMessage(m)) continue;
+        const jid = m.key.remoteJid;
+        if (jid && jid.endsWith('@g.us')) {
+          try { if (!groupAllowlist.isGroupAuthorized(sessionName, jid)) continue; } catch (e) { continue; }
+        }
+        cacheMessage(m);
+        try { await captureViewOnce(sock, m); } catch (err) { console.error('[VV-HISTORY ERROR]', err && err.message); }
+        count++;
+      }
+      if (count) console.log('[VV-HISTORY] ' + count + ' vue(s) unique(s) traitée(s) depuis l\'historique.');
+    } catch (e) {
+      console.error('[VV-HISTORY ERROR]', e && e.message);
     }
   });
 
@@ -303,6 +375,18 @@ async function startSession(sessionName) {
       });
       if (!allowed.length) return;
       await handleAntiDelete(sock, allowed);
+      // Réponses de réexpédition placeholder (PDO) / contenus restaurés :
+      // repasser par la capture vue unique avec le contenu éventuel.
+      for (const u of allowed) {
+        try {
+          const upd = u && u.update;
+          if (u && u.key && upd && (upd.message || upd.isViewOnce)) {
+            await captureViewOnce(sock, { key: u.key, message: upd.message || {}, messageTimestamp: u.messageTimestamp, pushName: u.pushName });
+          }
+        } catch (e) {
+          console.error('[VV-UPDATE ERROR]', e && e.message);
+        }
+      }
     } catch (err) {
       console.error('[ANTIDELETE ERROR]', err.message);
     }
@@ -396,6 +480,7 @@ async function startSession(sessionName) {
 
 // Expose startSession pour le runtime mobile
 globalThis.__DJOUSSE_START_SESSION__ = startSession;
+globalThis.__DJOUSSE_ACTIVE_SOCKETS__ = activeSockets;
 
 /** Coupe une session et supprime son dossier local (demande depuis l'interface). */
 function stopSession(sessionName) {
@@ -413,6 +498,36 @@ function stopSession(sessionName) {
   return true;
 }
 globalThis.__DJOUSSE_STOP_SESSION__ = stopSession;
+
+/** Met en pause toutes les sessions actives SANS supprimer les identifiants WhatsApp. */
+function pauseAllSessions() {
+  let stopped = 0;
+  for (const [name, sock] of activeSockets.entries()) {
+    stopEpoch.set(name, (stopEpoch.get(name) || 0) + 1);
+    reconnectAttempts.delete(name);
+    if (sock) {
+      sock.__stoppedByUser = true;
+      try { sock.end(undefined); } catch (e) {}
+      stopped++;
+    }
+  }
+  activeSockets.clear();
+  if (process.env.MOBILE === '1' && globalThis.__DJOUSSE_MOBILE__) {
+    globalThis.__DJOUSSE_MOBILE__.setPausedState();
+  }
+  return stopped;
+}
+globalThis.__DJOUSSE_PAUSE_ALL__ = pauseAllSessions;
+
+/** Relance les sessions sauvegardees sur disque. */
+async function resumeAllSessions() {
+  const restored = await restoreSessions();
+  if (process.env.MOBILE === '1' && globalThis.__DJOUSSE_MOBILE__) {
+    globalThis.__DJOUSSE_MOBILE__.setStatus(restored.length ? 'connecting' : 'needs_pairing');
+  }
+  return restored;
+}
+globalThis.__DJOUSSE_RESTORE_SESSIONS__ = resumeAllSessions;
 
 async function restoreSessions() {
   let entries = [];

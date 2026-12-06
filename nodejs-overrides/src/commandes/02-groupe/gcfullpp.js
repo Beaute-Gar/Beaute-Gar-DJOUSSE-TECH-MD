@@ -20,15 +20,15 @@ module.exports = {
   botAdmin: true,
   groupOnly: true,
   async execute(sock, m, from) {
-    if (!from.endsWith('@g.us')) return sock.sendMessage(from, { text: style.renderError(['Commande réservée aux groupes.']) });
+    if (!from.endsWith('@g.us')) return sock.sendMessage(from, { text: style.tError('errors.group_only') });
     const target = findImage(m);
-    if (!target) return sock.sendMessage(from, { text: style.renderInfo(['Réponds à une image avec .gcfullpp']) });
+    if (!target) return sock.sendMessage(from, { text: style.tWarn('errors.reply_to_image', { command: '.gcfullpp' }) });
     try {
       const buffer = await downloadMediaMessage(target, 'buffer', {});
       await sock.updateProfilePicture(from, buffer);
-      await sock.sendMessage(from, { text: style.renderSuccess(['Photo du groupe mise à jour.']) });
+      await sock.sendMessage(from, { text: style.tSuccess('groups.group_photo_updated') });
     } catch (e) {
-      await sock.sendMessage(from, { text: style.renderError(['Erreur gcfullpp : ' + e.message]) });
+      await sock.sendMessage(from, { text: style.tErrorFrom(e) });
     }
   }
 };
