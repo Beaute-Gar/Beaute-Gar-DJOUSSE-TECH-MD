@@ -21,7 +21,23 @@ html.light body{background:#FFFFFF;color:#1B1B18}
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-  
+
+<div id="djLockScreen" hidden style="position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#29B6F6,#4FC3F7);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
+  <div style="font-size:12px;letter-spacing:2px;color:#032B3F;font-weight:500">DJOUSSE TECH MD</div>
+  <h1 id="djLockTitle" style="color:#032B3F;font-size:24px;margin:10px 0 6px">Activation</h1>
+  <p id="djLockMsg" style="color:#032B3F;font-size:13px;max-width:340px;margin:0 0 14px;opacity:.9">Cette application est protégée. Envoyez le code de votre appareil au vendeur pour recevoir votre code d'activation.</p>
+  <div id="djLockDevBox" style="background:#FFFFFF;border-radius:16px;padding:12px 18px;margin-bottom:14px">
+    <div style="font-size:11px;color:#55636C">Code de votre appareil</div>
+    <div id="djLockDeviceId" style="font-size:20px;font-weight:500;color:#032B3F;letter-spacing:1px;font-variant-numeric:tabular-nums">…</div>
+  </div>
+  <div style="display:flex;gap:8px;width:100%;max-width:340px">
+    <input id="djLockCode" type="text" inputmode="text" autocomplete="off" placeholder="Code d'activation" style="flex:1;min-height:44px;border:none;border-radius:14px;padding:0 14px;font-size:15px;letter-spacing:2px;text-transform:uppercase;background:#FFFFFF;color:#1B1B18" />
+    <button id="djLockBtn" type="button" style="min-height:44px;padding:0 18px;border:none;border-radius:14px;background:#032B3F;color:#FFFFFF;font-size:15px">Activer</button>
+  </div>
+  <div id="djLockError" style="color:#7A1220;background:rgba(255,255,255,.85);border-radius:10px;padding:8px 12px;margin-top:12px;font-size:12.5px;max-width:340px;display:none"></div>
+  <button id="djLockRetry" type="button" hidden style="margin-top:12px;min-height:44px;padding:0 18px;border:none;border-radius:14px;background:#032B3F;color:#FFFFFF;font-size:14px">Réessayer</button>
+</div>
+
 <div id="djUpdateBanner" class="update-banner" hidden>
   <div class="update-banner-text"><strong>Nouvelle mise à jour disponible</strong><small id="djUpdateBannerText">Une nouvelle version de DJOUSSE TECH MD est prête.</small></div>
   <button type="button" class="chip-btn" id="djUpdateBannerBtn">Voir</button>
@@ -2353,6 +2369,93 @@ html.light body{background:#FFFFFF;color:#1B1B18}
   if(overlay) overlay.addEventListener('click',close);
   if(sidebar) sidebar.addEventListener('click',function(e){ if(e.target.closest('button[data-screen]')) close(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+})();
+</script>
+
+<script>
+/* Verrou d'activation par appareil — bloquant, avant toute interaction. */
+(function(){
+  'use strict';
+  var scr=document.getElementById('djLockScreen');
+  var elDev=document.getElementById('djLockDeviceId');
+  var elCode=document.getElementById('djLockCode');
+  var elBtn=document.getElementById('djLockBtn');
+  var elErr=document.getElementById('djLockError');
+  var elTitle=document.getElementById('djLockTitle');
+  var elMsg=document.getElementById('djLockMsg');
+  var elRetry=document.getElementById('djLockRetry');
+  var state={activated:false, deviceId:''};
+  function show(msg){ if(msg){ elErr.textContent=msg; elErr.style.display='block'; } else elErr.style.display='none'; scr.hidden=false; }
+  function hide(){ scr.hidden=true; }
+  function plugin(){
+    var P=(window.Capacitor&&window.Capacitor.Plugins)||{};
+    return P.DeviceLock||null;
+  }
+  function checkRemoteBlocked(deviceId){
+    return fetch('https://raw.githubusercontent.com/Beaute-Gar/Beaute-Gar-DJOUSSE-TECH-MD/master/activation.json',{cache:'no-store'})
+      .then(function(r){ return r.ok?r.json():{}; })
+      .then(function(j){
+        var list=(j&&j.blocked)||[];
+        return list.indexOf(deviceId)!==-1;
+      })
+      .catch(function(){ return false; });
+  }
+  function applyState(p){
+    state.activated=!!p.activated;
+    state.deviceId=p.deviceId||'';
+    elDev.textContent=state.deviceId||'…';
+    if(p.activated && p.signatureOk!==false && p.suspicious!==true){
+      checkRemoteBlocked(state.deviceId).then(function(blocked){
+        if(blocked){
+          elTitle.textContent='Application désactivée';
+          elMsg.textContent='Cet appareil a été désactivé par le vendeur. Contactez le support.';
+          elDev.textContent=state.deviceId;
+          elCode.style.display='none'; elBtn.style.display='none';
+          show('');
+        } else hide();
+      });
+      return;
+    }
+    elCode.style.display=''; elBtn.style.display=''; elRetry.hidden=true;
+    if(p.suspicious===true){
+      elTitle.textContent='Appareil non pris en charge';
+      elMsg.textContent='Cette application ne peut pas fonctionner dans cet environnement. Contactez le support.';
+      elCode.style.display='none'; elBtn.style.display='none';
+      show('');
+      return;
+    }
+    if(p.signatureOk===false){
+      elTitle.textContent='Version non officielle';
+      elMsg.textContent='Cette copie de l\'application a été modifiée. Installez la version originale reçue du vendeur.';
+      elCode.style.display='none'; elBtn.style.display='none';
+      show('');
+      return;
+    }
+    show('');
+  }
+  function run(){
+    var P=plugin();
+    if(!P){ hide(); return; } // navigateur de bureau : pas de verrou
+    P.getLockState().then(function(p){ applyState(p||{}); }).catch(function(){ hide(); });
+  }
+  elBtn.addEventListener('click',function(){
+    var code=(elCode.value||'').trim();
+    if(!code){ show('Entrez le code d\'activation reçu du vendeur.'); return; }
+    elBtn.disabled=true;
+    var P=plugin();
+    P.activate({ code:code }).then(function(r){
+      elBtn.disabled=false;
+      if(r&&r.ok){ elCode.value=''; run(); }
+      else show('Code refusé. Vérifiez que le code correspond bien à ce code d\'appareil, puis réessayez.');
+    }).catch(function(){
+      elBtn.disabled=false;
+      show('Activation impossible pour le moment. Vérifiez l\'application et réessayez.');
+    });
+  });
+  elCode.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); elBtn.click(); } });
+  if(elRetry) elRetry.addEventListener('click',run);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',run);
+  else run();
 })();
 </script>
 </body>
