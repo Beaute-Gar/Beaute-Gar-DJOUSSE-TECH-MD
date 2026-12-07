@@ -60,10 +60,19 @@ public class DeviceLockPlugin extends Plugin {
         } catch (Exception e) { return ""; }
     }
 
+    private static byte[] hexToBytes(String h) {
+        int n = h.length() / 2;
+        byte[] out = new byte[n];
+        for (int i = 0; i < n; i++) {
+            out[i] = (byte) Integer.parseInt(h.substring(i * 2, i * 2 + 2), 16);
+        }
+        return out;
+    }
+
     private static String hmacHex(String key, String data) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            mac.init(new SecretKeySpec(hexToBytes(key), "HmacSHA256"));
             return bytesToHex(mac.doFinal(data.getBytes(StandardCharsets.UTF_8)));
         } catch (Exception e) { return ""; }
     }

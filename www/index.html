@@ -2405,6 +2405,7 @@ html.light body{background:#FFFFFF;color:#1B1B18}
     state.deviceId=p.deviceId||'';
     elDev.textContent=state.deviceId||'…';
     if(p.activated && p.signatureOk!==false && p.suspicious!==true){
+      hide();
       checkRemoteBlocked(state.deviceId).then(function(blocked){
         if(blocked){
           elTitle.textContent='Application désactivée';
@@ -2412,7 +2413,7 @@ html.light body{background:#FFFFFF;color:#1B1B18}
           elDev.textContent=state.deviceId;
           elCode.style.display='none'; elBtn.style.display='none';
           show('');
-        } else hide();
+        }
       });
       return;
     }
