@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "237600000001": {
+      "120363000000000001@g.us": {
+        "jid": "120363000000000001@g.us",
+        "subject": "Groupe A",
+        "pictureUrl": "https://pps.whatsapp.net/photo.jpg",
+        "pictureCheckedAt": 1796470280715,
+        "participantCount": 1,
+        "adminCount": 1,
+        "botIsAdmin": false,
+        "announce": false,
+        "restrict": false,
+        "ephemeralDuration": 0,
+        "isCommunity": false,
+        "isCommunityAnnounce": false,
+        "linkedParent": null,
+        "desc": "",
+        "owner": null,
+        "creation": 0,
+        "lastSyncedAt": 1796470280718
+      }
+    }
+  },
+  "access": {
+    "237600000001": {
+      "120363000000000001@g.us": false
+    }
+  },
+  "moduleAccess": {
+    "237600000001": {}
+  }
+}

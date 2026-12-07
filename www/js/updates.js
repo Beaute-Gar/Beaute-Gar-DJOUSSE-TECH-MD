@@ -80,22 +80,22 @@
       try { localStorage.setItem(CHECK_KEY, String(state.lastCheck)); } catch (e) {}
       if (latest.none) {
         state.latest = null;
-        if (status) status.textContent = 'Aucune mise à jour publiée pour le moment.';
+        if (status) status.textContent = 'Aucune mise à jour disponible pour le moment.';
       } else if (!cur) {
         state.latest = null;
         if (status) status.textContent = 'Version installée inconnue : impossible de comparer.';
       } else if (isNewer(latest.version, cur)) {
         state.latest = latest;
-        if (status) status.textContent = 'Nouvelle version disponible : ' + latest.version + ' (installée : ' + cur + ').';
+        if (status) status.textContent = 'Nouvelle version disponible : ' + latest.version + '.';
         showBanner(latest.version);
       } else {
         state.latest = null;
-        if (status) status.textContent = 'Votre application est à jour (version ' + cur + ').';
+        if (status) status.textContent = 'Votre application est à jour.';
       }
       renderPage();
       return state.latest;
     } catch (e) {
-      if (status) status.textContent = 'Vérification impossible : ' + (e.message || 'réseau indisponible') + '.';
+      if (status) status.textContent = 'Vérification impossible pour le moment. Vérifiez votre réseau et réessayez.';
       return null;
     }
   }
@@ -125,13 +125,13 @@
       var prog = $('updateProgress');
       if (prog) { prog.hidden = false; prog.textContent = 'Téléchargement de la mise à jour…'; }
       try { window.DJApp.send('update:download', { url: state.latest.apkUrl, version: state.latest.version }); }
-      catch (e) { state.busy = false; dl.disabled = false; if (prog) prog.textContent = 'Téléchargement impossible : ' + e.message; }
+      catch (e) { state.busy = false; dl.disabled = false; if (prog) prog.textContent = 'Téléchargement impossible pour le moment. Réessayez.'; }
     };
     var pick = $('btnPickApk');
     if (pick) pick.onclick = function () {
       var s = svc();
       if (s && s.pickAndInstallApk) {
-        Promise.resolve(s.pickAndInstallApk()).catch(function (e) { notify(e && e.message ? e.message : 'Installation impossible.'); });
+        Promise.resolve(s.pickAndInstallApk()).catch(function (e) { notify('Installation impossible pour le moment. Réessayez.'); });
       } else notify('Installation indisponible sur cet appareil.');
     };
     currentVersion(true).then(function () { renderPage(); });
@@ -151,21 +151,21 @@
     if (dl) dl.disabled = false;
     var prog = $('updateProgress');
     if (!p || !p.ok) {
-      if (prog) prog.textContent = 'Échec du téléchargement : ' + ((p && p.error) || 'inconnu');
-      notify((p && p.error) || 'Téléchargement de la mise à jour impossible.');
+      if (prog) prog.textContent = 'Téléchargement impossible pour le moment. Réessayez.';
+      notify('Téléchargement de la mise à jour impossible. Vérifiez votre réseau et réessayez.');
       return;
     }
     state.downloaded = p.path;
-    if (prog) prog.textContent = 'Mise à jour téléchargée (' + Math.round((p.size || 0) / 1048576) + ' Mo). Ouverture de l’installateur…';
+    if (prog) prog.textContent = 'Mise à jour téléchargée. Ouverture de l’installateur…';
     notify('Mise à jour téléchargée. Confirmez l’installation.');
     var s = svc();
     if (s && s.installApk) {
       Promise.resolve(s.installApk({ path: p.path })).catch(function (e) {
-        if (prog) prog.textContent = (e && e.message) || 'Installation impossible.';
-        notify((e && e.message) || 'Installation impossible.');
+        if (prog) prog.textContent = 'Installation impossible pour le moment. Réessayez.';
+        notify('Installation impossible pour le moment. Réessayez.');
       });
     } else {
-      if (prog) prog.textContent = 'APK téléchargé mais installation indisponible sur cet appareil.';
+      if (prog) prog.textContent = 'Mise à jour téléchargée, mais installation indisponible sur cet appareil.';
     }
   }
 

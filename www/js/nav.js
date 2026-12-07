@@ -1,33 +1,49 @@
 /* Registre central des destinations (source unique de verite pour la navigation).
-   - Mobile (<600px) : barre basse = destinations primaires + bouton Plus (feuille).
-   - Medium (600-899px) : rail lateral compact (cette meme liste, en icones).
-   - Large (>=900px) : barre laterale complete.
-   Aucune destination n'apparait deux fois dans le meme niveau de navigation. */
+   - Mobile (<600px) : barre basse flottante a 4 onglets (Accueil, Groupes, Commandes, Auto).
+   - Medium (600-899px) : rail lateral compact (meme liste, en icones).
+   - Large (>=900px) : menu lateral permanent.
+   La feuille « Plus » n'est plus utilisee sur mobile : les destinations
+   secondaires vivent dans le menu lateral. Les fonctions openPlus/closePlus
+   sont conservees pour la compatibilite (DJNavBack, DJPlusSheet). */
 (function () {
   'use strict';
   var ROUTES = [
-    { id: 'home', label: 'Accueil', icon: 'house', where: 'primary' },
-    { id: 'modules', label: 'Commandes', icon: 'terminal', where: 'primary' },
-    { id: 'groups', label: 'Groupes', icon: 'users', where: 'primary' },
-    { id: 'automations', label: 'Automatisations', short: 'Auto', icon: 'zap', where: 'primary' },
-    { id: 'extensions', label: 'Outils', icon: 'puzzle', where: 'more', desc: 'Modules et outils réellement détectés par le moteur' },
-    { id: 'communities', label: 'Communautés', icon: 'globe', where: 'more', desc: 'Communautés du compte WhatsApp connecté' },
-    { id: 'channels', label: 'Chaînes WhatsApp', icon: 'megaphone', where: 'more', desc: 'Chaînes consultées par le moteur' },
-    { id: 'premium', label: 'Premium', icon: 'crown', where: 'more', desc: 'Formules et facturation (paiements non activés)' },
-    { id: 'logs', label: 'Journaux techniques', icon: 'activity', where: 'more', desc: 'Journaux du moteur pour diagnostiquer' },
-    { id: 'settings', label: 'Paramètres', icon: 'settings', where: 'more', desc: 'Compte, bot, confidentialité, aide et à propos' }
+    { id: 'home', label: 'Accueil', icon: 'house', tab: true, tabOrder: 1, side: 1 },
+    { id: 'modules', label: 'Commandes', short: 'Commandes', icon: 'terminal', tab: true, tabOrder: 3, side: 2 },
+    { id: 'groups', label: 'Groupes', short: 'Groupes', icon: 'users', tab: true, tabOrder: 2, side: 3, desc: 'Choisir où le bot peut répondre' },
+    { id: 'automations', label: 'Automatisations', short: 'Auto', icon: 'zap', tab: true, tabOrder: 4, side: 4, desc: 'Réponses automatiques et réglages du bot' },
+    { id: 'connect', label: 'Connexion WhatsApp', icon: 'link', side: 5, badge: 'Nouveau', desc: 'Connecter votre compte WhatsApp' },
+    { id: 'extensions', label: 'Outils', icon: 'puzzle', side: 8, desc: 'Fonctions installées sur votre bot' },
+    { id: 'communities', label: 'Communautés', icon: 'globe', side: 9, desc: 'Communautés de votre compte WhatsApp' },
+    { id: 'channels', label: 'Chaînes WhatsApp', icon: 'megaphone', side: 10, desc: 'Les chaînes que suit votre bot' },
+    { id: 'premium', label: 'Premium', icon: 'crown', side: 11, desc: 'Formules et abonnements (bientôt disponibles)' },
+    { id: 'logs', label: 'Activité', icon: 'activity', side: 12, desc: 'Ce que votre assistant a fait récemment' },
+    { id: 'settings', label: 'Paramètres', icon: 'settings', side: 13, desc: 'Compte, bot, confidentialité, aide et à propos' }
   ];
   function icon(n, s) { return window.DJIcon ? window.DJIcon(n, s || 22) : ''; }
   function openPlus() { var s = document.getElementById('plusSheet'); if (s) { s.classList.add('show'); s.setAttribute('aria-hidden', 'false'); } }
-  function closePlus() { var s = document.getElementById('plusSheet'); if (s) { s.classList.remove('show'); s.setAttribute('aria-hidden', 'true'); } }
+  function closePlus() {
+    var s = document.getElementById('plusSheet');
+    if (!s || !s.classList.contains('show')) return;
+    s.classList.remove('show'); s.setAttribute('aria-hidden', 'true');
+  }
 
-  function navBtn(r, sidebar) {
+  function tabBtn(r) {
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'nav-item' + (r.id === 'home' ? ' active' : '');
     b.setAttribute('data-screen', r.id);
-    if (sidebar) b.innerHTML = '<span class="dt-side-icon">' + icon(r.icon, 20) + '</span><span>' + r.label + '</span>';
-    else b.innerHTML = '<span>' + icon(r.icon, 22) + '</span><span>' + (r.short || r.label) + '</span>';
+    b.setAttribute('aria-label', r.label);
+    b.innerHTML = '<span>' + icon(r.icon, 20) + '</span><span>' + (r.short || r.label) + '</span>';
+    return b;
+  }
+  function sideBtn(r) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'nav-item' + (r.id === 'home' ? ' active' : '');
+    b.setAttribute('data-screen', r.id);
+    b.innerHTML = '<span class="dt-side-icon">' + icon(r.icon, 19) + '</span><span>' + r.label + '</span>'
+      + (r.badge ? '<span class="dt-side-badge">' + r.badge + '</span>' : '');
     return b;
   }
 
@@ -35,36 +51,23 @@
     var bottom = document.getElementById('bottomNav');
     if (bottom) {
       bottom.innerHTML = '';
-      ROUTES.filter(function (r) { return r.where === 'primary'; }).forEach(function (r) { bottom.appendChild(navBtn(r, false)); });
-      var plus = document.createElement('button');
-      plus.type = 'button'; plus.className = 'nav-item'; plus.id = 'navPlusBtn';
-      plus.setAttribute('aria-label', 'Plus de destinations');
-      plus.innerHTML = '<span>' + icon('layout-grid', 22) + '</span><span>Plus</span>';
-      plus.addEventListener('click', openPlus);
-      bottom.appendChild(plus);
+      ROUTES.filter(function (r) { return r.tab; })
+        .sort(function (a, b2) { return (a.tabOrder || 0) - (b2.tabOrder || 0); })
+        .forEach(function (r) { bottom.appendChild(tabBtn(r)); });
     }
     var side = document.getElementById('dtSideNav');
     if (side) {
       side.innerHTML = '';
-      ROUTES.forEach(function (r) { side.appendChild(navBtn(r, true)); });
-    }
-    var list = document.getElementById('plusList');
-    if (list) {
-      list.innerHTML = '';
-      ROUTES.filter(function (r) { return r.where === 'more'; }).forEach(function (r) {
-        var b = document.createElement('button');
-        b.type = 'button'; b.className = 'module';
-        b.innerHTML = '<span class="module-ico">' + icon(r.icon, 20) + '</span><span class="module-info"><b>' + r.label + '</b><small>' + (r.desc || '') + '</small></span>';
-        b.addEventListener('click', function () { closePlus(); if (window.DJApp && window.DJApp.go) window.DJApp.go(r.id); });
-        list.appendChild(b);
-      });
+      ROUTES.filter(function (r) { return r.side; })
+        .sort(function (a, b2) { return a.side - b2.side; })
+        .forEach(function (r) { side.appendChild(sideBtn(r)); });
     }
     var closeBtn = document.getElementById('btnClosePlus');
     var backdrop = document.getElementById('plusBackdrop');
     if (closeBtn) closeBtn.addEventListener('click', closePlus);
     if (backdrop) backdrop.addEventListener('click', closePlus);
-    /* Delegation de secours : si le script principal a lie ses boutons avant
-       la generation, ces conteneurs restent fonctionnels. */
+    /* Delegation de secours : fonctionne meme si le script principal a lie
+       ses boutons avant la generation de ces conteneurs. */
     [bottom, side].forEach(function (box) {
       if (!box) return;
       box.addEventListener('click', function (e) {

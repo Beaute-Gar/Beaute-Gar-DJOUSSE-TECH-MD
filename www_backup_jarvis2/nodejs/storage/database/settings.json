@@ -1,0 +1,38 @@
+{
+  "jarvis_memory": [],
+  "jarvis_reminders": [],
+  "jarvis_config": {
+    "enabled": true,
+    "wakeWord": true,
+    "tools": {
+      "heure": true,
+      "date": true,
+      "calcul": true,
+      "blague": true,
+      "presentation": true,
+      "recherche": true,
+      "search": true,
+      "image": true,
+      "vision": true,
+      "voice": false,
+      "memory": true,
+      "briefing": false,
+      "meteo": true,
+      "actus": true,
+      "traduire": true,
+      "resume": true,
+      "rappels": true,
+      "fun": true
+    },
+    "providerUrl": "",
+    "providerModel": "",
+    "providerKey": "",
+    "ollamaUrl": "",
+    "ollamaModel": "llama3.2",
+    "maxPerMinute": 6,
+    "minGapMs": 2500,
+    "briefingTime": "08:00",
+    "briefingChat": "",
+    "briefingCity": ""
+  }
+}

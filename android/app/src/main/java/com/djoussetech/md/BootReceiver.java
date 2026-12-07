@@ -29,8 +29,8 @@ public class BootReceiver extends BroadcastReceiver {
             open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             PendingIntent pi = PendingIntent.getActivity(c, 1, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
             Notification n = new NotificationCompat.Builder(c, "djousse_boot")
-                    .setContentTitle("Téléphone redémarré")
-                    .setContentText("Touchez pour relancer DJOUSSE TECH MD")
+                    .setContentTitle("Votre téléphone a redémarré")
+                    .setContentText("Touchez pour relancer le bot")
                     .setSmallIcon(R.mipmap.ic_launcher)
                     .setContentIntent(pi)
                     .setAutoCancel(true)

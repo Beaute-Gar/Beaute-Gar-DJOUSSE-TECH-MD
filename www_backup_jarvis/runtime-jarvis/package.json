@@ -1,0 +1,7 @@
+{
+  "name": "jarvis",
+  "version": "1.0.0",
+  "description": "Assistant IA personnel de DJOUSSE TECH MD",
+  "main": "index.cjs",
+  "private": true
+}

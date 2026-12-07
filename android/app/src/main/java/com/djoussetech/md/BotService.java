@@ -49,10 +49,10 @@ public class BotService extends Service {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel ch = new NotificationChannel(
                     CHANNEL_ID,
-                    "DJOUSSE TECH - Service Actif",
+                    "Garder le bot actif",
                     NotificationManager.IMPORTANCE_LOW
             );
-            ch.setDescription("Maintient le moteur DJOUSSE TECH actif en arrière-plan");
+            ch.setDescription("Garde le bot actif en arrière-plan");
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null) nm.createNotificationChannel(ch);
         }
@@ -84,14 +84,14 @@ public class BotService extends Service {
         );
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("DJOUSSE TECH - Service Actif")
-                .setContentText("Le moteur d'automatisation tourne localement")
+                .setContentTitle("Votre bot est actif")
+                .setContentText("Votre bot répond à vos groupes")
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentIntent(piOpen)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
-                .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Arrêter le service", piStop);
+                .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Arrêter le bot", piStop);
 
         Notification notification = builder.build();
 

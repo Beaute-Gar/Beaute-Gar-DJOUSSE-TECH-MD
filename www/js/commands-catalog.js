@@ -31,14 +31,14 @@ window.DJS_CATALOG = [
   {
     "name": ".afk",
     "cat": "divers",
-    "desc": "Active le mode AFK (Away From Keyboard)",
+    "desc": "Prévient vos groupes quand vous êtes absent",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
   {
     "name": ".ai",
     "cat": "ia",
-    "desc": "Pose une question a l'IA (Gemini/Groq/OpenRouter)",
+    "desc": "Pose une question à l'IA",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -66,7 +66,7 @@ window.DJS_CATALOG = [
   {
     "name": ".anime",
     "cat": "fun",
-    "desc": "Image anime aleatoire (SFW). Usage : .anime [type]",
+    "desc": "Image animée aléatoire. Usage : .anime [type]",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -423,7 +423,7 @@ window.DJS_CATALOG = [
   {
     "name": ".fact",
     "cat": "fun",
-    "desc": "Anecdote interessante (API gratuite)",
+    "desc": "Raconte une anecdote intéressante",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -437,7 +437,7 @@ window.DJS_CATALOG = [
   {
     "name": ".fetch",
     "cat": "outils",
-    "desc": "Récupère le contenu d'une URL (texte/JSON)",
+    "desc": "Récupère le contenu d'un lien",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -500,35 +500,35 @@ window.DJS_CATALOG = [
   {
     "name": ".getid",
     "cat": "general",
-    "desc": "Affiche les numéros (sans JID)",
+    "desc": "Affiche les numéros de votre groupe",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
   {
     "name": ".getjid",
     "cat": "groupe",
-    "desc": "Affiche le numéro d’un membre (sans JID)",
+    "desc": "Affiche le numéro d’un membre de votre groupe",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
   {
     "name": ".gitclone",
     "cat": "telechargement",
-    "desc": "Télécharge un dépôt GitHub en ZIP",
+    "desc": "Télécharge une archive depuis un lien de dépôt",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
   {
     "name": ".github",
     "cat": "recherche",
-    "desc": "Recherche un utilisateur GitHub",
+    "desc": "Recherche un utilisateur sur un dépôt public",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
   {
     "name": ".githubstalk",
     "cat": "recherche",
-    "desc": "Affiche les informations d'un profil GitHub",
+    "desc": "Affiche les informations d'un profil public",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -563,7 +563,7 @@ window.DJS_CATALOG = [
   {
     "name": ".health",
     "cat": "owner",
-    "desc": "Sante du bot (memoire, uptime, sessions)",
+    "desc": "Santé du bot (état, durée d’activité)",
     "status": "owner",
     "statusText": "Réservé au propriétaire"
   },
@@ -598,7 +598,7 @@ window.DJS_CATALOG = [
   {
     "name": ".imagine",
     "cat": "ia",
-    "desc": "Genere une image avec l'IA (sans cle API)",
+    "desc": "Génère une image avec l'IA",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -647,7 +647,7 @@ window.DJS_CATALOG = [
   {
     "name": ".joke",
     "cat": "fun",
-    "desc": "Raconte une blague aleatoire (JokeAPI - gratuit)",
+    "desc": "Raconte une blague aléatoire",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -710,7 +710,7 @@ window.DJS_CATALOG = [
   {
     "name": ".meme",
     "cat": "fun",
-    "desc": "Génère un mème (aléatoire ou personnalisé via memegen.link)",
+    "desc": "Génère un mème (aléatoire ou personnalisé)",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -759,14 +759,14 @@ window.DJS_CATALOG = [
   {
     "name": ".npm",
     "cat": "outils",
-    "desc": "Recherche un paquet sur le registre NPM",
+    "desc": "Recherche une extension logicielle",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
   {
     "name": ".npm",
     "cat": "recherche",
-    "desc": "Recherche un package NPM",
+    "desc": "Recherche une extension logicielle",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -794,7 +794,7 @@ window.DJS_CATALOG = [
   {
     "name": ".pastebin",
     "cat": "divers",
-    "desc": "Genere un lien pour partager du texte (via dpaste.org)",
+    "desc": "Génère un lien pour partager du texte",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -878,7 +878,7 @@ window.DJS_CATALOG = [
   {
     "name": ".public",
     "cat": "owner",
-    "desc": "Rend cette session publique (utilisateurs autorises)",
+    "desc": "Rend ce bot utilisable par les membres autorisés",
     "status": "owner",
     "statusText": "Réservé au propriétaire"
   },
@@ -1032,7 +1032,7 @@ window.DJS_CATALOG = [
   {
     "name": ".runtime",
     "cat": "general",
-    "desc": "Duree de vie du processus Node",
+    "desc": "Durée d’activité du bot",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -1060,14 +1060,14 @@ window.DJS_CATALOG = [
   {
     "name": ".self",
     "cat": "owner",
-    "desc": "Rend cette session privee (seul son proprietaire peut l'utiliser)",
+    "desc": "Rend ce bot privé (seul son propriétaire peut l'utiliser)",
     "status": "owner",
     "statusText": "Réservé au propriétaire"
   },
   {
     "name": ".sessions",
     "cat": "owner",
-    "desc": "Liste les sessions et leur etat",
+    "desc": "Liste les appareils connectés et leur état",
     "status": "owner",
     "statusText": "Réservé au propriétaire"
   },
@@ -1158,7 +1158,7 @@ window.DJS_CATALOG = [
   {
     "name": ".shorturl",
     "cat": "outils",
-    "desc": "Raccourcit une URL longue via TinyURL",
+    "desc": "Raccourcit un lien long",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -1347,7 +1347,7 @@ window.DJS_CATALOG = [
   {
     "name": ".tourl",
     "cat": "sticker-media",
-    "desc": "Genere un lien pour un media (simulation locale)",
+    "desc": "Génère un lien pour un média",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -1560,6 +1560,125 @@ window.DJS_CATALOG = [
     "desc": "Donne ton signe du zodiaque (ex: .zodiac 15 08)",
     "status": "dispo",
     "statusText": "Disponible (Local)"
+  },
+  {
+    "name": ".approfondir",
+    "cat": "assistant",
+    "desc": "Recherche approfondie avec sources (ex: .approfondir énergie solaire)",
+    "status": "dispo",
+    "statusText": "Disponible (Assistant IA)"
+  },
+  {
+    "name": ".verifier",
+    "cat": "assistant",
+    "desc": "Vérifie si un lien est sûr (ex: .verifier https://…)",
+    "status": "dispo",
+    "statusText": "Disponible (Assistant IA)"
+  },
+  {
+    "name": ".corriger",
+    "cat": "assistant",
+    "desc": "Corrige l'orthographe d'un texte (ex: .corriger …)",
+    "status": "dispo",
+    "statusText": "Disponible (Assistant IA)"
+  },
+  {
+    "name": ".quiz",
+    "cat": "assistant",
+    "desc": "Crée un quiz sur un sujet (ex: .quiz le système solaire)",
+    "status": "dispo",
+    "statusText": "Disponible (Assistant IA)"
+  },
+  {
+    "name": ".itineraire",
+    "cat": "assistant",
+    "desc": "Prépare un itinéraire (ex: .itineraire marché central)",
+    "status": "dispo",
+    "statusText": "Disponible (Assistant IA)"
+  },
+  {
+    "name": ".veille",
+    "cat": "assistant",
+    "desc": "Actualités sur vos sujets choisis (ex: .veille football, économie)",
+    "status": "dispo",
+    "statusText": "Disponible (Assistant IA)"
+  },
+  {
+    "name": ".recherche",
+    "cat": "assistant",
+    "desc": "Chercher une information sur le web",
+    "status": "dispo",
+    "statusText": "Disponible (Assistant IA)"
+  },
+  {
+    "name": ".image",
+    "cat": "assistant",
+    "desc": "Créer une image à partir d'une description",
+    "status": "dispo",
+    "statusText": "Disponible (Assistant IA)"
+  },
+  {
+    "name": ".vision",
+    "cat": "assistant",
+    "desc": "Décrire une image reçue (répondez à l'image)",
+    "status": "dispo",
+    "statusText": "Disponible (Assistant IA)"
+  },
+  {
+    "name": ".resume",
+    "cat": "assistant",
+    "desc": "Résumer un texte ou un lien",
+    "status": "dispo",
+    "statusText": "Disponible (Assistant IA)"
+  },
+  {
+    "name": ".traduire",
+    "cat": "assistant",
+    "desc": "Traduire un texte dans une langue",
+    "status": "dispo",
+    "statusText": "Disponible (Assistant IA)"
+  },
+  {
+    "name": ".meteo",
+    "cat": "assistant",
+    "desc": "Connaître la météo d'une ville",
+    "status": "dispo",
+    "statusText": "Disponible (Assistant IA)"
+  },
+  {
+    "name": ".actus",
+    "cat": "assistant",
+    "desc": "Lire les grandes actualités du jour",
+    "status": "dispo",
+    "statusText": "Disponible (Assistant IA)"
+  },
+  {
+    "name": ".rappel",
+    "cat": "assistant",
+    "desc": "Vous rappeler quelque chose à une heure donnée",
+    "status": "dispo",
+    "statusText": "Disponible (Assistant IA)"
+  },
+  {
+    "name": ".briefing",
+    "cat": "assistant",
+    "desc": "Recevoir votre résumé du jour",
+    "status": "dispo",
+    "statusText": "Disponible (Assistant IA)"
+  },
+  {
+    "name": ".memoriser",
+    "cat": "assistant",
+    "desc": "Faire retenir une information à votre assistant",
+    "status": "dispo",
+    "statusText": "Disponible (Assistant IA)"
+  },
+  {
+    "name": ".oublier",
+    "cat": "assistant",
+    "desc": "Effacer ce que votre assistant a retenu",
+    "status": "dispo",
+    "statusText": "Disponible (Assistant IA)"
   }
 ];
-window.DJS_STATS = { commands: 221, aliases: 193 };
+window.DJS_STATS = { commands: 233, aliases: 193 };

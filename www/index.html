@@ -1,136 +1,22 @@
 <!doctype html>
-<html lang="fr" style="background:#0B1220">
+<html lang="fr" style="background:#FFFFFF">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#0B1220" />
-<script>try{var __t=localStorage.getItem('theme');var __sys=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches;if(__t==='light'||(__t==='auto'&&__sys)){document.documentElement.classList.add('light');document.documentElement.style.background='#F5F7FA';}}catch(e){}</script>
+<meta name="theme-color" content="#29B6F6" />
+<script>try{var __tv='2';if(localStorage.getItem('dj_theme_v')!==__tv){localStorage.setItem('dj_theme_v',__tv);localStorage.setItem('theme','auto');}var __t=localStorage.getItem('theme')||'auto';var __sysDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var __dark=__t==='dark'||(__t==='auto'&&__sysDark);if(!__dark){document.documentElement.classList.add('light');document.documentElement.style.background='#FFFFFF';}else{document.documentElement.style.background='#121212';}}catch(e){}</script>
 <title>DJOUSSE TECH MD — Centre de Contrôle</title>
 <style>
-:root{--bg:#080d18;--bg2:#0c1423;--surface:#111c2e;--surface2:#16243a;--surface3:#1b2b43;--line:rgba(148,163,184,.14);--text:#f5f8ff;--muted:#91a1b8;--blue:#4389ff;--blue2:#2563eb;--cyan:#22d3ee;--green:#35d18a;--amber:#f6b94c;--red:#fb7185;--shadow:0 22px 70px rgba(0,0,0,.42);--radius:20px;--nav-h:78px;}
-*{box-sizing:border-box}html{background:#070b13;color-scheme:dark}body{margin:0;background:radial-gradient(ellipse at 50% -10%,rgba(37,99,235,.19),transparent 42%),#070b13;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
-button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
-.device{width:100%;height:100vh;height:100dvh;background:var(--bg);overflow:hidden;position:relative;display:flex;flex-direction:column}
-.statusbar{height:34px;flex:none;padding:9px 24px 0;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:750;color:#dbe7f8}
-.appbar{padding:15px 22px 13px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}.brand{display:flex;align-items:center;gap:11px;min-width:0}.brand-mark{height:40px;width:40px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#3b82f6,#0e7490);box-shadow:0 8px 24px rgba(37,99,235,.27);flex:none}.brand-mark svg{width:23px;height:23px}.brand-name{font-weight:850;font-size:14px;letter-spacing:.025em;white-space:nowrap}.brand-sub{font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:.11em;text-transform:uppercase}
-.icon-btn{height:39px;width:39px;border-radius:13px;border:1px solid var(--line);background:var(--surface);color:#dce8fa;display:grid;place-items:center}.icon-btn svg{width:18px;height:18px}
-.content{flex:1;overflow:auto;padding:3px 19px 100px;scrollbar-width:thin}.screen{display:none;animation:fade .24s ease}.screen.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-.eyebrow{color:#80b7ff;text-transform:uppercase;letter-spacing:.15em;font-size:10px;font-weight:800}.hello{margin:8px 0 2px;font-size:25px;letter-spacing:-.045em;font-weight:820}.subtitle{font-size:12px;color:var(--muted);line-height:1.55;margin:5px 0 17px}.section-head{display:flex;align-items:center;justify-content:space-between;margin:21px 1px 10px}.section-head h3{margin:0;font-size:13px}.text-link{border:0;background:none;color:#83b7ff;font-weight:700;font-size:11px;padding:5px}
-.card{background:linear-gradient(145deg,rgba(22,36,58,.98),rgba(15,26,43,.98));border:1px solid var(--line);border-radius:var(--radius);padding:15px;box-shadow:0 10px 28px rgba(0,0,0,.12);margin-bottom:12px}
-.status-card{padding:17px;position:relative;overflow:hidden;background:radial-gradient(circle at 100% 0,rgba(34,211,238,.13),transparent 38%),linear-gradient(145deg,#152640,#101a2a)}
-.status-top{display:flex;justify-content:space-between;align-items:center}.status-label{font-size:11px;color:#b4c7e1;font-weight:700}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid rgba(53,209,138,.2);background:rgba(53,209,138,.1);color:#74e4b1;border-radius:30px;font-size:9px;font-weight:850;letter-spacing:.06em;text-transform:uppercase}.pill.warn{color:#ffd27a;background:rgba(246,185,76,.12);border-color:rgba(246,185,76,.2)}.pill.err{color:#ff9cac;background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.2)}
-.dot{height:6px;width:6px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor}
-.status-title{font-size:24px;font-weight:850;letter-spacing:-.04em;margin:13px 0 3px}.status-desc{font-size:11px;color:#a9bbd3}
-.runtime-row{display:flex;align-items:center;gap:8px;margin-top:16px;padding-top:13px;border-top:1px solid rgba(255,255,255,.08)}.runtime-icon{height:29px;width:29px;border-radius:10px;background:rgba(34,211,238,.12);color:var(--cyan);display:grid;place-items:center}.runtime-copy{font-size:10px;color:#b6c7dc;line-height:1.4}.runtime-copy b{color:#eff6ff;display:block;font-size:11px}.uptime{margin-left:auto;text-align:right;font-size:10px;color:#9eb2cb}.uptime b{display:block;color:#e8f1ff;font-size:12px;margin-top:2px}
-.primary-btn,.secondary-btn,.danger-btn{border:0;border-radius:13px;padding:12px 14px;font-size:12px;font-weight:800;display:inline-flex;justify-content:center;align-items:center;gap:8px;transition:transform .16s}.primary-btn{background:linear-gradient(135deg,#4389ff,#2563eb);color:white}.secondary-btn{color:#dce9fa;background:rgba(148,163,184,.09);border:1px solid var(--line)}.danger-btn{color:#ff9cac;background:rgba(251,113,133,.1);border:1px solid rgba(251,113,133,.2)}.primary-btn:active,.secondary-btn:active,.danger-btn:active{transform:scale(.98)}.full{width:100%}.status-action{margin-top:15px}
-.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.metric{padding:13px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}.metric-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:10px}.metric-icon{height:27px;width:27px;border-radius:9px;display:grid;place-items:center;background:rgba(67,137,255,.13);color:#83b7ff;font-size:12px}.metric-value{font-size:22px;font-weight:830;letter-spacing:-.04em;margin-top:9px}.metric-caption{font-size:9px;color:var(--muted);margin-top:1px}
-.page-title{font-size:23px;font-weight:850;letter-spacing:-.045em;margin:10px 0 4px}.page-intro{color:var(--muted);font-size:11px;line-height:1.55;margin:0 0 16px}
-.search{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:13px;padding:12px 13px;color:var(--text);font-size:11px;outline:none}.search::placeholder{color:#72849b}
-.chips{display:flex;gap:7px;overflow:auto;padding:11px 0 3px;scrollbar-width:none}.chip{white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:#a9bad0;border-radius:30px;padding:7px 11px;font-size:9px;font-weight:750}.chip.active{background:rgba(67,137,255,.17);border-color:rgba(67,137,255,.45);color:#9ec5ff}
-.module-list{display:grid;gap:9px;margin-top:12px}.module{display:flex;align-items:center;gap:11px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:15px}.module-ico{height:38px;width:38px;border-radius:12px;display:grid;place-items:center;background:rgba(67,137,255,.12);color:#8dbaff;flex:none}.module-info{min-width:0;flex:1}.module-info b{display:block;font-size:11px}.module-info small{display:block;color:var(--muted);font-size:9px;margin-top:4px;line-height:1.35}
-.toggle{width:38px;height:22px;border-radius:20px;border:0;background:#34445d;padding:3px;flex:none;transition:.2s;position:relative}.toggle:after{content:"";display:block;width:16px;height:16px;background:#d7e1ee;border-radius:50%;transition:.2s}.toggle.on{background:#2563eb}.toggle.on:after{transform:translateX(16px);background:white}
-.log-toolbar{display:flex;gap:8px}.log-toolbar .search{flex:1}.log{padding:11px 0;border-bottom:1px solid rgba(148,163,184,.09);display:flex;gap:8px;align-items:flex-start;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.log-time{font-size:9px;color:#70839e;white-space:nowrap}.log-level{font-size:8px;font-weight:900;padding:3px 6px;border-radius:5px;background:rgba(53,209,138,.1);color:var(--green)}.log-level.info{background:rgba(67,137,255,.12);color:#8bbaff}.log-level.warn{background:rgba(246,185,76,.1);color:var(--amber)}.log-level.err{background:rgba(251,113,133,.12);color:#ff9cac}.log-message{font-size:9px;color:#c2d0e2;line-height:1.5;overflow-wrap:anywhere}
-.setting-group{margin-top:17px}.setting-group h4{margin:0 0 8px 2px;font-size:10px;color:#82b5ff;text-transform:uppercase;letter-spacing:.12em}.setting-row{display:flex;align-items:center;gap:11px;padding:12px 11px;background:var(--surface);border:1px solid var(--line);border-bottom:0}.setting-row:first-of-type{border-radius:14px 14px 0 0}.setting-row:last-child{border-bottom:1px solid var(--line);border-radius:0 0 14px 14px}.setting-row:only-of-type{border-radius:14px;border-bottom:1px solid var(--line)}.setting-ico{width:31px;height:31px;border-radius:10px;background:rgba(67,137,255,.12);color:#8ebaff;display:grid;place-items:center;flex:none}.setting-copy{flex:1;min-width:0}.setting-copy b{font-size:10px;display:block}.setting-copy small{font-size:9px;color:var(--muted);display:block;margin-top:3px}
-.bottom-nav{height:var(--nav-h);flex:none;padding:8px 4px max(10px,env(safe-area-inset-bottom));background:rgba(12,20,35,.96);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,1fr);gap:2px;backdrop-filter:blur(20px);position:absolute;bottom:0;left:0;right:0;z-index:40}.nav-item{border:0;background:none;color:#71839d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;font-size:7px;font-weight:750;padding:4px 0}.nav-item svg{width:17px;height:17px}.nav-item.active{color:#9fc6ff;background:rgba(67,137,255,.10)}
-.pricing-grid{display:grid;gap:12px;margin-top:14px}.pricing-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:left;position:relative}.pricing-card.popular{border-color:rgba(67,137,255,.45);background:linear-gradient(160deg,rgba(37,99,235,.16),rgba(17,28,46,.98))}.popular-badge{position:absolute;top:12px;right:12px;background:rgba(34,211,238,.14);color:var(--cyan);font-size:9px;font-weight:800;padding:5px 8px;border-radius:20px;border:1px solid rgba(34,211,238,.25)}.pricing-card h3{margin:0 0 8px;font-size:14px}.price{font-size:22px;font-weight:850;letter-spacing:-.03em;margin-bottom:10px}.price span{font-size:11px;color:var(--muted);font-weight:600}.benefits-list{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}.benefits-list li{font-size:11px;color:#c7d5e8;padding-left:18px;position:relative}.benefits-list li:before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:800}.btn-gold{background:linear-gradient(135deg,#f6b94c,#d97706);color:#1a1200;border:0;border-radius:13px;padding:12px 14px;font-size:12px;font-weight:800;width:100%}
-.toast{position:absolute;left:18px;right:18px;bottom:91px;padding:12px 14px;border-radius:13px;background:#20314a;border:1px solid rgba(148,163,184,.2);box-shadow:0 12px 30px rgba(0,0,0,.3);font-size:10px;color:#f4f8ff;opacity:0;transform:translateY(10px);pointer-events:none;transition:.22s;z-index:50}.toast.show{opacity:1;transform:none}
-.pair-card{background:radial-gradient(circle at 90% 0,rgba(67,137,255,.18),transparent 45%),var(--surface);border:1px solid rgba(67,137,255,.22);border-radius:19px;padding:16px;text-align:center}.pair-caption{font-size:10px;color:#a9bdd7}.pair-code{font-size:31px;font-weight:900;letter-spacing:.16em;margin:9px 0 12px;color:#f5f9ff}
-.instructions .instruction{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(148,163,184,.09)}.instructions .instruction:last-child{border:0}.number{height:23px;width:23px;border-radius:8px;display:grid;place-items:center;background:rgba(67,137,255,.16);color:#91bdff;font-size:10px;font-weight:850;flex:none}.instruction b{font-size:11px;display:block}.instruction span{font-size:9px;color:var(--muted);display:block;margin-top:3px;line-height:1.4}
-.group-row{display:flex;align-items:center;gap:11px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:15px;margin-bottom:9px}.group-ico{width:38px;height:38px;border-radius:12px;background:rgba(67,137,255,.12);color:#8dbaff;display:grid;place-items:center;font-weight:800;flex:none}.group-info{flex:1;min-width:0}.group-info b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.group-info small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
-.group-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.meta-pill{font-size:9px;padding:5px 8px;border-radius:20px;background:rgba(148,163,184,.08);color:#b6c7dc;border:1px solid var(--line)}
-.empty{padding:18px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed var(--line);border-radius:14px}
-.light{--bg:#f3f6fb;--bg2:#eaf0f8;--surface:#ffffff;--surface2:#f4f7fc;--surface3:#e8eef8;--line:rgba(40,60,90,.12);--text:#142238;--muted:#61758f;background:var(--bg)!important;color:var(--text)}
-.light .device{background:var(--bg)}
-.light .statusbar{background:#eef3fa;color:#61758f}
-.light .appbar{background:var(--bg)}
-.light .bottom-nav{background:rgba(255,255,255,.96);border-top:1px solid rgba(40,60,90,.1)}
-.light .nav-item{color:#71839d}.light .nav-item.active{color:#2563eb;background:rgba(37,99,235,.08)}
-.light .icon-btn{background:var(--surface2);border-color:var(--line);color:#4f6480}
-.light .status-card{background:radial-gradient(circle at 100% 0,rgba(34,211,238,.12),transparent 38%),linear-gradient(145deg,#eaf2ff,#dce9fc);border-color:rgba(67,137,255,.15)}
-.light .status-title,.light .runtime-copy b,.light .uptime b,.light .pair-code,.light .page-title,.light .section-head h3,.light .group-info b,.light .session-copy b,.light .setting-copy b,.light .module-info b,.light .brand-name{color:#142238}
-.light .page-intro,.light .subtitle,.light .runtime-copy span,.light .uptime span,.light .group-info small,.light .session-copy span,.light .setting-copy small,.light .module-info small,.light .meta-pill,.light .log-time{color:#61758f}
-.light .card,.light .group-row,.light .session-row,.light .setting-row,.light .module,.light .log,.light .runtime-row,.light .pair-code-wrap,.light .pricing-card{background:var(--surface);border-color:var(--line);box-shadow:0 1px 2px rgba(20,34,56,.03)}
-.light .search,.light .country-code,.light .phone-input{background:#f7faff;border-color:var(--line);color:#142238}
-.light .secondary-btn{background:#f2f6fc;border-color:var(--line);color:#2b4060}
-.light .text-link{color:#2563eb}
-.light .toggle{background:#cfd9e6}.light .toggle.on{background:#2563eb}
-.light .meta-pill{background:#f1f5fb;border-color:var(--line);color:#516781}
-.light .log-message{color:#394c65}
-.light .toast{background:#1d2c42;color:#fff}
-.light .dj-splash-card{background:rgba(255,255,255,.92);color:#142238}
-.light .dj-splash-sub,.light .dj-splash-welcome p,.light .dj-splash-meta{color:#61758f}
-.light .dj-splash-lines{background:rgba(20,34,56,.04);color:#425a78;border-color:rgba(20,34,56,.08)}
-
-/* Splash / Intro */
-#djSplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:#060b14;color:#f4f8ff;transition:opacity .7s ease,visibility .7s ease}
+/* Style critique minimal : evite le flash avant le chargement de css/app.css.
+   Tout le systeme de design vit desormais dans css/app.css (maquette n°2). */
+html{background:#121212}
+html.light{background:#FFFFFF}
+body{margin:0;background:#121212;color:#F2F2F2;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;-webkit-font-smoothing:antialiased}
+html.light body{background:#FFFFFF;color:#1B1B18}
+#djSplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#29B6F6,#4FC3F7);color:#032B3F;transition:opacity .7s ease,visibility .7s ease}
 #djSplash.dj-splash-fadeout{opacity:0;visibility:hidden;pointer-events:none}
-.dj-splash-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.dj-splash-bg:before,.dj-splash-bg:after{content:"";position:absolute;border-radius:50%;filter:blur(40px);opacity:.35}
-.dj-splash-bg:before{width:320px;height:320px;top:-80px;left:-60px;background:var(--sp-a,#4389ff)}
-.dj-splash-bg:after{width:280px;height:280px;right:-60px;bottom:-60px;background:var(--sp-b,#22d3ee)}
-.dj-splash-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:28px 28px;mask-image:radial-gradient(circle at center,black 35%,transparent 85%)}
-.dj-splash-card{position:relative;width:min(420px,100%);background:rgba(13,22,38,.82);border:1px solid rgba(255,255,255,.08);border-radius:28px;padding:28px 22px;box-shadow:0 20px 60px rgba(0,0,0,.45);backdrop-filter:blur(18px);text-align:center}
-.dj-splash-logo{width:88px;height:88px;border-radius:24px;margin:0 auto 14px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);box-shadow:0 0 0 6px rgba(67,137,255,.08),0 0 30px rgba(67,137,255,.18);overflow:hidden}
-.dj-splash-logo img{width:100%;height:100%;object-fit:cover}
-.dj-splash-avatar{width:100%;height:100%;display:grid;place-items:center;font-size:28px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--sp-a,#4389ff),var(--sp-b,#22d3ee))}
-.dj-splash-brand{font-size:12px;font-weight:800;letter-spacing:.18em;color:var(--sp-a,#4389ff);text-transform:uppercase}
-.dj-splash-title{font-size:28px;font-weight:900;letter-spacing:-.04em;margin:6px 0 4px}
-.dj-splash-sub{font-size:12px;color:#9fb0c9;margin-bottom:18px}
-.dj-splash-lines{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:#b8c7dc;text-align:left;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:12px 12px;min-height:118px}
-.dj-splash-line{margin:0 0 6px;opacity:.95}.dj-splash-line:last-child{margin-bottom:0;color:var(--sp-a,#4389ff)}
-.dj-splash-cursor{display:inline-block;width:7px;height:12px;background:var(--sp-a,#4389ff);margin-left:4px;vertical-align:middle;animation:djBlink 1s step-end infinite}
-@keyframes djBlink{50%{opacity:0}}
-.dj-splash-progress{height:8px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:14px}
-.dj-splash-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--sp-a,#4389ff),var(--sp-b,#22d3ee));border-radius:999px;transition:width .25s ease}
-.dj-splash-meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11px;color:#9fb0c9}
-.dj-splash-percent{font-weight:800;color:var(--sp-a,#4389ff)}
-.dj-splash-welcome{display:none}
-.dj-splash-welcome.is-visible{display:block;animation:djFadeUp .5s ease}
-@keyframes djFadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-.dj-splash-welcome h2{font-size:24px;margin:4px 0 6px;letter-spacing:-.03em}
-.dj-splash-welcome p{font-size:12px;color:#9fb0c9;line-height:1.6;margin:0 0 16px}
-.dj-splash-enter{width:100%;border:0;border-radius:14px;padding:13px 16px;font-size:13px;font-weight:800;color:#06101f;background:linear-gradient(135deg,var(--sp-a,#4389ff),var(--sp-b,#22d3ee));cursor:pointer}
-#djSplash.dj-anim-neon{--sp-a:#4389ff;--sp-b:#22d3ee}
-#djSplash.dj-anim-matrix{--sp-a:#22c55e;--sp-b:#86efac}
-#djSplash.dj-anim-solar{--sp-a:#f6b94c;--sp-b:#fb7185}
-#djSplash.dj-anim-aurora{--sp-a:#a78bfa;--sp-b:#22d3ee}
-#djSplash.dj-anim-crimson{--sp-a:#ef4444;--sp-b:#f97316}
-
-
-/* Onboarding */
-#onboarding{position:fixed;inset:0;z-index:99998;background:var(--bg);display:none;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));color:var(--text)}
+#onboarding{position:fixed;inset:0;z-index:99998;display:none;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));background:linear-gradient(135deg,#29B6F6,#4FC3F7);color:#032B3F}
 #onboarding.show{display:flex}
-.ob-top{display:flex;justify-content:space-between;align-items:center;min-height:44px}
-.ob-skip{border:0;background:none;color:var(--muted);font-size:13px;font-weight:700;padding:8px 4px}
-.ob-body{flex:1;overflow:hidden;position:relative;min-height:0}
-.ob-track{display:flex;width:600%;height:100%;transition:transform .35s cubic-bezier(.22,.9,.2,1);will-change:transform}
-.ob-slide{width:16.6667%;flex:none;height:100%;padding:10px 6px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow-y:auto}
-.ob-illus{width:132px;height:132px;border-radius:36px;margin:0 auto 28px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(67,137,255,.18),rgba(34,211,238,.08));border:1px solid rgba(67,137,255,.18);box-shadow:0 20px 50px rgba(67,137,255,.12);color:var(--cyan)}
-.ob-illus svg{width:58px;height:58px}
-.ob-slide h2{font-size:28px;line-height:1.15;letter-spacing:-.04em;margin:0 0 12px;font-weight:850}
-.ob-slide p{font-size:13px;line-height:1.7;color:var(--muted);margin:0;max-width:320px}
-.ob-terms{margin-top:18px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;max-width:340px;width:100%}
-.ob-terms label{display:flex;gap:10px;align-items:flex-start;font-size:12px;color:var(--muted);line-height:1.5}
-.ob-terms input{margin-top:2px;accent-color:var(--blue);width:18px;height:18px;flex:none}
-.ob-terms a{color:var(--cyan);text-decoration:none;font-weight:700}
-.ob-bottom{padding-top:18px}
-.ob-dots{display:flex;justify-content:center;gap:8px;margin-bottom:18px}
-.ob-dot{width:8px;height:8px;border-radius:50%;background:rgba(127,146,176,.35);transition:all .25s ease}
-.ob-dot.active{width:24px;border-radius:999px;background:var(--blue)}
-.ob-next{width:100%;border:0;border-radius:16px;padding:15px 18px;font-size:14px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--blue),#7c6cff);box-shadow:0 12px 30px rgba(67,137,255,.28)}
-.ob-next:disabled{opacity:.45;box-shadow:none}
-.light #onboarding{background:var(--bg)}
-.light .ob-terms{background:#fff}
-
-.dj-modal{position:fixed;inset:0;z-index:5000;display:none}
-.dj-modal.show{display:block}
-.dj-modal-backdrop{position:absolute;inset:0;background:rgba(3,8,18,.55);backdrop-filter:blur(4px)}
-.dj-modal-sheet{position:absolute;left:0;right:0;bottom:0;max-height:82vh;background:linear-gradient(180deg,#0f1a2b,#0b1422);border:1px solid rgba(255,255,255,.08);border-bottom:none;border-radius:22px 22px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));overflow:auto;box-shadow:0 -20px 60px rgba(0,0,0,.45);animation:djSheet .22s ease}
-.light .dj-modal-sheet{background:linear-gradient(180deg,#ffffff,#f3f8ff);border-color:rgba(12,35,64,.1)}
-@keyframes djSheet{from{transform:translateY(18px);opacity:.7}to{transform:translateY(0);opacity:1}}
-.dj-modal-handle{width:42px;height:4px;border-radius:999px;background:rgba(255,255,255,.18);margin:2px auto 10px}
-.light .dj-modal-handle{background:rgba(12,35,64,.18)}
 </style>
   <link rel="stylesheet" href="css/app.css">
 </head>
@@ -148,13 +34,13 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
       <div class="ob-slide">
         <div class="ob-illus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 7.5 12 4l5 3.5v9L12 20l-5-3.5z"/><path d="M7 7.5 12 11l5-3.5M12 11v9"/></svg></div>
         <h2>Bienvenue sur DJOUSSE TECH MD</h2>
-        <p>Votre centre de contrôle mobile : le bot tourne entièrement sur ce téléphone, sans serveur. Connectez votre numéro WhatsApp, suivez son état et gérez vos groupes en toute simplicité.</p>
+        <p>Votre assistant WhatsApp fonctionne directement sur votre téléphone. Connectez votre compte, suivez son état et gérez vos groupes en toute simplicité.</p>
       </div>
       <div class="ob-slide">
         <div class="ob-illus" data-icon="user"></div>
-        <h2>Votre profil local (facultatif)</h2>
-        <p>Choisissez un nom d’affichage pour l’application. C’est un profil local à cet appareil — différent de votre session WhatsApp, qui se connectera ensuite par code à 8 caractères. Vous pourrez le modifier plus tard.</p>
-        <input id="obNameInput" type="text" class="ob-input" maxlength="40" placeholder="Votre nom d’affichage (optionnel)" autocomplete="off">
+        <h2>Personnalisez votre profil (facultatif)</h2>
+        <p>Choisissez un nom d’affichage et, si vous voulez, une photo. C’est votre profil dans l’application — vous pourrez le modifier à tout moment.</p>
+        <input id="obNameInput" type="text" class="ob-input" maxlength="40" placeholder="Votre nom d’affichage (facultatif)" autocomplete="off">
         <div class="ob-profile">
           <button type="button" class="ob-avatar" id="obAvatarBtn" data-profile-avatar data-avatar-fallback="DT" aria-label="Choisir une photo de profil"></button>
           <input id="obAvatarInput" type="file" accept="image/*" hidden>
@@ -164,12 +50,12 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
       <div class="ob-slide">
         <div class="ob-illus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
         <h2>Protégez vos communautés</h2>
-        <p>Autorisez uniquement les groupes de votre choix, activez les protections adaptées et gardez un contrôle réel sur la modération et l’automatisation.</p>
+        <p>Choisissez les groupes où le bot peut répondre, activez les protections utiles et gardez la main sur vos discussions.</p>
       </div>
       <div class="ob-slide">
         <div class="ob-illus" data-icon="languages"></div>
         <h2>Choisissez votre langue</h2>
-        <p>La langue choisie contrôlera à la fois l’application et les réponses du bot sur WhatsApp — même en arrière-plan, après un redémarrage. Vous pourrez la modifier à tout moment dans Paramètres → Langue et région.</p>
+        <p>Le bot répondra dans la langue choisie sur WhatsApp. Vous pourrez la modifier à tout moment dans Paramètres → Langue et région.</p>
         <div class="ob-theme-row">
           <button type="button" class="ob-theme-btn" data-ob-lang="fr">Français</button>
           <button type="button" class="ob-theme-btn" data-ob-lang="en">English</button>
@@ -178,7 +64,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
       <div class="ob-slide">
         <div class="ob-illus" data-icon="contrast"></div>
         <h2>Choisissez votre apparence</h2>
-        <p>Thème sombre, clair, ou automatique selon Android. Le choix s’applique immédiatement et pourra être modifié à tout moment dans Paramètres → Apparence.</p>
+        <p>Sombre, clair, ou automatique selon votre téléphone. Le choix s’applique immédiatement et pourra être modifié à tout moment dans Paramètres → Apparence.</p>
         <div class="ob-theme-row">
           <button type="button" class="ob-theme-btn" data-ob-theme="dark">Sombre</button>
           <button type="button" class="ob-theme-btn" data-ob-theme="light">Clair</button>
@@ -188,9 +74,9 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
       <div class="ob-slide">
         <div class="ob-illus" data-icon="bell"></div>
         <h2>Notifications essentielles</h2>
-        <p>La notification persistante prouve que le bot tourne et permet de l’arrêter. Les alertes importantes (déconnexion, erreurs) passent aussi par les notifications. Aucune autre autorisation n’est demandée au premier lancement : chaque permission sera présentée quand une fonction en a besoin.</p>
+        <p>Le bot vous prévient par notification en cas de déconnexion ou de souci. Aucune autre autorisation n’est demandée au premier lancement : chaque permission vous sera présentée quand une fonction en a besoin.</p>
         <button type="button" class="ob-next ob-notif-btn" id="obNotifBtn">Autoriser les notifications</button>
-        <p class="ob-note">Sans notifications, le bot fonctionne mais devient plus vulnérable aux coupures. Vous pouvez aussi autoriser plus tard, dans Paramètres → Notifications.</p>
+        <p class="ob-note">Sans notifications, le bot fonctionne quand même, mais vous risquez de manquer une alerte. Vous pouvez les activer plus tard, dans Paramètres → Notifications.</p>
       </div>
       <div class="ob-slide">
         <div class="ob-illus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg></div>
@@ -203,7 +89,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     </div>
   </div>
   <div class="ob-bottom">
-    <div class="ob-dots" id="obDots"><span class="ob-dot active"></span><span class="ob-dot"></span><span class="ob-dot"></span><span class="ob-dot"></span><span class="ob-dot"></span><span class="ob-dot"></span></div>
+    <div class="ob-dots" id="obDots"><span class="ob-dot active"></span><span class="ob-dot"></span><span class="ob-dot"></span><span class="ob-dot"></span><span class="ob-dot"></span><span class="ob-dot"></span><span class="ob-dot"></span></div>
     <button class="ob-next" id="obNext" type="button">Suivant</button>
   </div>
 </div>
@@ -214,11 +100,11 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
       <div class="dj-splash-logo"><img id="djSplashLogoImg" src="img/logo-512.png" alt="Logo DJOUSSE TECH MD" onerror="this.style.display='none';document.getElementById('djSplashAvatar').hidden=false"><div id="djSplashAvatar" class="dj-splash-avatar" hidden>DT</div></div>
       <div class="dj-splash-brand">DJOUSSE TECH MD</div>
       <div class="dj-splash-title">Centre de Contrôle</div>
-      <div class="dj-splash-sub">Initialisation du runtime mobile</div>
+      <div class="dj-splash-sub">Préparation de votre assistant</div>
       <div id="djSplashLoading">
         <div class="dj-splash-lines"></div>
         <div class="dj-splash-progress"><div id="djSplashBar" class="dj-splash-bar"></div></div>
-        <div class="dj-splash-meta"><span>Chargement système</span><span class="dj-splash-percent"><span id="djSplashPercent">0</span>%</span></div>
+        <div class="dj-splash-meta"><span>Chargement</span><span class="dj-splash-percent"><span id="djSplashPercent">0</span>%</span></div>
       </div>
       <div id="djSplashWelcome" class="dj-splash-welcome" hidden>
         <h2>Bienvenue</h2>
@@ -235,11 +121,11 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
       <div><strong>DJOUSSE TECH MD</strong><small>CENTRE DE CONTRÔLE</small></div>
       <button type="button" class="dt-side-close" id="dtSideClose" aria-label="Fermer le menu"><span data-icon="x"></span></button>
     </div>
-    <div class="dt-side-caption">ESPACE DE PILOTAGE</div>
+    <div class="dt-side-caption">NAVIGATION</div>
     <nav class="dt-side-nav" id="dtSideNav" aria-label="Navigation principale"></nav>
     <div class="dt-side-bottom">
-      <div class="dt-side-note"><span class="dt-live-dot"></span><div><strong>Contrôle local</strong><small>Les informations confirmées par le moteur</small></div></div>
-      <small class="dt-side-version">DJOUSSE TECH EVOLUTION</small>
+      <div class="dt-side-note"><span class="dt-live-dot"></span><div><strong>Sous votre contrôle</strong><small>Informations confirmées par votre assistant</small></div></div>
+      <small class="dt-side-version" id="sideVersion">Version 5.1.0</small>
     </div>
   </aside>
 
@@ -248,8 +134,9 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   <header class="appbar">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true"><img src="img/logo-512.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div>
-      <div><div class="brand-name">DJOUSSE TECH MD</div><div class="brand-sub">Centre de Contrôle Mobile</div></div>
+      <div><div class="brand-name">DJOUSSE TECH MD</div><div class="brand-sub">Centre de contrôle</div></div>
     </div>
+    <button class="icon-btn" id="btnNotifCenter" aria-label="Notifications" title="Notifications"><span data-icon="bell"></span></button>
     <button class="icon-btn dt-menu-toggle" id="dtMenuToggle" aria-label="Ouvrir le menu" title="Ouvrir le menu"><span data-icon="menu"></span></button>
     <button class="icon-btn" id="themeBtn" aria-label="Changer le thème" title="Changer le thème"><svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
   </header>
@@ -258,52 +145,50 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     <section class="screen active" id="screen-home">
       <div class="eyebrow">Vue d'ensemble</div>
       <h1 class="hello">Bonjour</h1>
-      <p class="subtitle">État réel de votre environnement DJOUSSE TECH MD.</p>
-      <div class="card status-card">
-        <div class="status-top"><span class="status-label">ÉTAT DU SERVICE</span><span class="pill warn" id="botPill"><i class="dot"></i> Initialisation</span></div>
-        <div class="status-title" id="botStatus">Démarrage…</div>
-        <div class="status-desc" id="botDescription">Connexion au runtime Node.js et au moteur Baileys en cours.</div>
-        <div class="runtime-row">
-          <div class="runtime-icon" data-icon="terminal"></div>
-          <div class="runtime-copy"><b>Runtime Node.js</b><span id="runtimeMeta">Capacitor • Instance locale</span></div>
-          <div class="uptime">Disponibilité<b id="uptime">—</b></div>
+      <p class="subtitle">Voici l’état de votre assistant, en temps réel.</p>
+      <div class="hero">
+        <div class="hero-top"><span class="hero-label">Votre assistant</span><span class="pill warn" id="botPill"><i class="dot"></i> Initialisation</span></div>
+        <div class="power-wrap" id="powerWrap">
+          <button class="power-btn" id="btnBotStart" aria-label="Démarrer ou arrêter le bot" title="Démarrer ou arrêter le bot"><span data-icon="power" data-icon-size="40"></span></button>
+          <div class="power-rings" aria-hidden="true"><i></i><i></i></div>
+          <div class="power-arc" aria-hidden="true"></div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-          <button class="primary-btn" id="btnBotStart" style="flex:1"><span data-icon="play" data-icon-size="16"></span> Démarrer</button>
-          <button class="secondary-btn" id="btnBotStop" style="flex:1"><span data-icon="square" data-icon-size="16"></span> Arrêter</button>
-          <button class="secondary-btn" id="btnBotRestart" style="flex:1"><span data-icon="rotate-ccw" data-icon-size="16"></span> Redémarrer</button>
+        <div class="hero-status">
+          <div class="status-title" id="botStatus">Démarrage…</div>
+          <div class="status-desc" id="botDescription">Votre assistant se connecte. Cela prend quelques secondes.</div>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;margin-top:10px">
-          <span style="font-size:11px;color:var(--muted)">Mode du bot</span>
-          <span class="pill warn" id="botModePill"><i class="dot"></i> Public</span>
-          <button class="text-link" id="btnBotModeToggle">Passer en mode Self</button>
+        <div class="hero-available"><span>Disponible :</span> <b id="uptime">—</b><span id="runtimeMeta" hidden>Prêt sur votre téléphone</span></div>
+        <div class="hero-actions">
+          <button class="secondary-btn" id="btnBotStop">Arrêter</button>
+          <button class="secondary-btn" id="btnBotRestart">Redémarrer</button>
+        </div>
+        <div class="mode-seg" role="group" aria-label="Mode du bot">
+          <button class="seg-btn active" id="botModePill" type="button">Public</button>
+          <button class="seg-btn" id="btnBotModeToggle" type="button">Privé</button>
         </div>
       </div>
-      <div class="section-head"><h3>Activité réelle</h3><button class="text-link" data-go="logs">Journaux</button></div>
       <div class="metrics">
-        <div class="metric"><div class="metric-top"><span>Commandes</span><span class="metric-icon" data-icon="terminal" data-icon-size="18"></span></div><div class="metric-value" id="statCommands">—</div><div class="metric-caption">Registre chargé</div></div>
-        <div class="metric"><div class="metric-top"><span>Sessions</span><span class="metric-icon" data-icon="smartphone" data-icon-size="18"></span></div><div class="metric-value" id="statSessions">—</div><div class="metric-caption">Comptes liés</div></div>
-        <div class="metric"><div class="metric-top"><span>Groupes autorisés</span><span class="metric-icon" data-icon="users" data-icon-size="18"></span></div><div class="metric-value" id="statGroupsOk">—</div><div class="metric-caption">Allowlist active</div></div>
-        <div class="metric"><div class="metric-top"><span>Groupes ignorés</span><span class="metric-icon" data-icon="ban" data-icon-size="18"></span></div><div class="metric-value" id="statGroupsNo">—</div><div class="metric-caption">Non sélectionnés</div></div>
-        <div class="metric"><div class="metric-top"><span>Automatisations actives</span><span class="metric-icon" data-icon="zap" data-icon-size="18"></span></div><div class="metric-value" id="statAutomations">—</div><div class="metric-caption">Réglages owner activés</div></div>
+        <div class="metric"><div class="metric-top"><span>Commandes</span><span class="metric-icon" data-icon="terminal" data-icon-size="18"></span></div><div class="metric-value" id="statCommands">—</div><div class="metric-caption">Disponibles</div></div>
+        <div class="metric"><div class="metric-top"><span>Appareils connectés</span><span class="metric-icon" data-icon="smartphone" data-icon-size="18"></span></div><div class="metric-value" id="statSessions">—</div><div class="metric-caption">Comptes liés</div></div>
+        <div class="metric"><div class="metric-top"><span>Groupes autorisés</span><span class="metric-icon" data-icon="users" data-icon-size="18"></span></div><div class="metric-value" id="statGroupsOk">—</div><div class="metric-caption">Où le bot répond</div></div>
+        <div class="metric"><div class="metric-top"><span>Réglages actifs</span><span class="metric-icon" data-icon="zap" data-icon-size="18"></span></div><div class="metric-value" id="statAutomations">—</div><div class="metric-caption">Automatisations</div></div>
+        <div class="metric"><div class="metric-top"><span>Groupes ignorés</span><span class="metric-icon" data-icon="ban" data-icon-size="18"></span></div><div class="metric-value" id="statGroupsNo">—</div><div class="metric-caption">Où le bot reste muet</div></div>
       </div>
-      <div class="section-head"><h3>Activité récente du moteur</h3><button class="text-link" id="btnRefreshEvents">Actualiser</button></div>
-      <div class="module-list" id="eventsList"><div class="empty">Aucun événement reçu pour le moment.</div></div>
+      <div class="section-head"><h3>Activité récente</h3><button class="text-link" id="btnRefreshEvents">Actualiser</button></div>
+      <div class="module-list" id="eventsList"><div class="empty">Rien pour le moment.</div></div>
       <div class="section-head"><h3>Accès rapide</h3></div>
-      <div class="module-list">
-        <button class="module" data-go="connect"><span class="module-ico" data-icon="link"></span><span class="module-info"><b>Connexion WhatsApp</b><small>Jumeler ou vérifier la session</small></span></button>
-        <button class="module" data-go="groups"><span class="module-ico" data-icon="users"></span><span class="module-info"><b>Mes Groupes</b><small>Choisir où le bot est autorisé</small></span></button>
-        <button class="module" data-go="communities"><span class="module-ico" data-icon="globe"></span><span class="module-info"><b>Communautés</b><small>Communautés WhatsApp du compte connecté</small></span></button>
-        <button class="module" data-go="channels"><span class="module-ico" data-icon="megaphone"></span><span class="module-info"><b>Chaînes WhatsApp</b><small>Chaînes consultées par le moteur</small></span></button>
+      <div class="quick-chips">
+        <button class="chip" data-go="connect">Connexion WhatsApp</button>
+        <button class="chip" data-go="groups">Mes groupes</button>
       </div>
     </section>
 
     <section class="screen" id="screen-connect">
       <div class="eyebrow">Compte et appareils</div>
       <h1 class="page-title">Connexion WhatsApp</h1>
-      <p class="page-intro">Associez votre compte WhatsApp au moteur DJOUSSE TECH exécuté sur cet appareil.</p>
+      <p class="page-intro">Reliez votre compte WhatsApp au bot installé sur ce téléphone.</p>
       <div class="card">
-        <div class="status-top"><span class="status-label">JUMELAGE LOCAL</span><span class="pill warn" id="pairStatusPill"><i class="dot"></i> En attente</span></div>
+        <div class="status-top"><span class="status-label">CONNEXION</span><span class="pill warn" id="pairStatusPill"><i class="dot"></i> En attente</span></div>
         <div style="font-size:12px;font-weight:750;margin-top:10px" id="pairMsg">Entrez votre numéro pour générer le code à 8 caractères.</div>
         <div style="margin-top:12px;display:flex;gap:8px;">
           <select id="country-code" style="background:var(--surface2);border:1px solid var(--line);color:var(--text);padding:10px;border-radius:10px;font-size:11px;max-width:170px;">
@@ -311,17 +196,18 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
           </select>
           <input type="tel" id="phone-number" placeholder="6XXXXXXXX" style="flex:1;background:var(--surface2);border:1px solid var(--line);color:var(--text);padding:10px 12px;border-radius:10px;font-size:12px;" />
         </div>
-        <button class="primary-btn full" id="btn-pair" style="margin-top:12px;">Obtenir le code de jumelage</button>
+        <button class="primary-btn full" id="btn-pair" style="margin-top:12px;">Obtenir le code de connexion</button>
       </div>
       <div class="pair-card" id="code-box" hidden>
-        <div class="pair-caption">CODE DE JUMELAGE WHATSAPP</div>
-        <div class="pair-code" id="code">— — — —</div>
+        <div class="pair-caption">Code de connexion</div>
+        <div class="code-boxes" id="code" aria-label="Code de connexion à 8 caractères"><div class="code-box">–</div><div class="code-box">–</div><div class="code-box">–</div><div class="code-box">–</div><div class="code-box">–</div><div class="code-box">–</div><div class="code-box">–</div><div class="code-box">–</div></div>
         <div><button class="secondary-btn" id="copyCode">Copier le code</button></div>
       </div>
       <div class="card" id="qrBox" hidden>
-        <div class="pair-caption">QR WHATSAPP REÇU</div>
-        <p class="page-intro">Un QR de connexion a été émis par WhatsApp. Le jumelage par code ci-dessus reste le moyen recommandé sur cet appareil.</p>
-        <code id="qrText" style="display:block;word-break:break-all;font-size:10px;color:var(--muted);max-height:90px;overflow:auto"></code>
+        <div class="pair-caption">CODE QR DE CONNEXION</div>
+        <p class="page-intro">Vous pouvez aussi scanner ce code avec WhatsApp. Le code à 8 caractères ci-dessus reste le plus pratique.</p>
+        <canvas id="qrCanvas" class="qr-canvas" hidden aria-label="Code QR de connexion"></canvas>
+        <code id="qrText" hidden style="display:block;word-break:break-all;font-size:10px;color:var(--muted);max-height:90px;overflow:auto"></code>
       </div>
       <div class="section-head"><h3>Étapes</h3></div>
       <div class="card instructions">
@@ -329,14 +215,14 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
         <div class="instruction"><span class="number">2</span><div><b>Appareils connectés</b><span>Réglages → Appareils connectés → Associer un appareil.</span></div></div>
         <div class="instruction"><span class="number">3</span><div><b>Associer avec un numéro</b><span>Saisissez le code à 8 caractères.</span></div></div>
       </div>
-      <div class="section-head"><h3>Sessions</h3><button class="text-link" id="btn-refresh-sessions">Actualiser</button></div>
-      <div id="sessionsList" class="module-list"><div class="empty">Aucune session chargée.</div></div>
+      <div class="section-head"><h3>Appareils connectés</h3><button class="text-link" id="btn-refresh-sessions">Actualiser</button></div>
+      <div id="sessionsList" class="module-list"><div class="empty">Aucun appareil connecté pour le moment.</div></div>
     </section>
 
     <section class="screen" id="screen-groups">
-      <div class="eyebrow">Phase 20</div>
+      <div class="eyebrow">Autorisations</div>
       <h1 class="page-title">Mes Groupes</h1>
-      <p class="page-intro">Seuls les groupes sélectionnés ici seront traités par le bot. Les autres sont ignorés par défaut.</p>
+      <p class="page-intro">Le bot ne répond que dans les groupes cochés ici. Les autres restent ignorés.</p>
       <div class="group-meta" id="groupsSummary">
         <span class="meta-pill" id="groupsTotal">Total: —</span>
         <span class="meta-pill" id="groupsAllowed">Autorisés: —</span>
@@ -349,49 +235,37 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
       </div>
       <div class="log-toolbar" style="margin-top:12px">
         <input class="search" id="groupSearch" type="search" placeholder="Rechercher un groupe..." />
-        <button class="secondary-btn" id="btnSyncGroups">Sync</button>
+        <button class="secondary-btn" id="btnSyncGroups">Synchroniser</button>
       </div>
-      <div id="groupsList" style="margin-top:12px"><div class="empty">Aucune donnée. Connectez WhatsApp puis synchronisez.</div></div>
+      <div id="groupsList" style="margin-top:12px"><div class="empty">Aucun groupe pour le moment. Connectez WhatsApp puis touchez Synchroniser.</div></div>
       <div id="protectionsPanel" class="dj-modal" aria-hidden="true">
         <div class="dj-modal-backdrop" id="protectionsBackdrop"></div>
         <div class="dj-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="protectionsTitle">
           <div class="dj-modal-handle"></div>
           <div class="section-head" style="margin-top:0"><h3 id="protectionsTitle">Protections du groupe</h3><button class="text-link" id="btnCloseProtections">Fermer</button></div>
-          <p class="page-intro" id="protectionsHint" style="margin-bottom:10px">Activez les protections pour ce groupe. Elles n'agiront que si le groupe est autorisé dans "Mes Groupes".</p>
+          <p class="page-intro" id="protectionsHint" style="margin-bottom:10px">Activez les protections de ce groupe. Elles ne s’appliqueront que si le groupe est autorisé dans « Mes Groupes ».</p>
           <div id="groupDetailInfo" class="module-list" style="margin-bottom:12px"><div class="empty">Chargement des informations du groupe…</div></div>
           <div id="protectionsList" class="module-list"></div>
           <div class="section-head" style="margin-top:14px"><h3>Commandes protection</h3></div>
-          <p class="page-intro" style="margin-bottom:10px">Commandes réelles du dossier protection. Les commandes qui demandent un argument ont un champ de saisie.</p>
+          <p class="page-intro" style="margin-bottom:10px">Commandes de protection de ce groupe. Celles qui ont besoin d’un détail affichent un champ de saisie.</p>
           <div id="protectionCommandsList" class="module-list"></div>
         </div>
       </div>
     </section>
 
     <section class="screen" id="screen-modules">
-      <div class="eyebrow">Catalogue</div>
-      <h1 class="page-title">Modules & Commandes</h1>
-      <p class="page-intro">Commandes réelles du moteur, et protections de groupe configurables par groupe sélectionné.</p>
-      <div class="card">
-        <div class="section-head" style="margin-top:0"><h3>Protections de groupe</h3><button class="text-link" data-go="groups">Configurer</button></div>
-        <p class="page-intro" style="margin-bottom:8px">Ces protections s’appliquent aux groupes autorisés dans “Mes Groupes”. Ouvrez un groupe pour activer/désactiver chaque protection.</p>
-        <div class="group-meta" style="margin-top:0">
-          <span class="meta-pill">Anti-lien</span><span class="meta-pill">Anti-spam</span><span class="meta-pill">Anti-flood</span><span class="meta-pill">Anti-média</span><span class="meta-pill">Anti-sticker</span><span class="meta-pill">Anti-vocal</span><span class="meta-pill">Anti-tag</span><span class="meta-pill">Anti-virtex</span><span class="meta-pill">Anti-mot interdit</span><span class="meta-pill">Anti-sondage</span><span class="meta-pill">Anti-contact</span><span class="meta-pill">Anti-transfert</span><span class="meta-pill">Anti-statut</span><span class="meta-pill">Anti-bot</span><span class="meta-pill">Anti-document</span><span class="meta-pill">Anti-live</span>
-        </div>
-      </div>
-      <div class="card" style="margin-top:14px">
-        <div class="section-head" style="margin-top:0"><h3>Automatisation &amp; Owner</h3><button class="text-link" id="btnRefreshOwnerSettings">Actualiser</button></div>
-        <p class="page-intro" style="margin-bottom:8px">Activez/désactivez les fonctions owner sans taper de commandes.</p>
-        <div class="module-list" id="ownerSettingsList"><div class="empty">Chargement des paramètres...</div></div>
-      </div>
-        <div class="section-head"><h3>Commandes</h3></div>
+      <div class="eyebrow">Commandes</div>
+      <h1 class="page-title">Commandes du bot</h1>
+      <p class="page-intro">Toutes les commandes de votre bot, et les protections à régler groupe par groupe.</p>
+        <div class="section-head" style="margin-top:0"><h3>Liste des commandes</h3></div>
         <input class="search" id="moduleSearch" type="search" placeholder="Rechercher une commande..." />
         <div class="chips" style="margin-top:4px">
           <button class="chip active" data-modules-filter="all">Toutes</button>
           <button class="chip" data-modules-filter="fav">Favoris</button>
         </div>
         <div class="card" style="margin-top:10px">
-          <div class="section-head" style="margin-top:0"><h3>Terminal de commande</h3></div>
-          <p class="page-intro" style="margin-bottom:8px">Exécute une commande du bot (ex. <b>.menu</b>). Pour les commandes de groupe (protections), choisissez le groupe dans Mes Groupes → Protections.</p>
+          <div class="section-head" style="margin-top:0"><h3>Lancer une commande</h3></div>
+          <p class="page-intro" style="margin-bottom:8px">Tapez une commande (par exemple <b>.menu</b>) et exécutez-la ici. Pour les commandes de groupe, passez par Mes Groupes → Protections.</p>
           <div style="display:flex;gap:8px">
             <input class="search" id="manualCmdInput" type="text" placeholder=".menu, .ping …" style="flex:1" />
             <button class="primary-btn" id="btnManualCmd"><span data-icon="play" data-icon-size="16"></span> Exécuter</button>
@@ -399,56 +273,60 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
         </div>
         <div class="section-head"><h3>Historique récent</h3></div>
         <div class="module-list" id="cmdHistoryList"><div class="empty">Aucune exécution récente.</div></div>
-        <div class="module-list" id="moduleList"><div class="empty">Chargement du registre...</div></div>
+        <div class="module-list" id="moduleList"><div class="empty">Chargement des commandes…</div></div>
     </section>
 
     <section class="screen" id="screen-communities">
       <div class="eyebrow">Espace WhatsApp</div><h1 class="page-title">Communautés</h1>
       <p class="page-intro">Retrouvez les communautés accessibles au compte WhatsApp connecté et leurs groupes associés.</p>
-      <div class="card dt-feature-card"><div class="dt-feature-icon" data-icon="globe"></div><div><h3>Synchronisation des communautés</h3><p>Cette vue attend une source de données communautaires exposée par le moteur. Aucun élément n'est inventé ni affiché comme synchronisé.</p><span class="dt-feature-state" id="communitiesState">Chargement depuis le moteur…</span></div></div>
-      <div class="card"><div class="section-head"><h3>Communautés disponibles</h3><button class="text-link" id="btnRefreshCommunities">Actualiser</button></div><div id="communitiesList" class="module-list"><div class="empty">Chargement…</div></div></div>
+      <div class="card dt-feature-card"><div class="dt-feature-icon" data-icon="globe"></div><div><h3>Vos communautés</h3><p>Retrouvez ici les communautés de votre compte WhatsApp, avec leurs groupes associés.</p><span class="dt-feature-state" id="communitiesState">Chargement…</span></div></div>
+      <div class="card"><div class="section-head"><h3>Communautés trouvées</h3><button class="text-link" id="btnRefreshCommunities">Actualiser</button></div><div id="communitiesList" class="module-list"><div class="empty">Chargement…</div></div></div>
     </section>
     <section class="screen" id="screen-channels">
       <div class="eyebrow">Espace WhatsApp</div><h1 class="page-title">Chaînes WhatsApp</h1>
-      <p class="page-intro">Consultez les chaînes accessibles lorsque le moteur fournit leurs informations. Les actions d'administration ne sont proposées que si elles sont réellement prises en charge.</p>
-      <div class="card dt-feature-card"><div class="dt-feature-icon" data-icon="megaphone"></div><div><h3>Accès aux chaînes</h3><p>La consultation et les actions possibles dépendent des événements et méthodes disponibles dans la version de Baileys intégrée.</p><span class="dt-feature-state" id="channelsState">Chargement depuis le moteur…</span></div></div>
-      <div class="card"><div class="section-head"><h3>Chaînes accessibles</h3><button class="text-link" id="btnRefreshChannels">Actualiser</button></div>
-      <div style="display:flex;gap:8px;margin-bottom:10px"><input class="search" id="channelLookupInput" type="text" placeholder="whatsapp.com/channel/… ou JID @newsletter" style="flex:1" /><button class="secondary-btn" id="btnChannelLookup">Rechercher</button></div>
+      <p class="page-intro">Retrouvez les chaînes que suit votre bot, et les actions possibles sur chacune.</p>
+      <div class="card dt-feature-card"><div class="dt-feature-icon" data-icon="megaphone"></div><div><h3>Vos chaînes</h3><p>Suivez, mettez en pause ou quittez une chaîne en un toucher.</p><span class="dt-feature-state" id="channelsState">Chargement…</span></div></div>
+      <div class="card"><div class="section-head"><h3>Chaînes trouvées</h3><button class="text-link" id="btnRefreshChannels">Actualiser</button></div>
+      <div style="display:flex;gap:8px;margin-bottom:10px"><input class="search" id="channelLookupInput" type="text" placeholder="Collez le lien d’une chaîne" style="flex:1" /><button class="secondary-btn" id="btnChannelLookup">Rechercher</button></div>
       <div id="channelsList" class="module-list"><div class="empty">Chargement…</div></div></div>
     </section>
     <section class="screen" id="screen-automations">
       <div class="eyebrow">Règles et actions</div><h1 class="page-title">Automatisations</h1>
-      <p class="page-intro">Centralisez les règles de bienvenue, de modération et de réponses automatiques. Chaque règle doit être enregistrée et confirmée par le moteur.</p>
-      <div class="card dt-feature-card"><div class="dt-feature-icon" data-icon="zap"></div><div><h3>Automatisations du bot</h3><p>Les réglages de protection déjà disponibles restent accessibles dans les paramètres de chaque groupe. Les scénarios avancés seront activés lorsqu'une API correspondante sera exposée.</p><span class="dt-feature-state" id="automationsState">Chargement depuis le moteur…</span></div></div>
+      <p class="page-intro">Réglez ici les réponses automatiques du bot : messages de bienvenue, de départ et réglages avancés.</p>
+      <div class="card dt-feature-card"><div class="dt-feature-icon" data-icon="zap"></div><div><h3>Automatisations du bot</h3><p>Les réglages avancés du bot sont réunis ici. Les protections, elles, se règlent dans chaque groupe.</p><span class="dt-feature-state" id="automationsState">Chargement…</span></div></div>
       <div class="card"><div class="section-head"><h3>Règles disponibles</h3><span class="pill warn" id="automationsModePill"><i class="dot"></i> Mode Public</span><button class="text-link" id="btnRefreshAutomations">Actualiser</button></div><div id="automationsList" class="module-list"><div class="empty">Chargement…</div></div></div>
     </section>
     <section class="screen" id="screen-extensions">
       <div class="eyebrow">Modules complémentaires</div><h1 class="page-title">Extensions et outils</h1>
-      <p class="page-intro">Consultez les modules réellement détectés par DJOUSSE TECH MD et leur état de disponibilité.</p>
-      <div class="card dt-feature-card"><div class="dt-feature-icon" data-icon="puzzle"></div><div><h3>Registre des extensions</h3><p>Le catalogue existant des commandes reste la référence. Aucun module externe ne sera activé depuis cette page sans prise en charge explicite du moteur.</p><span class="dt-feature-state" id="extensionsState">Chargement depuis le moteur…</span></div></div>
-      <div class="card"><div class="section-head"><h3>Modules détectés</h3><button class="text-link" id="btnRefreshExtensions">Actualiser</button></div><div class="group-meta" id="extensionsCategories" style="margin-top:0"></div><div id="extensionsList" class="module-list"><div class="empty">Chargement…</div></div></div>
-      <div class="card"><div class="section-head"><h3>Accéder aux commandes</h3><button class="text-link" data-go="modules">Ouvrir le catalogue</button></div><p class="page-intro">Parcourez les commandes déjà exposées par le bot.</p></div>
+      <p class="page-intro">Voici les fonctions installées sur votre bot et leur état.</p>
+      <div class="card dt-feature-card"><div class="dt-feature-icon" data-icon="puzzle"></div><div><h3>Fonctions installées</h3><p>Les fonctions ci-dessous sont prêtes à l’usage. Les commandes restent disponibles dans l’écran Commandes.</p><span class="dt-feature-state" id="extensionsState">Chargement…</span></div></div>
+      <div class="card"><div class="section-head"><h3>Liste des fonctions</h3><button class="text-link" id="btnRefreshExtensions">Actualiser</button></div><div class="group-meta" id="extensionsCategories" style="margin-top:0"></div><div id="extensionsList" class="module-list"><div class="empty">Chargement…</div></div></div>
+      <div class="card"><div class="section-head"><h3>Accéder aux commandes</h3><button class="text-link" data-go="modules">Ouvrir les commandes</button></div><p class="page-intro">Parcourez toutes les commandes de votre bot.</p></div>
     </section>
     <section class="screen" id="screen-logs">
-      <div class="eyebrow">Surveillance</div>
-      <h1 class="page-title">Journaux système</h1>
-      <p class="page-intro">Événements réels du runtime Node.js/Baileys.</p>
+      <div class="eyebrow">Suivi</div>
+      <h1 class="page-title">Activité</h1>
+      <p class="page-intro">Ce que votre assistant a fait récemment.</p>
       <div class="log-toolbar">
-        <input class="search" id="logSearch" type="search" placeholder="Filtrer les logs…" />
+        <input class="search" id="logSearch" type="search" placeholder="Rechercher dans l’activité…" />
         <button class="secondary-btn" id="btnRefreshLogs">Actualiser</button>
       </div>
-      <div class="card" style="margin-top:10px;padding:10px;max-height:480px;overflow-y:auto" id="logList"><div class="empty">Aucun log chargé.</div></div>
+      <div class="card" style="margin-top:10px;padding:10px;max-height:480px;overflow-y:auto" id="logList"><div class="empty">Rien pour le moment.</div></div>
+      <details class="settings-group" style="margin-top:12px">
+        <summary>Informations pour le support</summary>
+        <div id="logRawList" class="log-raw" style="max-height:260px;overflow-y:auto"></div>
+      </details>
     </section>
 
     <section class="screen" id="screen-premium">
       <div class="eyebrow">Offres</div>
       <h1 class="page-title">Plans DJOUSSE TECH MD</h1>
-      <p class="page-intro">Modèle Freemium orienté valeur réelle : protection, modération, automatisation, statistiques et gain de temps. Les paiements réels ne sont pas encore activés.</p>
+      <p class="page-intro">Choisissez la formule qui vous convient. Les abonnements arrivent bientôt.</p>
 
       <div class="card">
         <div class="status-top"><span class="status-label">PLAN ACTUEL</span><span class="pill ok" id="premiumPill"><i class="dot"></i> FREE</span></div>
-        <div style="font-size:12px;color:var(--muted);margin-top:10px" id="premiumStatusText">Mode Freemium en préparation. Les commandes essentielles restent accessibles. Les modules Pro/Business seront activés après finalisation des MVP et tests de licences.</div>
-        <div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(246,185,76,.10);border:1px solid rgba(246,185,76,.25);font-size:11px;color:#ffe3a8"><b>Paiements non activés :</b> abonnement, achat et restauration sont désactivés pour le moment. Aucun faux abonnement ne sera accordé.</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:10px" id="premiumStatusText">Les commandes essentielles restent accessibles. Les formules Pro et Business arrivent bientôt.</div>
+        <div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(246,185,76,.10);border:1px solid rgba(246,185,76,.25);font-size:11px;color:#ffe3a8"><b>Bientôt disponible :</b> les abonnements arrivent bientôt.</div>
       </div>
 
       <div class="pricing-grid">
@@ -459,7 +337,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
             <li>Commandes générales, menu et aide</li>
             <li>Stickers/divertissement de base</li>
             <li>Infos groupe et configuration de base</li>
-            <li>Protections élémentaires et allowlist groupes</li>
+            <li>Protections de base et groupes autorisés</li>
             <li>Bienvenue/départ simples</li>
           </ul>
           <button class="secondary-btn full" id="btn-plan-free" disabled>Plan actuel</button>
@@ -468,12 +346,12 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
         <div class="pricing-card popular">
           <span class="popular-badge">PRO GROUP</span>
           <h3>PRO GROUP</h3>
-          <div class="price" id="price-monthly">Bientôt <span>/ après MVP</span></div>
+          <div class="price" id="price-monthly">Bientôt</div>
           <ul class="benefits-list">
             <li>Anti-spam/flood/lien avancés</li>
             <li>Filtres, avertissements, règles par groupe</li>
             <li>Automatisations et messages programmés</li>
-            <li>FAQ automatisée et journaux de modération</li>
+            <li>FAQ automatisée et suivi de modération</li>
             <li>Statistiques détaillées</li>
           </ul>
           <button id="btn-buy-monthly" class="secondary-btn full" disabled>Bientôt disponible</button>
@@ -481,10 +359,10 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 
         <div class="pricing-card">
           <h3>BUSINESS</h3>
-          <div class="price" id="price-yearly">Bientôt <span>/ après licences</span></div>
+          <div class="price" id="price-yearly">Bientôt</div>
           <ul class="benefits-list">
             <li>Toutes les fonctionnalités Pro Group</li>
-            <li>Assistant IA avancé (crédits ou clé API perso)</li>
+            <li>Assistant IA avancé</li>
             <li>Résumés, FAQ intelligente, traduction avancée</li>
             <li>Rapports exportables et historique étendu</li>
             <li>Gestion avancée multi-groupes</li>
@@ -494,13 +372,13 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
       </div>
 
       <div style="margin-top:14px;display:grid;gap:10px">
-        <button id="btn-restore-purchases" class="secondary-btn full" disabled>Restauration désactivée (paiements non activés)</button>
-        <p class="page-intro" style="margin:0">Les 5 priorités MVP (Anti-spam, Anti-lien avancé, Automatisations, Statistiques, Assistant IA) seront finalisées et testées avant toute activation des paiements/licences réels.</p>
+        <button id="btn-restore-purchases" class="secondary-btn full" disabled>Bientôt disponible</button>
+        <p class="page-intro" style="margin:0">Les nouvelles formules seront activées dès qu’elles seront prêtes. Merci de votre patience.</p>
       </div>
     </section>
 
     <section class="screen settings-page" id="screen-settings">
-      <div class="dt-settings-diagnostics"><span>Besoin d'un diagnostic ?</span><button type="button" class="text-link" data-go="logs">Ouvrir les journaux techniques</button></div>
+      <div class="dt-settings-diagnostics"><span>Besoin d’aide ?</span><button type="button" class="text-link" data-go="logs">Voir l’activité</button></div>
       <header class="settings-header">
         <div>
           <span class="settings-eyebrow">DJOUSSE TECH / CONFIGURATION</span>
@@ -510,15 +388,15 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
         <button class="settings-icon-btn" id="settings-refresh" aria-label="Actualiser"><span data-icon="refresh-cw" data-icon-size="19"></span></button>
       </header>
 
-      <div class="settings-profile">
+      <button type="button" class="settings-profile" data-settings-page="profile" aria-label="Ouvrir mon profil">
         <div class="settings-avatar" id="settings-avatar" data-profile-avatar data-avatar-fallback="DT">DT</div>
         <div class="settings-profile-info">
           <strong id="settings-user-name">DjoTech Bot</strong>
           <span id="settings-user-email">Centre de contrôle</span>
-          <small id="settings-account-status">Connecté au moteur</small>
+          <small id="settings-account-status">Connecté</small>
         </div>
         <span class="settings-profile-arrow" data-icon="chevron-right"></span>
-      </div>
+      </button>
 
       <label class="settings-search">
         <span data-icon="search" data-icon-size="18"></span>
@@ -541,7 +419,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
           </button>
           <button class="settings-row settings-category" data-settings-page="devices">
             <span class="settings-category-icon" data-icon="smartphone"></span>
-            <span><strong>Appareils et sessions</strong><small>Sessions WhatsApp appairées sur cet appareil</small></span>
+            <span><strong>Appareils et connexions</strong><small>Comptes WhatsApp connectés sur ce téléphone</small></span>
             <b><span data-icon="chevron-right" data-icon-size="18"></span></b>
           </button>
         </div>
@@ -559,7 +437,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
           </button>
           <button class="settings-row settings-category" data-settings-page="language">
             <span class="settings-category-icon" data-icon="languages"></span>
-            <span><strong>Langue et région</strong><small>Langue de l’interface et formats régionaux</small></span>
+            <span><strong>Langue et région</strong><small>Langue des réponses du bot et formats régionaux</small></span>
             <b><span data-icon="chevron-right" data-icon-size="18"></span></b>
           </button>
           <button class="settings-row settings-category" data-settings-page="accessibility">
@@ -574,7 +452,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
           </button>
           <button class="settings-row settings-category" data-settings-page="updates">
             <span class="settings-category-icon" data-icon="refresh-cw"></span>
-            <span><strong>Mises à jour</strong><small>Vérifier et installer une nouvelle version de l’APK</small></span>
+            <span><strong>Mises à jour</strong><small>Vérifier et installer une nouvelle version</small></span>
             <b><span data-icon="chevron-right" data-icon-size="18"></span></b>
           </button>
         </div>
@@ -582,12 +460,12 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
         <div class="settings-rows">
           <button class="settings-row settings-category" data-settings-page="engine">
             <span class="settings-category-icon" data-icon="activity"></span>
-            <span><strong>État du moteur</strong><small>Moteur Node.js, sessions et commandes chargées</small></span>
+            <span><strong>État du bot</strong><small>Connexion, commandes disponibles et comptes liés</small></span>
             <b><span data-icon="chevron-right" data-icon-size="18"></span></b>
           </button>
           <button class="settings-row settings-category" data-settings-page="operation">
             <span class="settings-category-icon" data-icon="power"></span>
-            <span><strong>Fonctionnement en arrière-plan</strong><small>Service, batterie et démarrage automatique</small></span>
+            <span><strong>Garder le bot actif</strong><small>Batterie et démarrage automatique</small></span>
             <b><span data-icon="chevron-right" data-icon-size="18"></span></b>
           </button>
           <button class="settings-row settings-category" data-settings-page="performance">
@@ -597,7 +475,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
           </button>
           <button class="settings-row settings-category" data-settings-page="whatsapp">
             <span class="settings-category-icon" data-icon="message-circle"></span>
-            <span><strong>Connexion WhatsApp</strong><small>Jumelage, code à 8 caractères et état de la session</small></span>
+            <span><strong>Connexion WhatsApp</strong><small>Code à 8 caractères et état de la connexion</small></span>
             <b><span data-icon="chevron-right" data-icon-size="18"></span></b>
           </button>
           <button class="settings-row settings-category" data-settings-page="storage">
@@ -615,7 +493,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
           </button>
           <button class="settings-row settings-category" data-settings-page="security">
             <span class="settings-category-icon" data-icon="shield-check"></span>
-            <span><strong>Sécurité</strong><small>Protection des sessions et état réel</small></span>
+            <span><strong>Sécurité</strong><small>Protection de vos connexions</small></span>
             <b><span data-icon="chevron-right" data-icon-size="18"></span></b>
           </button>
           <button class="settings-row settings-category" data-settings-page="privacy-permissions">
@@ -625,7 +503,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
           </button>
           <button class="settings-row settings-category" data-settings-page="backup">
             <span class="settings-category-icon" data-icon="download"></span>
-            <span><strong>Sauvegarde et restauration</strong><small>Sauvegardes chiffrées locales des sessions</small></span>
+            <span><strong>Sauvegarde et restauration</strong><small>Sauvegarde sécurisée de vos connexions</small></span>
             <b><span data-icon="chevron-right" data-icon-size="18"></span></b>
           </button>
         </div>
@@ -633,7 +511,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
         <div class="settings-rows">
           <button class="settings-row settings-category" data-settings-page="assistant">
             <span class="settings-category-icon" data-icon="bot"></span>
-            <span><strong>Assistant DJOUSSE TECH</strong><small>Aide guidée et diagnostic intelligent</small></span>
+            <span><strong>Assistant DJOUSSE TECH</strong><small>Aide guidée et dépannage</small></span>
             <b><span data-icon="chevron-right" data-icon-size="18"></span></b>
           </button>
           <button class="settings-row settings-category" data-settings-page="help">
@@ -643,17 +521,17 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
           </button>
           <button class="settings-row settings-category" data-settings-page="diagnostic">
             <span class="settings-category-icon" data-icon="search"></span>
-            <span><strong>Diagnostic intelligent</strong><small>Vérifications réelles de l’appareil et du moteur</small></span>
+            <span><strong>Diagnostic intelligent</strong><small>Vérifications de votre téléphone et du bot</small></span>
             <b><span data-icon="chevron-right" data-icon-size="18"></span></b>
           </button>
           <button class="settings-row settings-category" data-settings-page="report">
             <span class="settings-category-icon" data-icon="file-text"></span>
-            <span><strong>Signaler un problème</strong><small>Préparer un rapport technique à partager</small></span>
+            <span><strong>Signaler un problème</strong><small>Préparer un rapport pour le support</small></span>
             <b><span data-icon="chevron-right" data-icon-size="18"></span></b>
           </button>
           <button class="settings-row settings-category" data-settings-page="support">
             <span class="settings-category-icon" data-icon="life-buoy"></span>
-            <span><strong>Assistance et contact</strong><small>Coordonnées officielles et journaux</small></span>
+            <span><strong>Assistance et contact</strong><small>Nous contacter et voir l’activité</small></span>
             <b><span data-icon="chevron-right" data-icon-size="18"></span></b>
           </button>
         </div>
@@ -661,12 +539,12 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
         <div class="settings-rows">
           <button class="settings-row settings-category" data-settings-page="about">
             <span class="settings-category-icon" data-icon="info"></span>
-            <span><strong>À propos</strong><small>Version, moteur, licences et crédits</small></span>
+            <span><strong>À propos</strong><small>Version, licences et crédits</small></span>
             <b><span data-icon="chevron-right" data-icon-size="18"></span></b>
           </button>
           <button class="settings-row settings-category settings-danger-category" data-settings-page="danger">
             <span class="settings-category-icon" data-icon="trash"></span>
-            <span><strong>Zone sensible</strong><small>Réinitialisation des sessions (confirmation requise)</small></span>
+            <span><strong>Zone sensible</strong><small>Déconnecter tous les appareils (confirmation requise)</small></span>
             <b><span data-icon="chevron-right" data-icon-size="18"></span></b>
           </button>
         </div>
@@ -680,7 +558,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 
       <footer class="settings-footer">
         <strong>DJOUSSE TECH</strong>
-        <span id="settings-version">DJOUSSE TECH MD • v18.20.4</span>
+        <span id="settings-version">DJOUSSE TECH MD</span>
         <small>POWERED BY DJOUSSE TECH</small>
       </footer>
     </section>
@@ -697,6 +575,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </main>
+<script src="js/qrcode.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/assistant.js"></script>
 <script src="js/nav.js"></script>
@@ -716,6 +595,26 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   const screenScroll={};
   const navHistory=[];
   let currentScreen='home';
+  function motionOff(){ try{ return window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('reduce-motion'); }catch(e){ return false; } }
+  function closeSheetEl(panel){
+    if(!panel || !panel.classList.contains('show')) return;
+    if(motionOff()){ panel.classList.remove('show'); panel.setAttribute('aria-hidden','true'); return; }
+    var sheet=panel.querySelector('.dj-modal-sheet')||panel.querySelector('.plus-panel');
+    var back=panel.querySelector('.dj-modal-backdrop')||panel.querySelector('.plus-backdrop');
+    if(sheet) sheet.classList.add('dt-sheet-close');
+    if(back) back.classList.add('dt-fade-close');
+    setTimeout(function(){
+      panel.classList.remove('show'); panel.setAttribute('aria-hidden','true');
+      if(sheet) sheet.classList.remove('dt-sheet-close');
+      if(back) back.classList.remove('dt-fade-close');
+    }, 290);
+  }
+  function showSkeletons(box, n){
+    if(!box) return;
+    var h='';
+    for(var i=0;i<(n||4);i++){ h+='<div class="skeleton skeleton-row"><span class="skeleton skeleton-ico"></span><span class="skeleton skeleton-lines"></span></div>'; }
+    box.innerHTML=h;
+  }
   function go(screen, opts){
     opts=opts||{};
     const c=$('#content');
@@ -726,12 +625,12 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     $$('.nav-item').forEach(el=>el.classList.toggle('active', el.dataset.screen===screen));
     const pb=$('#navPlusBtn'); if(pb) pb.classList.toggle('active', ['extensions','communities','channels','premium','logs','settings'].indexOf(screen)!==-1);
     if(c) c.scrollTop=(opts.fromHistory&&opts.scroll!=null)?opts.scroll:(screenScroll[screen]||0);
-    if(screen==='groups') requestGroups(); if(screen==='modules') requestModules(); if(screen==='logs') send('bot:logs:get'); if(screen==='home'){ refreshStats(); send('events:get'); } if(screen==='communities') send('communities:get'); if(screen==='channels') send('channels:get'); if(screen==='automations') send('automations:get'); if(screen==='extensions') send('extensions:get'); if(screen==='settings'){ send('storage:info'); send('rights:get'); send('premium:get'); }
+    if(screen==='groups'){ showSkeletons($('#groupsList'),5); requestGroups(); } if(screen==='modules'){ showSkeletons($('#moduleList'),6); requestModules(); } if(screen==='logs') send('bot:logs:get'); if(screen==='home'){ refreshStats(); send('events:get');; } if(screen==='communities'){ showSkeletons($('#communitiesList'),4); send('communities:get'); } if(screen==='channels'){ showSkeletons($('#channelsList'),4); send('channels:get'); } if(screen==='automations') send('automations:get'); if(screen==='extensions') send('extensions:get'); if(screen==='settings'){ send('storage:info'); send('rights:get'); send('premium:get'); }
   }
   function getAppPlugin(){ const cap=window.Capacitor; if(!cap) return null; const P=cap.Plugins||{}; if(P.App) return P.App; if(typeof cap.registerPlugin==='function'){ try{return cap.registerPlugin('App');}catch(e){} } return null; }
   window.DJNavBack = function(){
-    const prot=$('#protectionsPanel'); if(prot && prot.classList.contains('show')){ prot.classList.remove('show'); prot.setAttribute('aria-hidden','true'); currentProtectionJid=null; return true; }
-    const plus=$('#plusSheet'); if(plus && plus.classList.contains('show')){ plus.classList.remove('show'); plus.setAttribute('aria-hidden','true'); return true; }
+    const prot=$('#protectionsPanel'); if(prot && prot.classList.contains('show')){ closeSheetEl(prot); currentProtectionJid=null; return true; }
+    const plus=$('#plusSheet'); if(plus && plus.classList.contains('show')){ closeSheetEl(plus); return true; }
     const det=$('#settings-detail'); if(det && !det.hidden){ const bk=$('#settings-back'); if(bk){ bk.click(); return true; } }
     const sb=$('#dtSidebar'); if(sb && sb.classList.contains('is-open')){ sb.classList.remove('is-open'); const ov=$('#dtShellOverlay'); if(ov) ov.classList.remove('is-visible'); document.body.classList.remove('dt-drawer-open'); return true; }
     if(navHistory.length){ const prev=navHistory.pop(); go(prev.screen, {fromHistory:true, scroll:prev.scroll}); return true; }
@@ -743,7 +642,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 
   // Theme
   function applyTheme(t){
-    const pref = t || 'dark';
+    const pref = t || 'auto';
     const light = pref==='light' || (pref==='auto' && !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches));
     document.body.classList.toggle('light', light);
     document.documentElement.classList.toggle('light', light);
@@ -757,12 +656,13 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   try{ const mq=window.matchMedia('(prefers-color-scheme: light)'); const onSysChange=()=>{ try{ if(localStorage.getItem('theme')==='auto') applyTheme('auto'); }catch(e){} }; if(mq.addEventListener) mq.addEventListener('change', onSysChange); else if(mq.addListener) mq.addListener(onSysChange); }catch(e){}
   $('#themeBtn').addEventListener('click',()=>{
     const prefs=['dark','light','auto'];
-    let cur='dark'; try{ cur=localStorage.getItem('theme')||'dark'; }catch(e){}
+    let cur='auto'; try{ cur=localStorage.getItem('theme')||'auto'; }catch(e){}
     const next=prefs[(prefs.indexOf(cur)+1)%prefs.length];
     applyTheme(next);
     notify(next==='auto' ? 'Thème automatique (selon Android).' : 'Thème mis à jour.');
   });
-  try{ applyTheme(localStorage.getItem('theme')||'dark'); }catch(e){}
+  try{ applyTheme(localStorage.getItem('theme')||'auto'); }catch(e){}
+  const _bn=$('#btnNotifCenter'); if(_bn) _bn.addEventListener('click',()=>{ go('settings'); setTimeout(function(){ try{ if(window.DJSettings&&window.DJSettings.open) window.DJSettings.open('notifications'); }catch(e){} },80); });
 
   // Clock
   function tickClock(){ const el=$('#clock'); if(!el) return; const d=new Date(); el.textContent = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
@@ -780,13 +680,25 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   let groupsFilter = 'all';
   let currentProtectionJid = null;
   const LABELS = {
-    idle:['Inactif','warn'], starting:['Démarrage…','warn'], waiting_socket:['Préparation…','warn'], needs_pairing:['Jumelage requis','warn'],
+    idle:['Inactif','warn'], starting:['Démarrage…','warn'], waiting_socket:['Préparation…','warn'], needs_pairing:['Connexion requise','warn'],
     awaiting_link:['En attente de liaison','warn'], connecting:['Connexion…','warn'], connected:['Connecté','ok'], disconnected:['Déconnecté','warn'],
-    logged_out:['Session fermée','err'], crashed:['Erreur','err'], stopped:['Arrêté','err']
+    logged_out:['Compte déconnecté','err'], crashed:['Erreur','err'], stopped:['Arrêté','err']
   };
 
   function setPill(el, text, kind){ if(!el) return; el.className='pill '+(kind||''); el.innerHTML='<i class="dot"></i> '+escapeHtml(text); }
+  function pulsePill(el, state){
+    if(!el) return;
+    el.classList.remove('pulse-amber','pulse-green');
+    if(state==='connected') el.classList.add('pulse-green');
+    else if(state==='connecting' || state==='awaiting_link') el.classList.add('pulse-amber');
+  }
   function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function renderCodeBoxes(code){
+    const el=$('#code'); if(!el) return;
+    const s=String(code||'').replace(/[\s-]+/g,'').toUpperCase();
+    el.innerHTML='';
+    for(let i=0;i<8;i++){ const b=document.createElement('div'); b.className='code-box'; b.textContent=s.charAt(i)||'–'; el.appendChild(b); }
+  }
   let clientUptimeMs = 0;
   function fmtUptime(ms){
     if(!ms || ms<0) ms = 0;
@@ -810,12 +722,18 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     const l = LABELS[state] || [state,'warn'];
     setPill($('#botPill'), l[0], l[1]);
     setPill($('#pairStatusPill'), l[0], l[1]);
+    pulsePill($('#botPill'), state);
+    pulsePill($('#pairStatusPill'), state);
+    var _pb=document.querySelector('.power-btn'), _pw=$('#powerWrap');
+    if(_pb) _pb.classList.toggle('is-on', state==='connected');
+    if(_pw) _pw.classList.toggle('is-connecting', state==='starting'||state==='waiting_socket'||state==='connecting'||state==='awaiting_link');
     $('#botStatus').textContent = l[0];
-    $('#botDescription').textContent = st.message || (state==='connected' ? 'WhatsApp connecté. Le moteur traite les événements autorisés.' : 'État réel reçu du runtime local.');
+    $('#botDescription').textContent = st.message || (state==='connected' ? 'WhatsApp est connecté. Le bot répond dans vos groupes autorisés.' : 'Voici l’état de votre assistant.');
     $('#st-num') && ($('#st-num').textContent = st.number ? '+'+st.number : '—');
-    if(st.number) $('#pairMsg').textContent = 'Session: +'+st.number+' • État: '+l[0];
+    if(st.number) $('#pairMsg').textContent = 'Compte : +'+st.number+' • État : '+l[0];
     if(state==='connected'){ $('#code-box').hidden=true; }
     try{ if(window.DJSettings) window.DJSettings.update({ whatsappNumber: st.number?'+'+st.number:'Non lié', whatsappStatus: l[0] }); }catch(e){}
+    if(state==='connected' && !window.__ownProfileAsked){ window.__ownProfileAsked=true; send('profile:own:get'); }
     if(st.uptimeMs!=null) { clientUptimeMs = st.uptimeMs; $('#uptime').textContent = fmtUptime(clientUptimeMs); }
   }
 
@@ -829,40 +747,39 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     $('#statGroupsOk').textContent = (g.authorized!=null)?String(g.authorized):'—';
     $('#statGroupsNo').textContent = (g.ignored!=null)?String(g.ignored):'—';
     if(st.uptimeMs!=null) { clientUptimeMs = st.uptimeMs; $('#uptime').textContent = fmtUptime(clientUptimeMs); }
-    $('#runtimeMeta').textContent = (st.nodeVersion||'Node.js') + ' • ' + (st.platform||'Android');
-    const _av=$('#appVersion'); if(_av) _av.textContent = 'DJOUSSE TECH MD • ' + (st.nodeVersion||'runtime local');
+    $('#runtimeMeta').textContent = 'Assistant sur votre téléphone';
+    const _av=$('#appVersion'); if(_av) _av.textContent = 'DJOUSSE TECH MD';
     const _sa=$('#statAutomations'); if(_sa) _sa.textContent=(st.automationsActive!=null)?String(st.automationsActive):'—';
-    const _mp=$('#botModePill'); if(_mp&&st.botMode){ const _self=st.botMode==='self'; _mp.innerHTML='<i class="dot"></i> '+(_self?'Self':'Public'); _mp.className='pill '+(_self?'warn':'ok'); const _mt=$('#btnBotModeToggle'); if(_mt) _mt.textContent=_self?'Passer en mode Public':'Passer en mode Self'; }
+    const _mp=$('#botModePill'); if(_mp&&st.botMode){ const _self=st.botMode==='self'; _mp.classList.toggle('active', !_self); const _mt=$('#btnBotModeToggle'); if(_mt) _mt.classList.toggle('active', _self); }
     try{ document.querySelectorAll('[data-engine-status]').forEach(el=>{ el.textContent=st.status||'—'; }); document.querySelectorAll('[data-engine-node]').forEach(el=>{ el.textContent=st.nodeVersion||'—'; }); document.querySelectorAll('[data-engine-sessions]').forEach(el=>{ el.textContent=(st.sessions!=null)?String(st.sessions):'—'; }); document.querySelectorAll('[data-engine-commands]').forEach(el=>{ el.textContent=(st.commandsTotal!=null)?String(st.commandsTotal):'—'; }); }catch(e){}
     if(st.status) renderStatus({state: st.status, number: st.number, connection: st.connection, uptimeMs: st.uptimeMs});
   }
 
   function refreshStats(){ send('bot:stats:get'); send('bot:status:get'); send('sessions:list'); }
   const _btnRefreshStatus=$('#btnRefreshStatus'); if(_btnRefreshStatus) _btnRefreshStatus.addEventListener('click', ()=>{ refreshStats(); notify('Actualisation demandée.'); });
-  const _btnROS=$('#btnRefreshOwnerSettings'); if(_btnROS) _btnROS.addEventListener('click', ()=>{ send('owner:settings:get'); notify('Actualisation paramètres owner...'); });
 
   // Sessions
   function renderSessions(list){
     const box = $('#sessionsList'); box.innerHTML='';
-    if(!list || !list.length){ box.innerHTML='<div class="empty">Aucune session enregistrée.</div>'; return; }
+    if(!list || !list.length){ box.innerHTML='<div class="empty">Aucun appareil connecté.</div>'; return; }
     list.forEach(s=>{
       const row=document.createElement('div'); row.className='module';
       const label=(LABELS[s.status]&&LABELS[s.status][0])||s.status||'inconnu';
       row.innerHTML='<span class="module-ico">'+(window.DJIcon?window.DJIcon('smartphone',20):'')+'</span><span class="module-info"><b>+'+escapeHtml(s.number||s.key||'')+'</b><small>'+escapeHtml(label)+'</small></span>';
-      const btn=document.createElement('button'); btn.className='danger-btn'; btn.textContent='Supprimer'; btn.style.padding='8px 10px';
-      btn.onclick=()=>{ if(!confirm('Supprimer la session +'+(s.number||s.key)+' ?')) return; btn.disabled=true; send('session:remove',{number:s.number||s.key}); };
+      const btn=document.createElement('button'); btn.className='danger-btn'; btn.textContent='Déconnecter'; btn.style.padding='8px 10px';
+      btn.onclick=()=>{ if(!confirm('Déconnecter le compte +'+(s.number||s.key)+' ?')) return; btn.disabled=true; send('session:remove',{number:s.number||s.key}); };
       row.appendChild(btn); box.appendChild(row);
     });
   }
   function renderSettingsSessions(list){
     const box=$('#settingsSessionsList'); if(!box) return;
     box.innerHTML='';
-    if(!list||!list.length){ box.innerHTML='<div class="empty">Aucune session enregistrée sur cet appareil.</div>'; return; }
+    if(!list||!list.length){ box.innerHTML='<div class="empty">Aucun appareil connecté sur ce téléphone.</div>'; return; }
     list.forEach(s=>{
       const label=(LABELS[s.status]&&LABELS[s.status][0])||s.status||'inconnu';
       const row=moduleRow('smartphone', '+'+(s.number||s.key||''), 'État : '+label);
-      const btn=document.createElement('button'); btn.className='danger-btn'; btn.style.padding='8px 10px'; btn.textContent='Révoquer';
-      btn.onclick=()=>{ if(!confirm('Révoquer la session +'+(s.number||s.key)+' ? Le bot ne pourra plus l’utiliser sans un nouveau jumelage.')) return; send('session:remove',{number:s.number||s.key}); };
+      const btn=document.createElement('button'); btn.className='danger-btn'; btn.style.padding='8px 10px'; btn.textContent='Déconnecter';
+      btn.onclick=()=>{ if(!confirm('Déconnecter ce compte ? Vous devrez refaire une connexion pour que le bot l’utilise à nouveau.')) return; send('session:remove',{number:s.number||s.key}); };
       row.appendChild(btn); box.appendChild(row);
     });
   }
@@ -872,8 +789,8 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   $('#btn-pair').addEventListener('click', ()=>{
     const dial=$('#country-code').value||'237'; let raw=($('#phone-number').value||'').trim();
     let num = raw.replace(/\D/g,''); if(raw.startsWith('+')) num=raw.replace(/\D/g,''); else if(raw.startsWith('00')) num=raw.replace(/\D/g,'').slice(2); else num=dial+num.replace(/^0+/,'');
-    if(num.length<8||num.length>15){ $('#pairMsg').textContent='Numéro invalide.'; return; }
-    $('#btn-pair').disabled=true; $('#code-box').hidden=false; $('#code').textContent='…. ….';
+    if(num.length<8||num.length>15){ $('#pairMsg').textContent='Ce numéro semble incomplet. Vérifiez-le et réessayez.'; return; }
+    $('#btn-pair').disabled=true; $('#code-box').hidden=false; renderCodeBoxes('');
     $('#pairMsg').textContent='Génération du code pour +'+num+'…';
     send('pair:request',{number:num}); send('bot:status:get');
     setTimeout(()=>{ $('#btn-pair').disabled=false; }, 8000);
@@ -925,15 +842,15 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   function openProtections(g){
     currentProtectionJid = g.jid;
     $('#protectionsPanel').classList.add('show'); $('#protectionsPanel').setAttribute('aria-hidden','false');
-    $('#protectionsTitle').textContent = 'Protections — ' + (g.subject||g.jid);
-    $('#protectionsHint').textContent = g.enabled ? 'Groupe autorisé: les protections activées peuvent agir.' : 'Groupe ignoré globalement: activez-le dans Mes Groupes pour que ces protections agissent.';
+    $('#protectionsTitle').textContent = 'Protections — ' + (g.subject||'Groupe');
+    $('#protectionsHint').textContent = g.enabled ? 'Groupe autorisé : les protections actives peuvent agir.' : 'Groupe ignoré : autorisez-le dans Mes Groupes pour que ces protections agissent.';
     $('#protectionsList').innerHTML = '<div class="empty">Chargement des protections…</div>';
     try{renderProtectionCommands();}catch(e){}
     send('protections:get', { jid: g.jid });
     send('groups:detail', { jid: g.jid });
   }
-  $('#btnCloseProtections').addEventListener('click', ()=>{ $('#protectionsPanel').classList.remove('show'); $('#protectionsPanel').setAttribute('aria-hidden','true'); currentProtectionJid=null; });
-  $('#protectionsBackdrop').addEventListener('click', ()=>{ $('#protectionsPanel').classList.remove('show'); $('#protectionsPanel').setAttribute('aria-hidden','true'); currentProtectionJid=null; });
+  $('#btnCloseProtections').addEventListener('click', ()=>{ closeSheetEl($('#protectionsPanel')); currentProtectionJid=null; });
+  $('#protectionsBackdrop').addEventListener('click', ()=>{ closeSheetEl($('#protectionsPanel')); currentProtectionJid=null; });
   function renderProtections(jid, list){
     if(currentProtectionJid && jid !== currentProtectionJid) return;
     const box=$('#protectionsList'); box.innerHTML='';
@@ -947,23 +864,8 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     });
   }
 
-  // Owner settings
-  function renderOwnerSettings(list){
-    const box = $('#ownerSettingsList'); if(!box) return;
-    box.innerHTML='';
-    if(!Array.isArray(list) || !list.length){ box.innerHTML='<div class="empty">Aucun paramètre disponible.</div>'; return; }
-    list.forEach(p=>{
-      const row=document.createElement('div'); row.className='module';
-      row.innerHTML='<span class="module-ico" style="display:grid;place-items:center;color:var(--cyan)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1 1 0 00.2 1.1l.1.1a2 2 0 01-2.8 2.8l-.1-.1a1 1 0 00-1.1-.2 1 1 0 00-.6.9V20a2 2 0 01-4 0v-.1a1 1 0 00-.7-.9 1 1 0 00-1.1.2l-.1.1a2 2 0 01-2.8-2.8l.1-.1a1 1 0 00.2-1.1 1 1 0 00-.9-.6H4a2 2 0 010-4h.1a1 1 0 00.9-.7 1 1 0 00-.2-1.1l-.1-.1a2 2 0 012.8-2.8l.1.1a1 1 0 001.1.2h.1a1 1 0 00.6-.9V4a2 2 0 014 0v.1a1 1 0 00.6.9 1 1 0 001.1-.2l.1-.1a2 2 0 012.8 2.8l-.1.1a1 1 0 00-.2 1.1v.1a1 1 0 00.9.6H20a2 2 0 010 4h-.1a1 1 0 00-.9.6z"/></svg></span><div class="module-info"><div class="module-name"></div><div class="module-desc"></div></div>';
-      row.querySelector('.module-name').textContent = p.label || p.key;
-      row.querySelector('.module-desc').textContent = p.desc || '';
-      const tog=document.createElement('button'); tog.className='toggle'+(p.enabled?' on':''); tog.setAttribute('aria-pressed', p.enabled?'true':'false');
-      tog.onclick=()=>{ tog.disabled=true; send('owner:settings:set', { key:p.key, enabled: !p.enabled }); };
-      row.appendChild(tog); box.appendChild(row);
-    });
-  }
-  on('owner:settings:list', (p)=>{ if(p&&p.error) notify(p.error); renderOwnerSettings((p&&p.settings)||[]); });
-  on('owner:settings:set:result', (p)=>{ if(!p||!p.ok){ notify('Échec paramètre: '+((p&&p.error)||'inconnu')); send('owner:settings:get'); } else { notify('Paramètre mis à jour.'); } });
+  // Owner settings (reglés dans l'ecran Automatisations)
+  on('owner:settings:set:result', (p)=>{ if(!p||!p.ok){ notify('Réglage non appliqué, réessayez.'); send('owner:settings:get'); } else { notify('Réglage mis à jour.'); } });
 
   const PROTECTION_COMMANDS_UI = [
     {name:'addword', desc:'Ajoute un mot à la liste interdite', arg:'Mot à ajouter', placeholder:'ex: spam'},
@@ -1019,7 +921,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
       row.appendChild(top); row.appendChild(inputWrap); box.appendChild(row);
     });
   }
-  on('command:exec:result', (p)=>{ if(!p) return; if(p.command) pushCmdHistory('.'+String(p.command).replace(/^\./,'')); if(p.ok) notify('Commande exécutée: .'+(p.command||'')); else notify('Échec commande: '+(p.error||'inconnu')); });
+  on('command:exec:result', (p)=>{ if(!p) return; if(p.command) pushCmdHistory('.'+String(p.command).replace(/^\./,'')); if(p.ok) notify('Commande envoyée.'); else notify('Commande impossible pour le moment. Réessayez.'); });
 
   // Modules / commands
   let modulesFilter='all';
@@ -1077,28 +979,57 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   document.addEventListener('focusin', (e)=>{ const t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT')){ setTimeout(()=>{ try{ t.scrollIntoView({block:'center', behavior:'smooth'}); }catch(err){} }, 380); } });
 
   // Logs
+  function logFriendly(msg){
+    const s=String(msg);
+    if(/pair|qr/i.test(s)) return 'Demande de connexion à WhatsApp';
+    if(/logged out|logout/i.test(s)) return 'Compte déconnecté de WhatsApp';
+    if(/connected|connection open|ready/i.test(s)) return 'Connexion rétablie';
+    if(/connection closed|connection lost|disconnect/i.test(s)) return 'Connexion perdue';
+    if(/message|msg/i.test(s)) return 'Nouveau message reçu';
+    if(/command/i.test(s)) return 'Commande traitée';
+    if(/group/i.test(s)) return 'Groupes synchronisés';
+    if(/start|boot/i.test(s)) return 'Bot démarré';
+    if(/stop|shutdown/i.test(s)) return 'Bot arrêté';
+    if(/error|err|fail|crash/i.test(s)) return 'Un souci est survenu';
+    if(/warn|attention/i.test(s)) return 'Point d’attention';
+    return 'Le bot a travaillé';
+  }
+  function parseLogLine(line){
+    const s=String(line); const m=s.match(/^\[(.*?)\]\s*(.*)$/);
+    return { time:m?m[1]:'', msg:m?m[2]:s };
+  }
   function renderLogs(lines){
     const q=($('#logSearch').value||'').toLowerCase().trim();
-    const box=$('#logList'); box.innerHTML='';
+    const box=$('#logList'); const raw=$('#logRawList');
+    if(box) box.innerHTML='';
+    if(raw) raw.innerHTML='';
     const arr = Array.isArray(lines)?lines:[];
     const filtered = arr.filter(l=>!q || String(l).toLowerCase().includes(q)).slice(-200);
-    if(!filtered.length){ box.innerHTML='<div class="empty">Aucun log disponible.</div>'; return; }
+    if(!filtered.length){ if(box) box.innerHTML='<div class="empty">Rien pour le moment.</div>'; return; }
     filtered.forEach(line=>{
-      const row=document.createElement('div'); row.className='log';
-      const s=String(line); const m=s.match(/^\[(.*?)\]\s*(.*)$/);
-      const time=m?m[1]:''; const msg=m?m[2]:s;
-      let lvl='info', cls='info'; if(/error|err|echec|fail|crash/i.test(msg)){lvl='ERR';cls='err';} else if(/warn|attention/i.test(msg)){lvl='WARN';cls='warn';} else {lvl='INFO';cls='info';}
-      row.innerHTML='<span class="log-time">'+escapeHtml(time)+'</span><span class="log-level '+cls+'">'+lvl+'</span><span class="log-message">'+escapeHtml(msg)+'</span>';
-      box.appendChild(row);
+      const { time, msg } = parseLogLine(line);
+      const friendly = logFriendly(msg);
+      if(box){
+        const row=document.createElement('div'); row.className='log';
+        row.innerHTML='<span class="log-time">'+escapeHtml(time)+'</span><span class="log-message">'+escapeHtml(friendly)+'</span>';
+        box.appendChild(row);
+      }
+      if(raw){
+        let lvl='INFO', cls='info'; if(/error|err|echec|fail|crash/i.test(msg)){lvl='ERR';cls='err';} else if(/warn|attention/i.test(msg)){lvl='WARN';cls='warn';}
+        const row=document.createElement('div'); row.className='log';
+        row.innerHTML='<span class="log-time">'+escapeHtml(time)+'</span><span class="log-level '+cls+'">'+lvl+'</span><span class="log-message">'+escapeHtml(msg)+'</span>';
+        raw.appendChild(row);
+      }
     });
-    box.scrollTop = box.scrollHeight;
+    if(box) box.scrollTop = box.scrollHeight;
+    if(raw) raw.scrollTop = raw.scrollHeight;
   }
   $('#btnRefreshLogs').addEventListener('click', ()=>send('bot:logs:get'));
   $('#logSearch').addEventListener('input', ()=>renderLogs(window.__logsCache||[]));
 
   // Settings
   // Settings
-  const _btnResetSessions=$('#btn-reset-sessions'); if(_btnResetSessions) _btnResetSessions.addEventListener('click', ()=>{ if(confirm('Supprimer toutes les sessions locales de ce téléphone ?')) send('session:reset'); });
+  const _btnResetSessions=$('#btn-reset-sessions'); if(_btnResetSessions) _btnResetSessions.addEventListener('click', ()=>{ if(confirm('Déconnecter tous les appareils de ce téléphone ?')) send('session:reset'); });
 
   // Premium / Billing (paiements RÉELS désactivés pour le moment)
   const PAYMENTS_ENABLED = false;
@@ -1106,41 +1037,41 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     const plan = (status && status.plan) ? status.plan : 'FREE';
     setPill($('#premiumPill'), plan, 'ok');
     const msg = $('#premiumStatusText');
-    if(msg) msg.textContent = 'Plan actuel: ' + plan + '. Paiements non activés. Les modules Pro/Business seront activés après finalisation des 5 MVP et tests de licences.';
+    if(msg) msg.textContent = 'Formule actuelle : ' + plan + '. Les abonnements arrivent bientôt.';
   }
   async function syncPremiumFromBilling(notifyUser){
-    if(!PAYMENTS_ENABLED){ if(notifyUser) notify('Paiements non activés pour le moment.'); return; }
+    if(!PAYMENTS_ENABLED){ if(notifyUser) notify('Les abonnements arrivent bientôt.'); return; }
   }
-  $('#btn-buy-monthly').addEventListener('click', ()=>notify('Paiements non activés: finalisation des 5 MVP et tests licences requis.'));
-  $('#btn-buy-yearly').addEventListener('click', ()=>notify('Paiements non activés: finalisation des 5 MVP et tests licences requis.'));
-  $('#btn-restore-purchases').addEventListener('click', ()=>notify('Restauration désactivée: paiements non activés pour le moment.'));
+  $('#btn-buy-monthly').addEventListener('click', ()=>notify('Les abonnements arrivent bientôt.'));
+  $('#btn-buy-yearly').addEventListener('click', ()=>notify('Les abonnements arrivent bientôt.'));
+  $('#btn-restore-purchases').addEventListener('click', ()=>notify('Les abonnements arrivent bientôt.'));
   on('premium:status', (p)=>{ renderPremium(p||{plan:'FREE'}); });
 
   // Node events
-  on('node:ready', ()=>{ notify('Runtime Node.js prêt.'); refreshStats(); requestGroups(); requestModules(); send('bot:logs:get'); });
+  on('node:ready', ()=>{ notify('Le bot est prêt.'); refreshStats(); requestGroups(); requestModules(); send('bot:logs:get');; });
   on('bot:status', (p)=>{ renderStatus(p||{}); });
   on('bot:stats', (p)=>{ renderStats(p||{}); });
   on('bot:sessions', (p)=>{ renderSessions((p&&p.sessions)||[]); try{ renderSettingsSessions((p&&p.sessions)||[]); }catch(e){} if(p&&p.total!=null) $('#statSessions').textContent=String(p.total); });
-  on('session:removed', ()=>{ notify('Session supprimée.'); send('sessions:list'); send('bot:status:get'); });
-  on('session:reset:done', ()=>{ notify('Sessions réinitialisées.'); refreshStats(); requestGroups(); });
+  on('session:removed', ()=>{ notify('Appareil déconnecté.'); send('sessions:list'); send('bot:status:get'); });
+  on('session:reset:done', ()=>{ notify('Tous les appareils ont été déconnectés.'); refreshStats(); requestGroups(); });
   on('bot:log', (p)=>{ if(!p||!p.line) return; window.__logsCache=window.__logsCache||[]; window.__logsCache.push(p.line); if(window.__logsCache.length>400) window.__logsCache=window.__logsCache.slice(-400); if($('#screen-logs').classList.contains('active')) renderLogs(window.__logsCache); });
   on('bot:logs', (p)=>{ window.__logsCache=(p&&p.lines)||[]; renderLogs(window.__logsCache); });
-  on('pair:code', (p)=>{ $('#btn-pair').disabled=false; $('#code-box').hidden=false; $('#code').textContent=p.code||'—'; $('#pairMsg').textContent='Code généré pour +'+(p.number||'')+'. Saisissez-le dans WhatsApp.'; notify('Code de jumelage généré.'); });
-  on('pair:error', (p)=>{ $('#btn-pair').disabled=false; $('#pairMsg').textContent=(p&&p.message)||'Erreur de jumelage.'; notify('Erreur de jumelage.'); });
+  on('pair:code', (p)=>{ $('#btn-pair').disabled=false; $('#code-box').hidden=false; renderCodeBoxes(p.code||''); $('#pairMsg').textContent='Code de connexion pour +'+(p.number||'')+'. Saisissez-le dans WhatsApp.'; notify('Code de connexion reçu.'); });
+  on('pair:error', (p)=>{ $('#btn-pair').disabled=false; $('#pairMsg').textContent='Connexion impossible pour le moment. Réessayez dans quelques minutes.'; notify('Connexion impossible pour le moment.'); });
   on('groups:list', (p)=>{ if(p && p.error) notify(p.error); renderGroups((p&&p.groups)||[]); if(p&&p.summary){ $('#statGroupsOk').textContent=String(p.summary.authorized||0); $('#statGroupsNo').textContent=String(p.summary.ignored||0);} });
   on('groups:set:result', (p)=>{ 
     if(p&&p.ok){ 
-      notify((p.enabled?'Groupe autorisé':'Groupe ignoré')+' (règle appliquée).'); 
-      if(currentProtectionJid && p.jid===currentProtectionJid){ $('#protectionsHint').textContent = p.enabled ? 'Groupe autorisé: les protections activées peuvent agir.' : 'Groupe ignoré globalement: activez-le dans Mes Groupes pour que ces protections agissent.'; }
-    } else { notify('Échec: '+((p&&p.error)||'inconnu')); requestGroups(); } 
+      notify(p.enabled?'Groupe autorisé.':'Groupe ignoré.'); 
+      if(currentProtectionJid && p.jid===currentProtectionJid){ $('#protectionsHint').textContent = p.enabled ? 'Groupe autorisé : les protections actives peuvent agir.' : 'Groupe ignoré : autorisez-le dans Mes Groupes pour que ces protections agissent.'; }
+    } else { notify('Action impossible pour le moment. Réessayez.'); requestGroups(); } 
   });
   on('protections:list', (p)=>{ if(p&&p.error) notify(p.error); renderProtections(p.jid, (p&&p.protections)||[]); });
-  on('protections:set:result', (p)=>{ if(!p||!p.ok){ notify('Échec protection: '+((p&&p.error)||'inconnu')); if(currentProtectionJid) send('protections:get',{jid:currentProtectionJid}); } else { notify('Protection mise à jour.'); } });
+  on('protections:set:result', (p)=>{ if(!p||!p.ok){ notify('Réglage non appliqué, réessayez.'); if(currentProtectionJid) send('protections:get',{jid:currentProtectionJid}); } else { notify('Protection mise à jour.'); } });
   on('modules:list', (p)=>{ window.__modulesCache=(p&&p.modules)||[]; renderModules(window.__modulesCache); if(p&&p.total!=null) $('#statCommands').textContent=String(p.total); });
 
   // ---- Integration Lot 5 terminee : controle bot, evenements, communautes, chaines, automatisations, extensions ----
   function fmtBytes(n){ n=Number(n||0); if(!n) return '0 o'; const u=['o','Ko','Mo','Go']; let i=0; while(n>=1024&&i<u.length-1){ n/=1024; i++; } return n.toFixed(i===0?0:1)+' '+u[i]; }
-  function friendlyError(e){ const m=String(e||''); if(/connection closed|not connected/i.test(m)) return 'WhatsApp n’est pas connecté. Touchez « Démarrer » sur l’écran d’accueil, attendez la connexion, puis réessayez.'; if(/ECONNREFUSED|ETIMEDOUT|ENOTFOUND|network|fetch failed/i.test(m)) return 'Réseau indisponible. Vérifiez votre connexion Internet, puis réessayez.'; return m; }
+  function friendlyError(e){ const m=String(e||''); if(/connection closed|not connected/i.test(m)) return 'WhatsApp n’est pas connecté. Touchez « Démarrer » sur l’écran d’accueil, attendez la connexion, puis réessayez.'; if(/ECONNREFUSED|ETIMEDOUT|ENOTFOUND|network|fetch failed/i.test(m)) return 'Connexion impossible pour le moment. Vérifiez votre réseau et réessayez.'; return 'Action impossible pour le moment. Réessayez.'; }
   function moduleRow(icon, title, sub, imgUrl){
     const row=document.createElement('div'); row.className='module';
     const ico=document.createElement('span'); ico.className='module-ico';
@@ -1150,7 +1081,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
       ico.appendChild(img);
     } else ico.innerHTML=window.DJIcon?window.DJIcon(icon,20):'';
     const info=document.createElement('span'); info.className='module-info';
-    const b=document.createElement('b'); b.textContent=title||'';
+    const b=document.createElement('b'); b.textContent=title||''; b.title=title||'';
     const sm=document.createElement('small'); sm.textContent=sub||'';
     info.appendChild(b); info.appendChild(sm);
     row.appendChild(ico); row.appendChild(info);
@@ -1176,18 +1107,26 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   const _btnEvents=$('#btnRefreshEvents'); if(_btnEvents) _btnEvents.addEventListener('click', ()=>send('events:get'));
 
   // Controle du bot (accueil)
-  const _bStart=$('#btnBotStart'); if(_bStart) _bStart.onclick=()=>{ _bStart.disabled=true; send('bot:start'); notify('Démarrage du bot demandé…'); setTimeout(()=>{ _bStart.disabled=false; },3000); };
-  const _bStop=$('#btnBotStop'); if(_bStop) _bStop.onclick=()=>{ if(confirm('Arrêter le bot ? Les sessions WhatsApp sont conservées.')){ send('bot:stop'); notify('Arrêt du bot demandé…'); } };
+  const _bStart=$('#btnBotStart'); if(_bStart) _bStart.onclick=()=>{
+    _bStart.disabled=true; setTimeout(()=>{ _bStart.disabled=false; },3000);
+    if(window.__botServiceRunning){
+      if(confirm('Arrêter le bot ? Vos données restent sur ce téléphone.')){ send('bot:stop'); notify('Arrêt du bot…'); }
+      return;
+    }
+    send('bot:start'); notify('Démarrage du bot demandé…');
+  };
+  const _mPill=$('#botModePill'); if(_mPill) _mPill.onclick=()=>{ const cur=(window.__djStats&&window.__djStats.botMode)||'public'; if(cur==='self') send('bot:mode:set',{mode:'public'}); };
+  const _bStop=$('#btnBotStop'); if(_bStop) _bStop.onclick=()=>{ if(confirm('Arrêter le bot ? Vos données restent sur ce téléphone.')){ send('bot:stop'); notify('Arrêt du bot…'); } };
   const _bRestart=$('#btnBotRestart'); if(_bRestart) _bRestart.onclick=()=>{ _bRestart.disabled=true; send('bot:restart'); notify('Redémarrage du bot demandé…'); setTimeout(()=>{ _bRestart.disabled=false; },4000); };
   const _bMode=$('#btnBotModeToggle'); if(_bMode) _bMode.onclick=()=>{
     const cur=(window.__djStats&&window.__djStats.botMode)||'public';
     send('bot:mode:set', { mode: cur==='self'?'public':'self' });
   };
-  on('bot:control:result', (p)=>{ if(!p) return; notify(p.message||(p.ok?'Action effectuée.':'Échec : '+(p.error||'inconnu'))); refreshStats(); });
-  on('bot:mode:result', (p)=>{ if(!p||!p.ok){ notify('Échec du mode : '+((p&&p.error)||'inconnu')); return; } notify('Mode du bot : '+(p.mode==='self'?'Self':'Public')); refreshStats(); send('automations:get'); });
-  on('bot:language:result', (p)=>{ if(p&&p.ok){ try{localStorage.setItem('dj_bot_lang', p.lang);}catch(e){} notify('Langue du bot : '+(p.lang==='en'?'English':'Français')+'.'); } else notify('Changement de langue non appliqué : '+((p&&p.error)||'moteur indisponible')); });
+  on('bot:control:result', (p)=>{ if(!p) return; notify(p.ok?'Action effectuée.':'Action impossible pour le moment. Réessayez.'); refreshStats(); });
+  on('bot:mode:result', (p)=>{ if(!p||!p.ok){ notify('Réglage non appliqué, réessayez.'); return; } notify('Mode du bot : '+(p.mode==='self'?'Personnel':'Public')); refreshStats(); send('automations:get'); });
+  on('bot:language:result', (p)=>{ if(p&&p.ok){ try{localStorage.setItem('dj_bot_lang', p.lang);}catch(e){} notify('Langue enregistrée. Le bot répondra dans la langue choisie.'); } else notify('Réglage non appliqué, réessayez.'); });
   on('bot:engineReady', (p)=>{ if(p&&p.commandsTotal!=null) $('#statCommands').textContent=String(p.commandsTotal); refreshStats(); });
-  on('bot:fatal', (p)=>{ const m=(p&&p.message)||'Erreur fatale du moteur.'; notify(m); const d=$('#botDescription'); if(d) d.textContent=m; });
+  on('bot:fatal', (p)=>{ notify('Le bot a rencontré un problème. Touchez Redémarrer.'); const d=$('#botDescription'); if(d) d.textContent='Le bot a rencontré un problème. Touchez Redémarrer sur l’écran d’accueil.'; });
   on('update:progress', (p)=>{ if(window.DJUpdates) window.DJUpdates.onProgress(p||{}); });
   on('update:download:result', (p)=>{ if(window.DJUpdates) window.DJUpdates.onDownloadResult(p||{}); });
 
@@ -1202,7 +1141,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     const list=(p&&p.communities)||[];
     if(!list.length){ box.innerHTML='<div class="empty">'+((p&&p.offline)?'WhatsApp n’est pas connecté. Touchez « Démarrer » sur l’écran d’accueil, attendez la connexion, puis revenez ici.':'Aucune communauté reçue pour le moment. Si votre compte en possède, touchez Actualiser.')+'</div>'; return; }
     list.forEach(c=>{
-      const groups=(c.linkedGroups||[]).map(g=>g.subject||g.jid).filter(Boolean);
+      const groups=(c.linkedGroups||[]).map(g=>g.subject).filter(Boolean);
       const sub=[(c.participantCount||0)+' participants', groups.length+' groupe(s) lié(s)'].join(' · ');
       const row=moduleRow('globe', c.subject||'Communauté', sub, c.pictureUrl);
       if(groups.length){
@@ -1214,7 +1153,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     });
   }
   on('communities:list', (p)=>renderCommunities(p||{}));
-  const _bComm=$('#btnRefreshCommunities'); if(_bComm) _bComm.onclick=()=>{ notify('Synchronisation des communautés…'); send('communities:get'); };
+  const _bComm=$('#btnRefreshCommunities'); if(_bComm) _bComm.onclick=()=>{ notify('Actualisation de vos communautés…'); send('communities:get'); };
 
   // Chaines WhatsApp
   function renderChannels(p){
@@ -1224,19 +1163,19 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     box.innerHTML='';
     const list=(p&&p.channels)||[];
     if(!list.length){
-      box.innerHTML='<div class="empty">Aucune chaîne détectée pour le moment. Les chaînes que vous suivez apparaîtront ici dès que la session WhatsApp les verra, ou ajoutez-en une par lien d’invitation ci-dessus.</div>';
+      box.innerHTML='<div class="empty">Aucune chaîne pour le moment. Les chaînes que vous suivez apparaîtront ici dès que le bot les verra, ou ajoutez-en une par lien ci-dessus.</div>';
       return;
     }
     list.forEach(c=>{
       const card=document.createElement('div'); card.className='channel-row';
       const ava=document.createElement('div'); ava.className='channel-ava';
-      if(c.pictureUrl){
+      if(typeof c.pictureUrl==='string' && c.pictureUrl){
         const img=document.createElement('img'); img.src=c.pictureUrl; img.alt=''; img.loading='lazy';
         img.onerror=()=>{ img.remove(); ava.innerHTML=window.DJIcon?window.DJIcon('megaphone',20):''; };
         ava.appendChild(img);
       } else ava.innerHTML=window.DJIcon?window.DJIcon('megaphone',20):'';
       const info=document.createElement('div'); info.className='channel-info';
-      const name=document.createElement('b'); name.textContent=c.name||c.jid||'Chaîne'; name.title=c.name||c.jid||'';
+      const name=document.createElement('b'); name.textContent=c.name||'Chaîne'; name.title=c.name||'';
       const meta=document.createElement('small'); meta.className='channel-meta';
       meta.textContent=[c.subscribers?fmtCount(c.subscribers)+' abonnés':null, channelRoleLabel(c.role), c.muted?'Muet':null].filter(Boolean).join(' · ');
       info.appendChild(name); info.appendChild(meta);
@@ -1252,20 +1191,18 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     });
   }
   on('channels:list', (p)=>renderChannels(p||{}));
-  on('channels:lookup:result', (p)=>{ if(p&&p.ok) notify('Chaîne ajoutée : '+((p.channel&&p.channel.name)||'')); else notify('Recherche échouée : '+friendlyError((p&&p.error)||'inconnu')); });
-  on('channels:action:result', (p)=>{ if(p&&p.ok) notify('Action appliquée à la chaîne.'); else notify('Échec action chaîne : '+friendlyError((p&&p.error)||'inconnu')); });
-  const _bChan=$('#btnRefreshChannels'); if(_bChan) _bChan.onclick=()=>send('channels:get');
-  const _bLookup=$('#btnChannelLookup'); if(_bLookup) _bLookup.onclick=()=>{
-    const inp=$('#channelLookupInput'); const q=((inp&&inp.value)||'').trim(); if(!q){ notify('Collez un lien de chaîne ou un JID @newsletter.'); return; }
-    _bLookup.disabled=true; send('channels:lookup', { query:q }); setTimeout(()=>{ _bLookup.disabled=false; },3000);
-  };
+  on('own:profile', (p)=>{ if(!p || !p.ok) return;
+    try{ if(p.name && !localStorage.getItem('dj_profile_name')) localStorage.setItem('dj_profile_name', String(p.name).slice(0,40)); }catch(e){}
+    try{ if(p.pictureUrl && localStorage.getItem('dj_profile_photo_custom')!=='1' && window.DJProfile) window.DJProfile.setPhoto(p.pictureUrl); }catch(e){}
+  });
+
 
   // Automatisations
   function renderAutomations(p){
     const box=$('#automationsList'); if(!box) return;
-    const st=$('#automationsState'); if(st) st.textContent='Connecté au moteur';
+    const st=$('#automationsState'); if(st) st.textContent='Connecté';
     if(!p||p.error){ box.innerHTML='<div class="empty">Automatisations indisponibles : '+escapeHtml((p&&p.error)||'réponse vide')+'</div>'; return; }
-    const pill=$('#automationsModePill'); if(pill){ pill.innerHTML='<i class="dot"></i> Mode '+(p.mode==='self'?'Self':'Public'); pill.className='pill '+(p.mode==='self'?'warn':'ok'); }
+    const pill=$('#automationsModePill'); if(pill){ pill.innerHTML='<i class="dot"></i> Mode '+(p.mode==='self'?'Privé':'Public'); pill.className='pill '+(p.mode==='self'?'warn':'ok'); }
     box.innerHTML='';
     const head=document.createElement('div'); head.className='page-intro';
     head.textContent=(p.groupWelcomeCount||0)+' groupe(s) avec message de bienvenue • '+(p.groupGoodbyeCount||0)+' avec message de départ • '+(p.totalGroups||0)+' groupe(s) suivi(s). Les protections par groupe se règlent dans Mes Groupes, via le bouton Protections.';
@@ -1281,12 +1218,12 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     const rBtn=smallBtn('Appliquer'); rBtn.onclick=()=>{ send('automations:set', { type:'status_reaction', value:(rInp.value||'').trim()||'random' }); };
     rRow.appendChild(rInp); rRow.appendChild(rBtn); box.appendChild(rRow);
     (p.nightSchedules||[]).forEach(ns=>{
-      const row=moduleRow('moon', ns.subject||ns.jid, ns.start+' → '+ns.end+' ('+(ns.tz||'Africa/Douala')+')');
+      const row=moduleRow('moon', ns.subject||'Groupe', ns.start+' → '+ns.end+' ('+(ns.tz||'Africa/Douala')+')');
       const tog=document.createElement('button'); tog.className='toggle'+(ns.enabled?' on':''); tog.setAttribute('aria-pressed', ns.enabled?'true':'false');
       tog.onclick=()=>{ tog.disabled=true; send('automations:set', { type:'modenuit_toggle', jid:ns.jid, enabled:!ns.enabled }); };
       row.appendChild(tog); box.appendChild(row);
     });
-    if(!(p.settings||[]).length && !(p.nightSchedules||[]).length){ const e=document.createElement('div'); e.className='empty'; e.textContent='Aucune automatisation déclarée par le moteur.'; box.appendChild(e); }
+    if(!(p.settings||[]).length && !(p.nightSchedules||[]).length){ const e=document.createElement('div'); e.className='empty'; e.textContent='Aucune automatisation pour le moment.'; box.appendChild(e); }
   }
   on('automations:list', (p)=>renderAutomations(p||{}));
   on('automations:set:result', (p)=>{ if(p&&p.ok) notify('Automatisation mise à jour.'); else notify('Échec automatisation : '+((p&&p.error)||'inconnu')); });
@@ -1295,7 +1232,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   // Extensions et outils
   function renderExtensions(p){
     const box=$('#extensionsList'); if(!box) return;
-    const st=$('#extensionsState'); if(st) st.textContent='Connecté au moteur';
+    const st=$('#extensionsState'); if(st) st.textContent='Connecté';
     const cats=$('#extensionsCategories'); if(cats){ cats.innerHTML=''; ((p&&p.categories)||[]).forEach(c=>{ const s=document.createElement('span'); s.className='meta-pill'; s.textContent=c.name+' • '+c.count; cats.appendChild(s); }); }
     box.innerHTML='';
     const list=(p&&p.extensions)||[];
@@ -1353,19 +1290,23 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     try{ const bk=(p.sections||[]).find(s=>s.key==='backups'); const bb=document.getElementById('settings-backup-bytes'); if(bb) bb.textContent=bk?fmtBytes(bk.bytes)+' ('+bk.files+' fichier(s))':'0 o'; const sb=document.getElementById('settings-sec-backup'); if(sb&&bk) sb.textContent='Sauvegardes chiffrées présentes ('+bk.files+' fichier(s))'; }catch(e){}
     const box=document.getElementById('storageSections'); if(box&&p){ box.innerHTML=''; (p.sections||[]).forEach(s=>{ box.appendChild(moduleRow(s.protected?'lock':'trash', s.label, fmtBytes(s.bytes)+' • '+s.files+' fichier(s)'+(s.protected?' • protégé (jamais supprimé par le vidage du cache)':''))); }); }
   });
-  on('storage:clearCache:result', (p)=>{ if(p&&p.ok){ notify('Cache temporaire vidé. Sessions et données préservées.'); send('storage:info'); } else notify('Échec du vidage du cache : '+((p&&p.error)||'inconnu')); });
+  on('storage:clearCache:result', (p)=>{ if(p&&p.ok){ notify('Fichiers temporaires supprimés. Vos connexions et vos données sont conservées.'); send('storage:info'); } else notify('Nettoyage impossible pour le moment. Réessayez.'); });
   on('pair:qr', (p)=>{
-    const box=$('#qrBox'); const txt=$('#qrText'); const msg=$('#pairMsg');
+    const box=$('#qrBox'); const txt=$('#qrText'); const cv=$('#qrCanvas'); const msg=$('#pairMsg');
     if(box) box.hidden=false;
+    let drawn=false;
+    try{
+      if(cv && p && p.qr && window.DJQR && window.DJQR.draw){ window.DJQR.draw(cv, String(p.qr), {scale:4}); cv.hidden=false; drawn=true; }
+    }catch(e){ if(cv) cv.hidden=true; }
     if(txt&&p&&p.qr) txt.textContent=String(p.qr).slice(0,4000);
-    if(msg) msg.textContent='QR WhatsApp reçu. Le code de jumelage ci-dessus reste disponible.';
-    notify('QR WhatsApp reçu.');
+    if(msg) msg.textContent=drawn?'Vous pouvez scanner ce code avec WhatsApp, ou utiliser le code à 8 caractères ci-dessus.':'Scannez ce code avec WhatsApp, ou utilisez le code à 8 caractères ci-dessus.';
+    notify('Code de connexion reçu.');
   });
 
   // Boot
   async function boot(){
     const N=getNodeJS();
-    if(!N){ setPill($('#botPill'),'Aperçu hors app','warn'); $('#botStatus').textContent='Aperçu hors app'; $('#botDescription').textContent='Interface chargée, mais le bridge CapacitorNodeJS n’est pas disponible dans ce contexte.'; renderModules([]); return; }
+    if(!N){ setPill($('#botPill'),'Aperçu','warn'); $('#botStatus').textContent='Aperçu'; $('#botDescription').textContent='Aperçu de l’app. Le bot fonctionne sur votre téléphone une fois l’app installée.'; renderModules([]); return; }
     setPill($('#botPill'),'Initialisation','warn');
     /* Bouton Retour Android : intercepte nativement dans MainActivity.onBackPressed,
        qui appelle window.DJNavBack (historique de l'interface). Pas de listener App ici
@@ -1374,7 +1315,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     try{ if(Svc && Svc.addListener){ Svc.addListener('serviceStateChanged', (d)=>{ window.__botServiceRunning=!!(d&&d.running); const el=document.getElementById('settings-service-status'); if(el) el.textContent=d&&d.running?'En cours d’exécution':'Arrêté'; const el2=document.getElementById('settings-op-service'); if(el2) el2.textContent=d&&d.running?'En cours d’exécution':'Arrêté'; }); } }catch(e){}
     try{ await N.start(); }catch(e){ console.warn('NodeJS start', e); }
     try{ await N.whenReady(); }catch(e){ console.warn('NodeJS ready', e); }
-    send('bot:hello'); send('bot:status:get'); send('bot:stats:get'); send('sessions:list'); send('groups:get'); send('modules:get'); send('bot:logs:get'); send('premium:get'); send('owner:settings:get'); send('events:get'); send('automations:get'); send('extensions:get'); syncPremiumFromBilling(false);
+    send('bot:hello'); send('bot:status:get'); send('bot:stats:get'); send('sessions:list'); send('groups:get'); send('modules:get'); send('bot:logs:get'); send('premium:get'); send('events:get'); send('automations:get'); send('extensions:get'); syncPremiumFromBilling(false);
     try{ const _lg=localStorage.getItem('dj_bot_lang'); if(_lg) send('bot:language:set', { lang: _lg }); }catch(e){}
     setInterval(()=>{ if(!document.hidden){ send('bot:stats:get'); send('bot:status:get'); } }, 15000);
     // Surveillance : si le moteur ne repond plus (ex. juste apres une mise a jour
@@ -1429,19 +1370,6 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   var logoImg=document.getElementById('djSplashLogoImg');
   var avatar=document.getElementById('djSplashAvatar');
   if(!splash||!loading||!welcome||!bar||!percent||!enter) return;
-  var variants=['dj-anim-neon','dj-anim-matrix','dj-anim-solar','dj-anim-aurora','dj-anim-crimson'];
-  var variant=variants[Math.floor(Math.random()*variants.length)];
-  splash.classList.add(variant);
-  var lineSets={
-    'dj-anim-neon':['> Initialisation du système...','> Chargement du moteur Node.js...','> Connexion aux services WhatsApp...','> Vérification des protections...','> Prêt'],
-    'dj-anim-matrix':['> Boot sequence: OK','> Décryptage des modules...','> Liaison canaux sécurisés...','> Synchronisation des gardes...','> Accès accordé'],
-    'dj-anim-solar':['> Réveil des services...','> Calibration des outils...','> Chargement de l’interface...','> Mise en orbite du bot...','> Système opérationnel'],
-    'dj-anim-aurora':['> Ouverture de session...','> Flux de données en cours...','> Préparation de l’interface...','> Connexion des passerelles...','> Tout est prêt'],
-    'dj-anim-crimson':['> Scan de sécurité...','> Activation des protections...','> Verrouillage des accès...','> Contrôle des groupes...','> Défenses actives']
-  };
-  var linesBox=loading.querySelector('.dj-splash-lines');
-  var chosen=lineSets[variant]||lineSets['dj-anim-neon'];
-  if(linesBox){linesBox.innerHTML=''; for(var i=0;i<chosen.length;i++){var line=document.createElement('div'); line.className='dj-splash-line'; if(i===chosen.length-1){line.textContent=chosen[i]+' '; var cur=document.createElement('span'); cur.className='dj-splash-cursor'; cur.setAttribute('aria-hidden','true'); line.appendChild(cur);} else {line.textContent=chosen[i];} linesBox.appendChild(line);} }
   if(logoImg&&avatar){logoImg.addEventListener('error',function(){logoImg.style.display='none'; avatar.hidden=false;});}
   var progress=0, done=false;
   function showWelcome(){ if(done) return; done=true; loading.style.display='none'; welcome.hidden=false; void welcome.offsetWidth; welcome.classList.add('is-visible'); }
@@ -1485,7 +1413,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   if(back) back.addEventListener('click', function(){ if(step>0){ step--; render(); } });
   accept.addEventListener('change', render);
   var themeBtns=[].slice.call(document.querySelectorAll('[data-ob-theme]'));
-  function markThemeBtns(){ var cur='dark'; try{ cur=localStorage.getItem('theme')||'dark'; }catch(e){} themeBtns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-ob-theme')===cur); }); }
+  function markThemeBtns(){ var cur='auto'; try{ cur=localStorage.getItem('theme')||'auto'; }catch(e){} themeBtns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-ob-theme')===cur); }); }
   themeBtns.forEach(function(b){ b.addEventListener('click', function(){ var v=b.getAttribute('data-ob-theme'); try{ if(window.DJApp && window.DJApp.applyTheme) window.DJApp.applyTheme(v); }catch(e){} markThemeBtns(); }); });
   markThemeBtns();
   var langBtns=[].slice.call(document.querySelectorAll('[data-ob-lang]'));
@@ -1503,7 +1431,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     avatarInput.addEventListener('change', function(){
       var f=avatarInput.files&&avatarInput.files[0];
       if(!f||!window.DJProfile) return;
-      window.DJProfile.readAndResize(f).then(function(data){ window.DJProfile.setPhoto(data); }).catch(function(){ try{ alert('Photo invalide. Choisissez une image.'); }catch(e){} });
+      window.DJProfile.readAndResize(f).then(function(data){ try{localStorage.setItem('dj_profile_photo_custom','1');}catch(e){} window.DJProfile.setPhoto(data); }).catch(function(){ try{ alert('Photo invalide. Choisissez une image.'); }catch(e){} });
     });
   }
   if(termsLink) termsLink.addEventListener('click', function(e){ e.preventDefault(); alert('Utilisez DJOUSSE TECH MD de façon responsable. Vous êtes responsable des actions effectuées via votre compte WhatsApp et devez respecter les lois applicables et les règles des plateformes.'); });
@@ -1537,18 +1465,19 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   function setTextById(id, value) { const el = root.querySelector('#' + id); if (el) el.textContent = String(value); }
   async function refreshAndroidInfo() {
     const Svc = appBotService();
-    if (!Svc) { setTextById('settings-notif-status', 'Bridge BotService indisponible'); setTextById('settings-service-status', 'Bridge BotService indisponible'); setTextById('settings-op-service', 'Bridge BotService indisponible'); return; }
+    if (!Svc) { setTextById('settings-notif-status', 'Indisponible pour le moment'); setTextById('settings-service-status', 'Indisponible pour le moment'); setTextById('settings-op-service', 'Indisponible pour le moment'); return; }
     try {
       const info = Svc.deviceInfo ? await Svc.deviceInfo() : null;
       if (info) {
         window.__djDeviceInfo = info;
+        var _sv = document.getElementById('sideVersion'); if (_sv) _sv.textContent = 'Version ' + (info.appVersion || '5.1.0');
         setTextById('settings-notif-status', info.notificationsEnabled ? 'Activées' : 'Désactivées');
         setTextById('settings-service-status', info.serviceRunning ? 'En cours d’exécution' : 'Arrêté');
         setTextById('settings-op-service', info.serviceRunning ? 'En cours d’exécution' : 'Arrêté');
         setTextById('settings-op-battery', info.batteryExempt ? 'Exemptée (optimisation ignorée)' : 'Optimisation active');
         setTextById('settings-sec-notif', info.notificationsEnabled ? 'Activées' : 'Désactivées');
         setTextById('settings-sec-battery', info.batteryExempt ? 'Exemptée (optimisation ignorée)' : 'Optimisation active');
-        setTextById('settings-op-version', (info.appVersion || '—') + ' (code ' + (info.versionCode || '—') + ')');
+        setTextById('settings-op-version', 'Version ' + (info.appVersion || '—'));
         setTextById('settings-support-version', (info.appVersion || '—') + ' (code ' + (info.versionCode || '—') + ')');
       }
     } catch (e) { /* plugin indisponible dans cet aperçu */ }
@@ -1558,9 +1487,9 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 
   function emitAction(action, payload = {}) {
     if (action === 'session:reset') {
-      if (window.confirm('Supprimer toutes les sessions locales de ce téléphone ?')) {
+      if (window.confirm('Déconnecter tous les appareils de ce téléphone ?')) {
         appSend('session:reset');
-        appNotify('Réinitialisation des sessions en cours...');
+        appNotify('Déconnexion en cours…');
       }
       return;
     }
@@ -1573,45 +1502,45 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     if (action === 'notif:request') {
       const Svc = appBotService();
       if (Svc && Svc.requestNotifications) { Promise.resolve(Svc.requestNotifications()).then(() => { appNotify('Autorisations de notification demandées.'); refreshAndroidInfo(); }).catch(() => { appNotify('Demande de notification impossible.'); refreshAndroidInfo(); }); }
-      else appNotify('Bridge BotService indisponible.');
+      else appNotify('Action indisponible pour le moment.');
       return;
     }
     if (action === 'notif:openSettings') {
       const Svc = appBotService();
       if (Svc && Svc.openNotificationSettings) Promise.resolve(Svc.openNotificationSettings()).catch(() => {});
-      else appNotify('Bridge BotService indisponible.');
+      else appNotify('Action indisponible pour le moment.');
       return;
     }
     if (action === 'notif:refresh') { refreshAndroidInfo(); return; }
     if (action === 'service:start') {
       window.__engineStoppedByUser = false;
       const Svc = appBotService();
-      if (Svc && Svc.start) Promise.resolve(Svc.start()).then(() => { appNotify('Service démarré.'); refreshAndroidInfo(); }).catch(() => appNotify('Démarrage du service impossible.'));
-      else appNotify('Bridge BotService indisponible.');
+      if (Svc && Svc.start) Promise.resolve(Svc.start()).then(() => { appNotify('Le bot est lancé.'); refreshAndroidInfo(); }).catch(() => appNotify('Lancement impossible pour le moment. Réessayez.'));
+      else appNotify('Action indisponible pour le moment.');
       return;
     }
     if (action === 'service:stop') {
       window.__engineStoppedByUser = true;
       const Svc = appBotService();
-      if (Svc && Svc.stop) Promise.resolve(Svc.stop()).then(() => { appNotify('Service arrêté.'); refreshAndroidInfo(); }).catch(() => appNotify('Arrêt du service impossible.'));
-      else appNotify('Bridge BotService indisponible.');
+      if (Svc && Svc.stop) Promise.resolve(Svc.stop()).then(() => { appNotify('Le bot est arrêté.'); refreshAndroidInfo(); }).catch(() => appNotify('Arrêt impossible pour le moment. Réessayez.'));
+      else appNotify('Action indisponible pour le moment.');
       return;
     }
     if (action === 'battery:request') {
       const Svc = appBotService();
-      if (Svc && Svc.requestBatteryExemption) Promise.resolve(Svc.requestBatteryExemption()).then(() => refreshAndroidInfo()).catch(() => appNotify('Exemption batterie indisponible.'));
-      else appNotify('Bridge BotService indisponible.');
+      if (Svc && Svc.requestBatteryExemption) Promise.resolve(Svc.requestBatteryExemption()).then(() => { appNotify('Merci. Le bot peut rester actif même écran éteint.'); refreshAndroidInfo(); }).catch(() => appNotify('Autorisation indisponible pour le moment.'));
+      else appNotify('Action indisponible pour le moment.');
       return;
     }
     if (action === 'autostart:open') {
       const Svc = appBotService();
       if (Svc && Svc.openAutoStartSettings) Promise.resolve(Svc.openAutoStartSettings()).catch(() => {});
-      else appNotify('Bridge BotService indisponible.');
+      else appNotify('Action indisponible pour le moment.');
       return;
     }
     if (action === 'storage:info') { appSend('storage:info'); appNotify('Calcul de l’espace utilisé…'); return; }
     if (action === 'storage:clear') {
-      if (window.confirm('Vider uniquement le cache temporaire ? Les sessions WhatsApp, la base locale et les sauvegardes chiffrées sont préservées.')) appSend('storage:clearCache');
+      if (window.confirm('Vider les fichiers temporaires ? Vos connexions et vos données sont conservées.')) appSend('storage:clearCache');
       return;
     }
     if (action === 'rights:refresh') { appSend('rights:get'); appSend('premium:get'); appNotify('Actualisation du plan…'); return; }
@@ -1620,8 +1549,8 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     if (action.indexOf('open:') === 0) { openPage(action.slice(5)); return; }
     if (action.indexOf('nav:') === 0) { try { if (window.DJApp && window.DJApp.go) window.DJApp.go(action.slice(4)); } catch (e) {} return; }
     if (action === 'engine:start') { appSend('bot:start'); appNotify('Démarrage du bot demandé…'); return; }
-    if (action === 'engine:stop') { if (window.confirm('Arrêter le bot ? Les connexions WhatsApp seront fermées, mais vos sessions resteront conservées sur cet appareil.')) { appSend('bot:stop'); appNotify('Arrêt du bot demandé…'); } return; }
-    if (action === 'engine:restart') { if (window.confirm('Redémarrer le moteur ? Les connexions WhatsApp seront brièvement fermées puis reconnectées.')) { appSend('bot:restart'); appNotify('Redémarrage demandé…'); } return; }
+    if (action === 'engine:stop') { if (window.confirm('Arrêter le bot ? Le bot cessera de répondre dans vos groupes, mais vos données restent sur ce téléphone.')) { appSend('bot:stop'); appNotify('Arrêt du bot…'); } return; }
+    if (action === 'engine:restart') { if (window.confirm('Redémarrer le bot ? Il sera de nouveau actif dans quelques secondes.')) { appSend('bot:restart'); appNotify('Redémarrage du bot…'); } return; }
     if (action === 'engine:mode') { var curMode = (window.__djStats && window.__djStats.botMode) || 'public'; appSend('bot:mode:set', { mode: curMode === 'self' ? 'public' : 'self' }); return; }
     if (action === 'devices:refresh') { appSend('sessions:list'); appSend('bot:status:get'); return; }
     if (action === 'diagnostic:refresh') { try { if (window.DJAssistant) window.DJAssistant.renderDiagnostic(document.getElementById('diagList')); } catch (e) {} appSend('storage:info'); appSend('events:get'); appSend('bot:stats:get'); return; }
@@ -1662,8 +1591,8 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   const pages = {
     account: {
       title: 'Mon compte',
-      description: 'Votre identité dans DJOUSSE TECH MD est locale : ce compte ne dépend d’aucun serveur distant DJOUSSE TECH. Il sert à vous reconnaître dans l’application et à distinguer votre formule.',
-      notice: 'Aucune création de compte en ligne n’est nécessaire : le jumelage WhatsApp sur cet appareil fait foi. Vos préférences restent stockées uniquement sur ce téléphone.',
+      description: 'Votre nom et votre formule, gardés sur votre téléphone. Rien à créer en ligne : votre compte WhatsApp fait foi.',
+      notice: 'Aucun compte en ligne à créer. Vos préférences restent sur votre téléphone.',
       groups: [
         {
           title: 'Informations',
@@ -1682,8 +1611,8 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
       ]
     },
     whatsapp: {
-      title: 'WhatsApp et sessions',
-      description: 'État réel de votre session WhatsApp appairée sur cet appareil. Si elle est déconnectée, l’écran de connexion permet de refaire un jumelage par code à 8 caractères.',
+      title: 'WhatsApp et appareils',
+      description: 'L’état de votre compte WhatsApp connecté au bot. Si la connexion est perdue, l’écran de connexion permet de la rétablir avec un code à 8 caractères.',
       groups: [
         {
           title: 'État de connexion',
@@ -1696,7 +1625,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
       ],
       actions: [
         ['Ouvrir l’écran de connexion WhatsApp', 'nav:connect'],
-        ['Réinitialiser toutes les sessions locales', 'session:reset', 'danger']
+        ['Déconnecter tous les appareils', 'session:reset', 'danger']
       ]
     },
     appearance: {
@@ -1723,13 +1652,13 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     },
     notifications: {
       title: 'Notifications',
-      description: 'Les notifications système affichent la notification persistante du bot et ses alertes importantes. Les états ci-dessous sont relevés directement depuis Android.',
+      description: 'Le bot vous prévient des événements importants grâce aux notifications du téléphone. Les états ci-dessous sont relevés sur votre appareil.',
       groups: [
         {
-          title: 'État réel (Android)',
+          title: 'État actuel',
           items: [
             ['Notifications système', 'settings-notif-status'],
-            ['Service BotService', 'settings-service-status']
+            ['Bot en arrière-plan', 'settings-service-status']
           ]
         }
       ],
@@ -1740,53 +1669,53 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
       ]
     },
     operation: {
-      title: 'Fonctionnement en arrière-plan',
-      description: 'Le bot doit rester en vie quand vous quittez l’application ou verrouillez l’écran. Le service au premier plan, l’exemption de batterie et le démarrage automatique du constructeur jouent chacun un rôle.',
-      notice: 'Sur de nombreux téléphones (Tecno, Infinix, Xiaomi, Samsung…), l’économie de batterie agressive coupe les applications : l’exemption ci-dessous est l’action la plus efficace.',
+      title: 'Garder le bot actif',
+      description: 'Autorisez l’app à rester active pour que le bot réponde même écran éteint. Sur de nombreux téléphones, l’économie de batterie coupe les applications : l’autorisation ci-dessous est la plus efficace.',
+      notice: 'Sur certains téléphones (Tecno, Infinix, Xiaomi, Samsung…), activez aussi le démarrage au redémarrage pour que le bot reprenne tout seul après un redémarrage.',
       groups: [
         {
-          title: 'État réel (Android)',
+          title: 'État actuel',
           items: [
-            ['Service BotService', 'settings-op-service'],
-            ['Optimisation de batterie', 'settings-op-battery'],
+            ['Bot en arrière-plan', 'settings-op-service'],
+            ['Fonctionnement en continu', 'settings-op-battery'],
             ['Version de l’application', 'settings-op-version']
           ]
         }
       ],
       actions: [
-        ['Démarrer le service', 'service:start'],
-        ['Arrêter le service', 'service:stop'],
-        ['Demander l’exemption de batterie', 'battery:request'],
-        ['Ouvrir les réglages de démarrage automatique', 'autostart:open'],
+        ['Lancer le bot', 'service:start'],
+        ['Arrêter le bot', 'service:stop'],
+        ['Autoriser le fonctionnement en continu', 'battery:request'],
+        ['Autoriser le démarrage au redémarrage du téléphone', 'autostart:open'],
         ['Actualiser l’état', 'notif:refresh']
       ]
     },
     security: {
       title: 'Sécurité',
-      description: 'Comment DJOUSSE TECH MD protège vos sessions WhatsApp et vos données locales, avec des états relevés réellement sur cet appareil.',
-      notice: 'Le verrouillage de l’application par code PIN ou biométrie n’est pas encore implémenté : plutôt qu’un faux verrouillage, il arrivera lorsque le stockage du secret pourra être garanti. En attendant, la protection repose sur le verrouillage de votre téléphone et le stockage privé Android.',
+      description: 'Vos données restent sur votre téléphone. Les états ci-dessous sont relevés sur votre appareil.',
+      notice: 'Pour protéger l’app, utilisez le verrouillage de votre téléphone (code, empreinte ou visage). Un verrouillage dédié à l’app arrivera bientôt.',
       groups: [
         {
-          title: 'Protection locale',
+          title: 'Protection de vos données',
           items: [
-            ['Sessions WhatsApp', 'settings-sec-sessions'],
-            ['Sauvegarde locale des sessions', 'settings-sec-backup'],
+            ['Connexions WhatsApp', 'settings-sec-sessions'],
+            ['Sauvegarde de vos connexions', 'settings-sec-backup'],
             ['Notifications système', 'settings-sec-notif'],
-            ['Optimisation de batterie', 'settings-sec-battery'],
-            ['Erreurs récentes', 'settings-sec-errors']
+            ['Fonctionnement en continu', 'settings-sec-battery'],
+            ['Soucis récents', 'settings-sec-errors']
           ]
         }
       ],
       actions: [
         ['Vérifier l’état de sécurité', 'security:check'],
         ['Ouvrir la connexion WhatsApp', 'nav:connect'],
-        ['Ouvrir le diagnostic intelligent', 'open:diagnostic'],
-        ['Réinitialiser toutes les sessions locales', 'session:reset', 'danger']
+        ['Ouvrir le diagnostic', 'open:diagnostic'],
+        ['Déconnecter tous les appareils', 'session:reset', 'danger']
       ]
     },
     subscription: {
       title: 'Abonnement et facturation',
-      description: 'Offre détectée par le moteur local. Les paiements Google Play ne sont pas activés dans cette version.',
+      description: 'Votre formule actuelle. Les abonnements arrivent bientôt.',
       groups: [
         {
           title: 'Offre',
@@ -1803,13 +1732,13 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     },
     language: {
       title: 'Langue et région',
-      description: 'Choisissez la langue des réponses du bot sur WhatsApp (commandes, erreurs, menus, automatisations). Le choix est conservé sur cet appareil, transmis au moteur, et reste actif même lorsque le bot fonctionne en arrière-plan.',
+      description: 'Choisissez la langue dans laquelle le bot vous répond sur WhatsApp (commandes, menus, automatisations). Le choix est conservé sur votre téléphone.',
       groups: [
         {
           title: 'Langue',
           items: [
             {
-              label: 'Langue de l’interface',
+              label: 'Langue des réponses du bot',
               description: 'Choix mémorisé sur cet appareil.',
               type: 'select',
               key: 'language',
@@ -1824,7 +1753,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     },
     storage: {
       title: 'Stockage et données',
-      description: 'Espace réellement utilisé par les données du bot sur cet appareil. Le vidage ne supprime que le cache temporaire : sessions, base locale et sauvegardes chiffrées sont toujours préservées.',
+      description: 'L’espace utilisé par le bot sur votre téléphone. Le nettoyage ne supprime que les fichiers temporaires : vos connexions et vos données sont conservées.',
       groups: [
         {
           title: 'Utilisation',
@@ -1836,35 +1765,30 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
       extraHtml: '<div id="storageSections" class="module-list" style="margin-top:10px"></div>',
       actions: [
         ['Actualiser le calcul', 'storage:info'],
-        ['Vider le cache temporaire uniquement', 'storage:clear', 'danger']
+        ['Vider les fichiers temporaires', 'storage:clear', 'danger']
       ]
     },
     support: {
       title: 'Assistance et contact',
-      description: 'Tout pour vous dépanner : assistant intégré, centre d’aide, diagnostic, rapport à partager et coordonnées officielles. Aucune de ces pages n’envoie de données sans votre action explicite.',
-      groups: [
-        {
-          title: 'Informations techniques',
-          items: [
-            ['Moteur Node.js', 'settings-support-node'],
-            ['Version de l’application', 'settings-support-version'],
-            ['Contact', 'settings-support-contact']
-          ]
-        }
-      ],
+      description: 'Tout pour vous dépanner : assistant intégré, centre d’aide, diagnostic, rapport à partager et coordonnées officielles. Aucune de ces pages n’envoie de données sans votre action.',
+      extraHtml: '<details class="settings-group"><summary>Informations pour le support</summary>' +
+        '<div class="settings-item"><div class="settings-item-copy"><strong>Version de l’app</strong><span id="settings-support-node" class="settings-item-copy"><small>—</small></span></div></div>' +
+        '<div class="settings-item"><div class="settings-item-copy"><strong>Numéro de version</strong><span id="settings-support-version" class="settings-item-copy"><small>—</small></span></div></div>' +
+        '<div class="settings-item"><div class="settings-item-copy"><strong>Contact</strong><span id="settings-support-contact" class="settings-item-copy"><small>—</small></span></div></div>' +
+        '</details>',
       actions: [
         ['Ouvrir l’Assistant DJOUSSE TECH', 'open:assistant'],
         ['Ouvrir le Centre d’aide', 'open:help'],
-        ['Lancer le diagnostic intelligent', 'open:diagnostic'],
+        ['Ouvrir le diagnostic', 'open:diagnostic'],
         ['Signaler un problème', 'open:report'],
-        ['Ouvrir les journaux techniques', 'logs:open'],
+        ['Ouvrir l’Activité', 'logs:open'],
         ['Actualiser le statut', 'settings:refresh']
       ]
     },
     profile: {
       title: 'Mon profil',
-      description: 'Votre profil est local à cet appareil : nom d’affichage et préférences personnelles. Il n’est jamais envoyé à un serveur DJOUSSE TECH.',
-      notice: 'Laissez le nom d’affichage vide pour revenir au nom par défaut « DJOUSSE TECH MD ». L’enregistrement est immédiat et local.',
+      description: 'Votre nom d’affichage et vos préférences, gardés sur votre téléphone.',
+      notice: 'Laissez le nom vide pour revenir au nom par défaut « DJOUSSE TECH MD ». L’enregistrement est immédiat.',
       groups: [
         {
           title: 'Affichage',
@@ -1887,9 +1811,9 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
       ]
     },
     devices: {
-      title: 'Appareils et sessions',
-      description: 'Les sessions ci-dessous sont les comptes WhatsApp appairés par le moteur sur cet appareil uniquement. L’application ne connaît pas vos autres appareils WhatsApp : gérez-les depuis WhatsApp → Appareils connectés sur votre téléphone principal.',
-      notice: 'Révoquer une session supprime ses identifiants sur cet appareil. Un nouveau jumelage sera nécessaire pour reconnecter ce compte au bot.',
+      title: 'Appareils connectés',
+      description: 'Les comptes WhatsApp que le bot utilise sur ce téléphone. Pour gérer vos autres appareils WhatsApp, ouvrez WhatsApp → Appareils connectés sur votre téléphone principal.',
+      notice: 'Déconnecter un appareil retire le bot de ce compte. Vous devrez refaire une connexion pour le réutiliser.',
       extraHtml: '<div id="settingsSessionsList" class="module-list"></div>',
       actions: [
         ['Actualiser la liste', 'devices:refresh'],
@@ -1952,39 +1876,38 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
       ]
     },
     engine: {
-      title: 'État du moteur',
-      description: 'Le moteur Node.js fait tourner le bot entièrement sur ce téléphone, sans serveur. Cette page montre son état réel, transmis par le moteur lui-même.',
-      notice: 'Arrêter le bot ferme les connexions WhatsApp mais conserve vos sessions : redémarrer les reconnectera sans nouveau jumelage.',
+      title: 'État du bot',
+      description: 'Votre assistant fonctionne entièrement sur ce téléphone. Cette page montre son état actuel.',
+      notice: 'Arrêter le bot fait cesser ses réponses, mais vos données restent sur le téléphone : redémarrer le reconnecte tout seul.',
       groups: [
         {
-          title: 'État réel',
+          title: 'État actuel',
           items: [
             ['État', 'data-engine-status'],
-            ['Version Node.js', 'data-engine-node'],
-            ['Sessions appairées', 'data-engine-sessions'],
-            ['Commandes chargées', 'data-engine-commands']
+            ['Appareils connectés', 'data-engine-sessions'],
+            ['Commandes disponibles', 'data-engine-commands']
           ]
         }
       ],
       actions: [
         ['Démarrer le bot', 'engine:start'],
-        ['Arrêter le bot (sessions conservées)', 'engine:stop'],
+        ['Arrêter le bot', 'engine:stop'],
         ['Redémarrer le bot', 'engine:restart'],
-        ['Basculer le mode Public / Self', 'engine:mode']
+        ['Changer de mode', 'engine:mode']
       ]
     },
     performance: {
       title: 'Consommation et performances',
-      description: 'Combien de ressources le bot utilise sur cet appareil, et les réglages qui ont le plus d’impact sur la consommation.',
-      notice: 'Les automatismes de présence (« toujours en ligne », frappe automatique) consomment davantage de batterie : désactivez-les si l’autonomie prime.',
+      description: 'L’énergie et l’espace que le bot utilise sur votre téléphone, et les réglages qui comptent le plus.',
+      notice: 'Les automatismes de présence (« toujours en ligne », frappe automatique) consomment davantage de batterie : désactivez-les si l’autonomie compte le plus pour vous.',
       groups: [
         {
           title: 'Charge actuelle',
           items: [
             ['Temps de fonctionnement', 'settings-perf-uptime'],
             ['Espace utilisé par le bot', 'settings-storage-total'],
-            ['Sessions appairées', 'data-engine-sessions'],
-            ['Commandes chargées', 'data-engine-commands']
+            ['Appareils connectés', 'data-engine-sessions'],
+            ['Commandes disponibles', 'data-engine-commands']
           ]
         }
       ],
@@ -1995,15 +1918,15 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     },
     privacy: {
       title: 'Confidentialité',
-      description: 'Ce que l’application conserve, où, et comment le supprimer. DJOUSSE TECH MD fonctionne sans compte distant : vos données du bot restent sur cet appareil, à l’exception des échanges techniques avec WhatsApp indispensables à la connexion.',
-      notice: 'Les commandes d’intelligence artificielle du bot peuvent envoyer le texte tapé à un fournisseur tiers configuré. L’assistant distant, lui, est désactivé par défaut.',
+      description: 'Ce que l’app garde, où, et comment le supprimer. Vos données restent sur votre téléphone ; seuls les échanges avec WhatsApp, nécessaires à la connexion, sortent de l’appareil.',
+      notice: 'Les commandes d’intelligence artificielle peuvent envoyer le texte tapé à un service externe configuré. L’assistant en ligne, lui, est désactivé par défaut.',
       groups: [
         {
           title: 'En résumé, sur cet appareil',
           items: [
-            ['Espace total des données du bot', 'settings-storage-total'],
-            ['Sessions WhatsApp appairées', 'data-engine-sessions'],
-            ['Fournisseur IA distant (assistant)', 'settings-privacy-remote']
+            ['Espace total utilisé', 'settings-storage-total'],
+            ['Appareils connectés', 'data-engine-sessions'],
+            ['Assistant en ligne', 'settings-privacy-remote']
           ]
         }
       ],
@@ -2016,24 +1939,24 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     },
     'privacy-data': {
       title: 'Données utilisées',
-      description: 'Catégorie par catégorie : ce qui est concerné, pourquoi, où c’est conservé, si ça quitte le téléphone, et comment le supprimer.',
-      extraHtml: '<div class="settings-group"><h3>Informations de connexion WhatsApp</h3><p class="settings-rich-text">Identifiants de session nécessaires pour rester connecté. Conservés dans le stockage privé de l’application, avec une sauvegarde locale chiffrée. Transmis uniquement aux serveurs WhatsApp pour le protocole de connexion. Suppression : révoquer la session (Appareils et sessions) ou depuis WhatsApp → Appareils connectés sur le téléphone principal.</p></div>' +
-        '<div class="settings-group"><h3>Groupes et membres visibles</h3><p class="settings-rich-text">Noms, participants et métadonnées des groupes que le bot peut voir une fois connecté — nécessaires aux protections et à la liste d’autorisation. Conservés localement, reçus de WhatsApp. Jamais envoyés à DJOUSSE TECH ni revendus.</p></div>' +
-        '<div class="settings-group"><h3>Préférences et réglages</h3><p class="settings-rich-text">Vos choix dans l’application (thème, protections par groupe, automatisations), stockés localement. Suppression : réglez les valeurs souhaitées, videz le cache, ou réinitialisez les préférences d’interface (Gestion des données).</p></div>' +
-        '<div class="settings-group"><h3>Journaux techniques</h3><p class="settings-rich-text">Lignes de journal du moteur (états techniques), tronquées automatiquement à 2 Mo et conservées sur l’appareil. Elles peuvent contenir des numéros dans les messages techniques. Suppression : Stockage local → Vider le cache temporaire.</p></div>' +
-        '<div class="settings-group"><h3>Contenus traités par le bot</h3><p class="settings-rich-text">Les messages que le bot doit traiter (commandes, protections) sont lus sur WhatsApp au moment où ils arrivent. Les commandes d’IA du bot peuvent transmettre le texte de la demande au fournisseur configuré ; sans fournisseur actif, aucun contenu n’est envoyé à un tiers pour ces commandes.</p></div>' +
-        '<div class="settings-group"><h3>Diagnostic et assistance</h3><p class="settings-rich-text">Le diagnostic intelligent décrit l’état technique (versions, états, compteurs) sans numéros ni contenus de messages. Le rapport de problème est généré localement : vous choisissez de le copier ou de le partager, rien n’est envoyé automatiquement.</p></div>',
+      description: 'Catégorie par catégorie : ce qui est concerné, pourquoi, où c’est conservé, et comment le supprimer.',
+      extraHtml: '<div class="settings-group"><h3>Connexion WhatsApp</h3><p class="settings-rich-text">Les informations nécessaires pour rester connecté, gardées dans l’espace privé de l’app avec une sauvegarde sécurisée. Suppression : déconnectez l’appareil (Appareils connectés) ou depuis WhatsApp → Appareils connectés sur le téléphone principal.</p></div>' +
+        '<div class="settings-group"><h3>Groupes et membres</h3><p class="settings-rich-text">Noms et participants des groupes que le bot peut voir une fois connecté, nécessaires aux protections et aux groupes autorisés. Conservés sur votre téléphone. Jamais envoyés à DJOUSSE TECH.</p></div>' +
+        '<div class="settings-group"><h3>Préférences et réglages</h3><p class="settings-rich-text">Vos choix dans l’app (thème, protections par groupe, automatisations), stockés sur votre téléphone. Suppression : réglez les valeurs souhaitées, videz les fichiers temporaires, ou réinitialisez les préférences (Gestion des données).</p></div>' +
+        '<div class="settings-group"><h3>Activité</h3><p class="settings-rich-text">Ce que le bot a fait récemment, gardé sur votre téléphone dans une limite automatique. Suppression : Stockage local → Vider les fichiers temporaires.</p></div>' +
+        '<div class="settings-group"><h3>Messages traités par le bot</h3><p class="settings-rich-text">Les messages que le bot doit traiter (commandes, protections) sont lus sur WhatsApp au moment où ils arrivent. Les commandes d’IA peuvent transmettre le texte de la demande au service configuré ; sans service actif, aucun contenu n’est envoyé à un tiers.</p></div>' +
+        '<div class="settings-group"><h3>Diagnostic et assistance</h3><p class="settings-rich-text">Le diagnostic décrit l’état de l’app (version, états, compteurs) sans vos numéros ni vos messages. Le rapport de problème est préparé sur votre téléphone : vous choisissez de le copier ou de le partager, rien n’est envoyé automatiquement.</p></div>',
       actions: [
         ['Ouvrir la conservation des données', 'open:privacy-retention']
       ]
     },
     'privacy-retention': {
       title: 'Conservation des données',
-      description: 'Combien de temps chaque donnée reste sur l’appareil, et comment la nettoyer quand vous le souhaitez.',
-      extraHtml: '<div class="settings-group"><h3>Sessions WhatsApp</h3><p class="settings-rich-text">Conservées jusqu’à révocation explicite ou réinitialisation des sessions. Elles permettent au bot de rester connecté sans nouveau jumelage à chaque ouverture.</p></div>' +
-        '<div class="settings-group"><h3>Journaux et événements</h3><p class="settings-rich-text">Le fichier de journaux est tronqué à 2 Mo. Les événements récents du moteur sont gardés en mémoire le temps de la session. Le vidage du cache efface journaux et fichiers temporaires sans toucher aux sessions ni à la base locale.</p></div>' +
-        '<div class="settings-group"><h3>Historique de l’assistant</h3><p class="settings-rich-text">Les échanges avec l’Assistant DJOUSSE TECH sont conservés localement (60 messages maximum) pour retrouver le contexte. « Recommencer » dans l’assistant, ou l’action ci-dessous, les efface.</p></div>' +
-        '<div class="settings-group"><h3>Exports</h3><p class="settings-rich-text">Il n’existe pas d’export distant ni de synchronisation cloud. Le rapport de diagnostic peut être copié et partagé par vos soins depuis Signaler un problème.</p></div>',
+      description: 'Combien de temps chaque donnée reste sur votre téléphone, et comment la nettoyer quand vous le souhaitez.',
+      extraHtml: '<div class="settings-group"><h3>Connexions WhatsApp</h3><p class="settings-rich-text">Conservées jusqu’à ce que vous déconnectiez un appareil ou tous les appareils. Elles permettent au bot de rester connecté sans nouvelle connexion à chaque ouverture.</p></div>' +
+        '<div class="settings-group"><h3>Activité et événements</h3><p class="settings-rich-text">L’historique d’activité est gardé dans une limite automatique. Les événements récents sont gardés en mémoire le temps que l’app reste ouverte. Le nettoyage efface l’activité et les fichiers temporaires sans toucher à vos connexions ni à vos données.</p></div>' +
+        '<div class="settings-group"><h3>Historique de l’assistant</h3><p class="settings-rich-text">Vos échanges avec l’assistant sont conservés sur votre téléphone (60 messages maximum) pour retrouver le contexte. « Recommencer » dans l’assistant, ou l’action ci-dessous, les efface.</p></div>' +
+        '<div class="settings-group"><h3>Exports</h3><p class="settings-rich-text">Aucune copie de vos données n’est envoyée en ligne. Le rapport de diagnostic peut être copié et partagé par vos soins depuis Signaler un problème.</p></div>',
       actions: [
         ['Effacer l’historique de l’assistant', 'assistant:clearHistory'],
         ['Ouvrir Stockage local', 'open:storage']
@@ -2041,30 +1964,30 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     },
     'privacy-permissions': {
       title: 'Permissions',
-      description: 'Les autorisations Android réellement demandées par l’application, et ce que chacune permet concrètement.',
+      description: 'Les autorisations demandées par l’app, et ce que chacune permet concrètement.',
       groups: [
         {
-          title: 'État mesurable maintenant',
+          title: 'État actuel',
           items: [
             ['Notifications', 'settings-notif-status'],
-            ['Exemption d’optimisation de batterie', 'settings-op-battery'],
-            ['Service en arrière-plan', 'settings-service-status']
+            ['Fonctionnement en continu', 'settings-op-battery'],
+            ['Bot en arrière-plan', 'settings-service-status']
           ]
         }
       ],
-      extraHtml: '<div class="settings-group"><h3>Réseau (Internet)</h3><p class="settings-rich-text">Indispensable pour la connexion WhatsApp et les requêtes des commandes (recherche, météo, médias…). Sans réseau, le bot se déconnecte après un délai puis se reconnecte au retour du réseau.</p></div>' +
-        '<div class="settings-group"><h3>Service au premier plan et wake lock</h3><p class="settings-rich-text">Permet au moteur de continuer quand l’écran est verrouillé ou que vous utilisez une autre application. La notification persistante associée peut être arrêtée à tout moment depuis la notification elle-même.</p></div>' +
-        '<div class="settings-group"><h3>Démarrage au démarrage du téléphone</h3><p class="settings-rich-text">Permet d’afficher la notification « Touchez pour relancer » après un redémarrage. Android limite les relances automatiques complètes : un toucher sur la notification relance le bot.</p></div>' +
-        '<div class="settings-group"><h3>Batterie</h3><p class="settings-rich-text">L’exemption demandée empêche le système de couper le bot en veille prolongée. C’est le réglage le plus efficace sur les téléphones à économie d’énergie agressive.</p></div>',
+      extraHtml: '<div class="settings-group"><h3>Réseau (Internet)</h3><p class="settings-rich-text">Indispensable pour rester connecté à WhatsApp et pour les commandes (recherche, météo, médias…). Sans réseau, le bot se met en pause puis se reconnecte dès le retour du réseau.</p></div>' +
+        '<div class="settings-group"><h3>Rester actif en arrière-plan</h3><p class="settings-rich-text">Permet au bot de continuer quand l’écran est éteint ou que vous utilisez une autre application. La notification visible associée peut être arrêtée à tout moment depuis la notification elle-même.</p></div>' +
+        '<div class="settings-group"><h3>Démarrage au redémarrage du téléphone</h3><p class="settings-rich-text">Permet d’afficher la notification « Touchez pour relancer le bot » après un redémarrage. Un toucher sur la notification relance le bot.</p></div>' +
+        '<div class="settings-group"><h3>Batterie</h3><p class="settings-rich-text">L’autorisation demandée empêche le téléphone de couper le bot en veille. C’est le réglage le plus efficace sur les téléphones qui économisent beaucoup la batterie.</p></div>',
       actions: [
         ['Ouvrir les réglages de notifications', 'notif:openSettings'],
-        ['Demander l’exemption de batterie', 'battery:request'],
+        ['Autoriser le fonctionnement en continu', 'battery:request'],
         ['Actualiser les états', 'notif:refresh']
       ]
     },
     'privacy-manage': {
       title: 'Gestion des données',
-      description: 'Actions sur vos données locales. Les opérations destructrices demandent toujours une confirmation, et les sessions WhatsApp ne sont jamais supprimées par le vidage du cache.',
+      description: 'Actions sur vos données. Les opérations importantes demandent toujours une confirmation, et vos connexions ne sont jamais supprimées par le nettoyage des fichiers temporaires.',
       groups: [
         {
           title: 'Espace actuel',
@@ -2074,22 +1997,22 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
         }
       ],
       actions: [
-        ['Préparer un rapport diagnostic', 'open:report'],
-        ['Vider le cache temporaire uniquement', 'storage:clear', 'danger'],
-        ['Réinitialiser les préférences d’interface', 'prefs:reset', 'danger'],
-        ['Réinitialiser les sessions WhatsApp', 'session:reset', 'danger']
+        ['Préparer un rapport pour le support', 'open:report'],
+        ['Vider les fichiers temporaires', 'storage:clear', 'danger'],
+        ['Réinitialiser les préférences d’affichage', 'prefs:reset', 'danger'],
+        ['Déconnecter tous les appareils', 'session:reset', 'danger']
       ]
     },
     backup: {
       title: 'Sauvegarde et restauration',
-      description: 'Vos sessions WhatsApp sont sauvegardées localement sous forme chiffrée sur cet appareil, afin de restaurer la connexion après un plantage du moteur.',
-      notice: 'Il n’existe pas de sauvegarde cloud DJOUSSE TECH : si vous changez de téléphone, un nouveau jumelage sera nécessaire sur le nouvel appareil.',
+      description: 'Vos connexions sont sauvegardées sur votre téléphone, pour retrouver le bot actif après un souci.',
+      notice: 'Aucune sauvegarde en ligne : si vous changez de téléphone, il faudra refaire une connexion sur le nouvel appareil.',
       groups: [
         {
-          title: 'État réel',
+          title: 'État actuel',
           items: [
-            ['Sauvegardes chiffrées locales', 'settings-backup-bytes'],
-            ['Sessions appairées', 'data-engine-sessions']
+            ['Sauvegardes présentes', 'settings-backup-bytes'],
+            ['Appareils connectés', 'data-engine-sessions']
           ]
         }
       ],
@@ -2111,32 +2034,32 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
       actions: []
     },
     diagnostic: {
-      title: 'Diagnostic intelligent',
-      description: 'Des vérifications réelles, faites maintenant sur cet appareil : moteur, connexion WhatsApp, service Android, batterie, stockage et erreurs récentes. Aucune note arbitraire n’est produite.',
+      title: 'Diagnostic',
+      description: 'Des vérifications faites sur votre téléphone : connexion WhatsApp, fonctionnement en arrière-plan, batterie, stockage et soucis récents.',
       extraHtml: '<div id="diagList" class="module-list"></div>',
       actions: [
         ['Relancer le diagnostic', 'diagnostic:refresh'],
-        ['Redémarrer le moteur', 'engine:restart'],
-        ['Ouvrir les journaux techniques', 'logs:open'],
-        ['Vider le cache temporaire', 'storage:clear', 'danger']
+        ['Redémarrer le bot', 'engine:restart'],
+        ['Ouvrir l’Activité', 'logs:open'],
+        ['Vider les fichiers temporaires', 'storage:clear', 'danger']
       ]
     },
     report: {
       title: 'Signaler un problème',
-      description: 'Décrivez le problème, puis copiez le rapport généré localement (versions, états et erreurs récentes — sans votre numéro ni le contenu de vos messages) pour l’envoyer à l’assistance par le canal de votre choix. Rien n’est envoyé automatiquement.',
-      extraHtml: '<div class="settings-group"><h3>Votre description</h3><textarea id="reportDesc" rows="4" placeholder="Que se passe-t-il ? Que faisiez-vous juste avant ?"></textarea></div><div class="settings-group"><h3>Rapport technique (généré sur l’appareil)</h3><textarea id="reportText" rows="12" readonly></textarea><button type="button" class="primary-btn full" id="reportCopyBtn" style="margin-top:10px">Copier le rapport</button></div>',
+      description: 'Décrivez le problème, puis copiez le rapport préparé sur votre téléphone et envoyez-le à l’assistance par le canal de votre choix. Rien n’est envoyé automatiquement.',
+      extraHtml: '<div class="settings-group"><h3>Votre description</h3><textarea id="reportDesc" rows="4" placeholder="Que se passe-t-il ? Que faisiez-vous juste avant ?"></textarea></div><details class="settings-group"><summary>Informations pour le support</summary><p class="settings-rich-text">Ces informations aident l’assistance à vous répondre. Elles ne contiennent ni votre numéro ni le contenu de vos messages.</p><textarea id="reportText" rows="12" readonly></textarea><button type="button" class="primary-btn full" id="reportCopyBtn" style="margin-top:10px">Copier le rapport</button></details>',
       actions: [
         ['Régénérer le rapport', 'report:refresh'],
-        ['Ouvrir le diagnostic intelligent', 'open:diagnostic']
+        ['Ouvrir le diagnostic', 'open:diagnostic']
       ]
     },
     terms: {
       title: 'Conditions d’utilisation',
       description: 'Les règles d’usage de DJOUSSE TECH MD, en langage clair.',
-      extraHtml: '<div class="settings-group"><p class="settings-rich-text">DJOUSSE TECH MD est un outil de contrôle d’un bot WhatsApp exécuté localement sur votre téléphone. En l’utilisant, vous acceptez d’en faire un usage responsable et conforme à la loi applicable dans votre pays.</p></div>' +
+      extraHtml: '<div class="settings-group"><p class="settings-rich-text">DJOUSSE TECH MD vous permet de gérer un bot WhatsApp directement sur votre téléphone. En l’utilisant, vous acceptez d’en faire un usage responsable et conforme à la loi applicable dans votre pays.</p></div>' +
         '<div class="settings-group"><h3>Responsabilités</h3><p class="settings-rich-text">Vous êtes responsable des actions effectuées via votre compte WhatsApp et des contenus diffusés par le bot dans vos groupes. N’utilisez pas l’application pour du spam, du démarchage abusif, du contenu illégal ou toute activité nuisant à autrui.</p></div>' +
-        '<div class="settings-group"><h3>Bot non officiel et limites</h3><p class="settings-rich-text">La connexion s’appuie sur une bibliothèque non officielle : WhatsApp peut restreindre un numéro automatisé (voir la FAQ du Centre d’aide). Le fonctionnement continu dépend aussi des restrictions Android (batterie, arrière-plan) et ne peut pas être garanti à 100 %.</p></div>' +
-        '<div class="settings-group"><h3>Distribution</h3><p class="settings-rich-text">L’application est distribuée directement (hors Play Store) par DJOUSSE TECH EVOLUTION. N’installez que des APK provenant de la source officielle du projet.</p></div>',
+        '<div class="settings-group"><h3>À savoir</h3><p class="settings-rich-text">La connexion utilisée par le bot n’est pas officielle : WhatsApp peut restreindre un numéro automatisé (voir la FAQ du Centre d’aide). Le fonctionnement continu dépend aussi des réglages de votre téléphone (batterie, arrière-plan) et ne peut pas être garanti à 100 %.</p></div>' +
+        '<div class="settings-group"><h3>Distribution</h3><p class="settings-rich-text">L’application est distribuée directement par DJOUSSE TECH EVOLUTION. N’installez l’application que depuis la source officielle du projet.</p></div>',
       actions: [
         ['Ouvrir la politique de confidentialité', 'open:privacy-policy']
       ]
@@ -2144,35 +2067,34 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     'privacy-policy': {
       title: 'Politique de confidentialité',
       description: 'Ce que l’application fait de vos données, en résumé fidèle à son fonctionnement réel.',
-      extraHtml: '<div class="settings-group"><h3>Données locales</h3><p class="settings-rich-text">Sessions WhatsApp, réglages et journaux techniques sont conservés dans le stockage privé de l’application sur cet appareil. DJOUSSE TECH ne reçoit pas ces données.</p></div>' +
-        '<div class="settings-group"><h3>Communications nécessaires</h3><p class="settings-rich-text">La connexion WhatsApp échange avec les serveurs WhatsApp. Certaines commandes (recherche, météo, médias…) appellent des services tiers publics à votre demande. Les commandes d’IA peuvent transmettre le texte de la demande au fournisseur configuré dans le bot.</p></div>' +
-        '<div class="settings-group"><h3>Assistant DJOUSSE TECH</h3><p class="settings-rich-text">En mode local (défaut), vos questions restent sur l’appareil. Si vous activez le fournisseur distant, seule la question et un contexte technique sans données personnelles sont envoyés au fournisseur configuré ; les appels du fournisseur gratuit sont espacés d’environ 45 secondes.</p></div>' +
-        '<div class="settings-group"><h3>Vos choix</h3><p class="settings-rich-text">Videz le cache, révoquez une session, désactivez le fournisseur distant ou réinitialisez les sessions depuis les pages Confidentialité et Sécurité. Contact officiel du projet : Beautegar@gmail.com.</p></div>',
+      extraHtml: '<div class="settings-group"><h3>Données sur votre téléphone</h3><p class="settings-rich-text">Vos connexions, réglages et historique d’activité sont conservés dans l’espace privé de l’app sur votre téléphone. DJOUSSE TECH ne reçoit pas ces données.</p></div>' +
+        '<div class="settings-group"><h3>Communications nécessaires</h3><p class="settings-rich-text">Le bot échange avec WhatsApp pour rester connecté. Certaines commandes (recherche, météo, médias…) font appel à des services publics tiers à votre demande. Les commandes d’IA peuvent transmettre le texte de la demande au service configuré dans le bot.</p></div>' +
+        '<div class="settings-group"><h3>Assistant DJOUSSE TECH</h3><p class="settings-rich-text">En mode local (par défaut), vos questions restent sur votre téléphone. Si vous activez l’assistant en ligne, seule votre question et un contexte sans données personnelles sont envoyés au service configuré.</p></div>' +
+        '<div class="settings-group"><h3>Vos choix</h3><p class="settings-rich-text">Videz les fichiers temporaires, déconnectez un appareil, désactivez l’assistant en ligne ou déconnectez tous les appareils depuis les pages Confidentialité et Sécurité. Contact officiel du projet : Beautegar@gmail.com.</p></div>',
       actions: [
         ['Ouvrir Confidentialité', 'open:privacy']
       ]
     },
     licenses: {
       title: 'Licences et crédits',
-      description: 'Les bibliothèques open source embarquées dans l’application, et leurs licences.',
-      extraHtml: '<div class="settings-group"><h3>Bibliothèques principales</h3><p class="settings-rich-text">Baileys (connexion WhatsApp, licence MIT) · Capacitor (licence MIT) · Node.js Mobile et Node.js (licence Node.js) · FFmpegKit (modules sous licences LGPL/GPL selon les composants) · Icônes Lucide (licence ISC) · Composants AndroidX (licence Apache-2.0).</p></div>' +
-        '<div class="settings-group"><h3>Application</h3><p class="settings-rich-text">DJOUSSE TECH MD — DJOUSSE TECH EVOLUTION. Les textes complets des licences sont fournis avec chaque bibliothèque dans le dépôt du projet.</p></div>',
+      description: 'Les composants embarqués dans l’application et leurs licences.',
+      extraHtml: '<div class="settings-group"><h3>Composants principaux</h3><p class="settings-rich-text">Connexion WhatsApp · Interface de l’app · Moteur local · Vidéo et audio · Images et stickers · Icônes Lucide (licence ISC) · Composants Android (licence Apache-2.0). Les textes complets des licences sont fournis avec l’application.</p></div>' +
+        '<div class="settings-group"><h3>Application</h3><p class="settings-rich-text">DJOUSSE TECH MD — DJOUSSE TECH EVOLUTION.</p></div>',
       actions: []
     },
     about: {
       title: 'À propos de DJOUSSE TECH',
-      description: 'DJOUSSE TECH MD est une solution mobile de gestion et de contrôle de bot WhatsApp, conçue pour simplifier l’administration des communautés, l’exécution des commandes et la gestion des automatisations depuis un appareil Android — sans serveur distant personnel.',
+      description: 'DJOUSSE TECH MD gère votre bot WhatsApp directement sur votre téléphone : communautés, commandes et automatisations, en toute simplicité.',
       groups: [
         {
           title: 'Application',
           items: [
             ['Nom de l’application', 'settings-app-name'],
             ['Version de l’application', 'settings-app-version'],
-            ['Version du moteur Node.js', 'settings-about-node'],
             ['Android minimal pris en charge', 'settings-about-minandroid'],
             ['Mises à jour', 'settings-about-update'],
             ['Développeur', 'settings-developer'],
-            ['Numéro de build', 'settings-build']
+            ['Numéro de version', 'settings-build']
           ]
         }
       ],
@@ -2190,19 +2112,19 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
         '<div class="settings-item"><div class="settings-item-copy"><strong>DJOUSSE TECH MD</strong><small id="updateCurrent">Version inconnue</small></div></div>' +
         '<div class="settings-item"><div class="settings-item-copy"><strong>Dernière vérification</strong><small id="updateLast">Jamais</small></div></div></div>' +
         '<div class="settings-group"><h3>Mise à jour</h3>' +
-        '<p class="settings-rich-text" id="updateStatus">Vérifiez si une nouvelle version est disponible sur le dépôt officiel.</p>' +
+        '<p class="settings-rich-text" id="updateStatus">Vérifiez si une nouvelle version est disponible.</p>' +
         '<div id="updateNotes" class="update-notes" hidden></div>' +
         '<div id="updateProgress" class="settings-rich-text" hidden></div>' +
         '<button class="settings-action" type="button" id="btnCheckUpdate">Vérifier les mises à jour</button>' +
         '<button class="settings-action" type="button" id="btnDownloadUpdate" hidden>Télécharger et installer</button>' +
-        '<button class="settings-action" type="button" id="btnPickApk">Installer un APK depuis le téléphone</button></div>',
+        '<button class="settings-action" type="button" id="btnPickApk">Installer une mise à jour depuis le téléphone</button></div>',
       actions: []
     },
     danger: {
       title: 'Zone sensible',
-      description: 'Opérations puissantes et irréversibles. Elles demandent toujours une confirmation explicite, et la réinitialisation des sessions exige ensuite un nouveau jumelage WhatsApp.',
+      description: 'Opérations importantes et irréversibles. Elles demandent toujours une confirmation, et la déconnexion de tous les appareils demande ensuite une nouvelle connexion WhatsApp.',
       actions: [
-        ['Réinitialiser les sessions locales', 'session:reset', 'danger']
+        ['Déconnecter tous les appareils', 'session:reset', 'danger']
       ]
     }
   };
@@ -2240,7 +2162,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
     if (!page) {
       home.hidden = true;
       detail.hidden = false;
-      detailContent.innerHTML = '<h2 class="settings-detail-title">Section en préparation</h2><p class="settings-detail-description">Cette section n’est pas encore câblée au moteur.</p>';
+      detailContent.innerHTML = '<h2 class="settings-detail-title">Section en préparation</h2><p class="settings-detail-description">Cette section arrive bientôt.</p>';
       return;
     }
     home.hidden = true;
@@ -2284,8 +2206,8 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
       try { const inp = document.getElementById('profileNameInput'); if (inp) inp.value = localStorage.getItem('dj_profile_name') || ''; const sb = document.getElementById('profileSaveBtn'); if (sb) sb.addEventListener('click', function () { emitAction('profile:save'); });
         if (window.DJProfile) window.DJProfile.renderAll();
         const pb = document.getElementById('profilePhotoBtn'), pin = document.getElementById('profilePhotoInput'), pr = document.getElementById('profilePhotoRemove');
-        if (pb && pin) { pb.addEventListener('click', function () { pin.click(); }); pin.addEventListener('change', function () { const f = pin.files && pin.files[0]; if (!f || !window.DJProfile) return; window.DJProfile.readAndResize(f).then(function (d) { window.DJProfile.setPhoto(d); appNotify('Photo de profil mise à jour.'); }).catch(function () { appNotify('Photo invalide. Choisissez une image.'); }); }); }
-        if (pr) pr.addEventListener('click', function () { if (window.DJProfile) { window.DJProfile.setPhoto(''); appNotify('Photo de profil retirée.'); } });
+        if (pb && pin) { pb.addEventListener('click', function () { pin.click(); }); pin.addEventListener('change', function () { const f = pin.files && pin.files[0]; if (!f || !window.DJProfile) return; window.DJProfile.readAndResize(f).then(function (d) { try { localStorage.setItem('dj_profile_photo_custom', '1'); } catch (e) {} window.DJProfile.setPhoto(d); appNotify('Photo de profil mise à jour.'); }).catch(function () { appNotify('Photo invalide. Choisissez une image.'); }); }); }
+        if (pr) pr.addEventListener('click', function () { if (window.DJProfile) { try { localStorage.removeItem('dj_profile_photo_custom'); } catch (e) {} window.DJProfile.setPhoto(''); appNotify('Photo de profil retirée.'); } });
       } catch (e) {}
       refreshAndroidInfo();
     }
@@ -2336,7 +2258,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
       try { if (window.DJApp && window.DJApp.applyTheme) window.DJApp.applyTheme(val); } catch (e) {}
       appNotify('Thème mis à jour.');
     }
-    if (key === 'textsize') { document.documentElement.style.fontSize = val === 'xl' ? '18px' : (val === 'large' ? '16.5px' : ''); appNotify('Taille du texte mise à jour.'); }
+    if (key === 'textsize') { document.documentElement.dataset.textsize = val === 'normal' ? '' : val; document.documentElement.style.fontSize = val === 'xl' ? '19px' : (val === 'large' ? '17.5px' : ''); appNotify('Taille du texte mise à jour.'); }
     if (key === 'motion') { document.body.classList.toggle('reduce-motion', val === 'reduced'); appNotify('Préférence d’animations enregistrée.'); }
     if (key === 'language') { try { localStorage.setItem('dj_bot_lang', val); } catch (e) {} try { if (window.DJApp && window.DJApp.send) window.DJApp.send('bot:language:set', { lang: val }); } catch (e) {} appNotify('Langue enregistrée. Le bot répondra dans la langue choisie.'); }
   });
@@ -2372,8 +2294,9 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 
   try {
     const _ts = localStorage.getItem('djt_setting_textsize');
-    if (_ts === 'large') document.documentElement.style.fontSize = '16.5px';
-    if (_ts === 'xl') document.documentElement.style.fontSize = '18px';
+    if (_ts) document.documentElement.dataset.textsize = _ts === 'normal' ? '' : _ts;
+    if (_ts === 'large') document.documentElement.style.fontSize = '17.5px';
+    if (_ts === 'xl') document.documentElement.style.fontSize = '19px';
     if (localStorage.getItem('djt_setting_motion') === 'reduced') document.body.classList.add('reduce-motion');
   } catch (e) {}
 
@@ -2393,11 +2316,11 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
         'settings-whatsapp-last': data.lastConnection || 'Jamais',
         'settings-app-name': 'DJOUSSE TECH MD',
         'settings-developer': 'DJOUSSE TECH',
-        'settings-version': 'v18.20.4',
-        'settings-app-version': data.version || 'v18.20.4',
-        'settings-build': '2025.03',
+        'settings-version': (function () { try { const di = window.__djDeviceInfo; if (di && di.appVersion) return 'Version ' + di.appVersion; } catch (e) {} return 'Version 5.1.0'; })(),
+        'settings-app-version': (function () { try { const di = window.__djDeviceInfo; if (di && di.appVersion) return 'Version ' + di.appVersion; } catch (e) {} return (data.version ? 'Version ' + data.version : 'Version 5.1.0'); })(),
+        'settings-build': (function () { try { const di = window.__djDeviceInfo; if (di && di.versionCode) return String(di.versionCode); } catch (e) {} return '—'; })(),
         'settings-about-node': data.nodeVersion || '—',
-        'settings-about-minandroid': 'Android 7.0 (API 24) et supérieur',
+        'settings-about-minandroid': 'Android 7.0 et supérieur',
         'settings-about-update': 'Gérez les mises à jour dans Paramètres → Mises à jour'
       };
       Object.entries(fields).forEach(([id, value]) => {
@@ -2411,7 +2334,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   window.DJSettings.update({
     whatsappNumber: _initialStatus.number ? '+' + _initialStatus.number : 'Non lié',
     whatsappStatus: _initialStatus.state || 'En attente',
-    version: 'v18.20.4'
+    version: (window.__djDeviceInfo && window.__djDeviceInfo.appVersion) ? window.__djDeviceInfo.appVersion : '5.1.0'
   });
 })();
 </script>

@@ -1,6 +1,7 @@
 package com.djoussetech.md;
 
 import android.graphics.Color;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.WebSettings;
@@ -44,18 +45,22 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         registerBackHandler();
 
+        boolean night = (getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        int pageBackground = Color.parseColor(night ? "#121212" : "#FFFFFF");
+        int navigationBackground = Color.parseColor(night ? "#121212" : "#FFFFFF");
         try {
-            getWindow().setStatusBarColor(Color.parseColor("#0B1220"));
-            getWindow().setNavigationBarColor(Color.parseColor("#0D1626"));
+            getWindow().setStatusBarColor(Color.parseColor("#29B6F6"));
+            getWindow().setNavigationBarColor(navigationBackground);
             WindowInsetsControllerCompat controller =
                     new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
-            controller.setAppearanceLightStatusBars(false);
-            controller.setAppearanceLightNavigationBars(false);
+            controller.setAppearanceLightStatusBars(true);
+            controller.setAppearanceLightNavigationBars(!night);
         } catch (Exception ignored) { }
 
         View content = findViewById(android.R.id.content);
         if (content != null) {
-            content.setBackgroundColor(Color.parseColor("#0B1220"));
+            content.setBackgroundColor(pageBackground);
             ViewCompat.setOnApplyWindowInsetsListener(content, (v, windowInsets) -> {
                 Insets bars = windowInsets.getInsets(
                         WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime()
@@ -68,7 +73,7 @@ public class MainActivity extends BridgeActivity {
         try {
             if (getBridge() != null && getBridge().getWebView() != null) {
                 WebView wv = getBridge().getWebView();
-                wv.setBackgroundColor(Color.parseColor("#0B1220"));
+                wv.setBackgroundColor(pageBackground);
                 WebSettings ws = wv.getSettings();
                 ws.setDomStorageEnabled(true);
                 ws.setDatabaseEnabled(true);

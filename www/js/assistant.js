@@ -1,191 +1,173 @@
-/* Assistant DJOUSSE TECH — aide locale + diagnostic reel + fournisseur distant optionnel.
+/* Assistant DJOUSSE TECH — aide locale + diagnostic reel + assistant en ligne optionnel.
    - Base de connaissances locale (fonctionne hors ligne, aucune donnee envoyee).
    - Diagnostic : construit uniquement a partir des etats reels recus du moteur
-     (statistiques, evenements, stockage) et du plugin Android (appareil/service).
-   - Fournisseur distant (optionnel, desactive par defaut) : le backend relaie la
-     question + un contexte technique sans aucune donnee personnelle (aucun numero).
+     (statistiques, evenements, stockage) et du service Android (appareil/service).
+   - Assistant en ligne (optionnel, desactive par defaut) : la question + un
+     contexte technique sans aucune donnee personnelle (aucun numero).
      Preference geree par l'evenement assistant:setPref (stockee cote moteur). */
 (function () {
   'use strict';
 
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>\"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function icon(n, s) { return window.DJIcon ? window.DJIcon(n, s || 20) : ''; }
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
   function fmtBytes(n) { n = Number(n || 0); if (!n) return '0 o'; const u = ['o', 'Ko', 'Mo', 'Go']; let i = 0; while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; } return n.toFixed(i === 0 ? 0 : 1) + ' ' + u[i]; }
 
   var ARTICLES = [
     {
-      id: 'demarrage', cat: 'Démarrage', title: 'Démarrer et connecter votre bot en 5 minutes',
-      summary: 'Le parcours complet, de l’installation de l’APK à la première commande répondue par le bot.',
+      id: 'demarrage', cat: 'Démarrage', title: 'Démarrer et connecter votre bot',
+      summary: 'Le parcours complet, de l’installation à la première réponse du bot.',
       steps: [
-        'Installez l’APK DJOUSSE TECH MD sur ce téléphone, puis ouvrez l’application et touchez « Entrer dans l’application ».',
-        'Lisez l’écran d’avertissement : le bot utilise une connexion WhatsApp non officielle (voir la FAQ « risque de bannissement »).',
-        'Sur l’écran d’accueil, vérifiez que « Runtime Node.js » affiche la version du moteur : le moteur local a démarré.',
-        'Allez dans « Connexion WhatsApp », choisissez votre pays, saisissez votre numéro, puis touchez « Obtenir le code de jumelage ».',
-        'Sur votre téléphone principal, ouvrez WhatsApp → Appareils connectés → Associer un appareil → « Associer avec un numéro de téléphone », puis saisissez le code à 8 caractères.',
-        'Revenez sur l’accueil : l’état doit passer à « Connecté ». Testez avec une commande, par exemple .menu, envoyée dans un groupe autorisé.'
+        'Installez DJOUSSE TECH MD sur ce téléphone, puis ouvrez l’application.',
+        'Sur l’écran d’accueil, touchez « Démarrer » et attendez que votre assistant soit prêt.',
+        'Allez dans « Connexion WhatsApp », choisissez votre pays et saisissez votre numéro.',
+        'Touchez « Obtenir le code de connexion ». Sur votre téléphone principal : WhatsApp → Appareils connectés → Associer un appareil → Associer avec un numéro de téléphone, puis saisissez le code à 8 caractères.',
+        'Revenez sur l’accueil : l’état passe à « Connecté ». Testez en envoyant .menu dans un groupe autorisé.'
       ],
       action: { label: 'Ouvrir la connexion WhatsApp', kind: 'go', target: 'connect' }
     },
     {
-      id: 'whatsapp-code', cat: 'Connexion WhatsApp', title: 'Se connecter à WhatsApp avec le code à 8 caractères',
-      summary: 'Comment générer le code, où le saisir, et que faire en cas d’erreur ou de délai dépassé.',
+      id: 'whatsapp-code', cat: 'Connexion WhatsApp', title: 'Se connecter avec le code à 8 caractères',
+      summary: 'Comment obtenir le code, où le saisir, et que faire s’il expire.',
       steps: [
-        'Dans Paramètres rapides de l’app (écran Connexion), saisissez le numéro international complet (indicatif + numéro, 8 à 15 chiffres).',
-        'Touchez « Obtenir le code de jumelage » : le moteur demande un code à WhatsApp. Cela peut prendre quelques secondes.',
-        'Sur le téléphone principal : WhatsApp → Paramètres → Appareils connectés → Associer un appareil → Associer avec un numéro de téléphone.',
+        'Dans l’écran Connexion, saisissez votre numéro complet (indicatif + numéro).',
+        'Touchez « Obtenir le code de connexion » et patientez quelques secondes.',
+        'Sur votre téléphone principal : WhatsApp → Paramètres → Appareils connectés → Associer un appareil → Associer avec un numéro de téléphone.',
         'Saisissez le code affiché (format XXXX-XXXX). Le bouton Copier évite les erreurs de recopie.',
-        'Si le code expire ou si WhatsApp refuse (« trop de tentatives »), attendez quelques minutes avant de régénérer un code : WhatsApp limite les demandes répétées.',
-        'Une fois associé, la session est conservée sur cet appareil : inutile de recommencer à chaque ouverture.'
+        'Si le code expire, attendez quelques minutes puis demandez-en un nouveau. La connexion est ensuite conservée : inutile de recommencer à chaque ouverture.'
       ],
       action: { label: 'Ouvrir la connexion WhatsApp', kind: 'go', target: 'connect' }
     },
     {
-      id: 'qr-code', cat: 'Connexion WhatsApp', title: 'QR code : quand il apparaît et que faire',
-      summary: 'Le moteur peut émettre un QR de connexion WhatsApp. Dans cette application, le jumelage par code reste la voie recommandée.',
+      id: 'qr-code', cat: 'Connexion WhatsApp', title: 'Se connecter avec le code QR',
+      summary: 'Le code QR s’affiche dans l’écran de connexion. Vous pouvez le scanner ou utiliser le code à 8 caractères.',
       steps: [
-        'Si WhatsApp bascule en mode QR (par exemple après une réinitialisation de session), le moteur reçoit un QR de connexion.',
-        'Sur cet appareil, le QR est reçu sous forme technique dans l’écran de connexion : il n’est pas affichable en image scannable fiable dans cette version.',
-        'La méthode recommandée reste le code à 8 caractères (voir le guide « Connexion avec le code »), qui produit le même résultat sans scan.',
-        'Si malgré tout un QR s’affiche sur un autre écran : WhatsApp principal → Appareils connectés → Associer un appareil → pointez la caméra vers le QR, puis confirmez sur le téléphone principal.',
-        'Un QR expire vite : s’il ne se scanne pas en quelques secondes, recommencez l’association par code.'
+        'Ouvrez l’écran Connexion WhatsApp.',
+        'Si un code QR s’affiche, ouvrez WhatsApp sur votre téléphone principal : Appareils connectés → Associer un appareil, puis pointez la caméra vers le code.',
+        'Vous préférez taper ? Utilisez le code à 8 caractères affiché au-dessus : les deux méthodes donnent le même résultat.',
+        'Le code QR expire vite : s’il ne se scanne pas en quelques secondes, demandez-en un nouveau.'
       ],
       action: { label: 'Ouvrir la connexion WhatsApp', kind: 'go', target: 'connect' }
     },
     {
       id: 'bot-demarre-plus', cat: 'Diagnostic', title: 'Mon bot ne démarre plus',
-      summary: 'Vérifications guidées, dans l’ordre : moteur, service Android, batterie, puis journaux.',
+      summary: 'Vérifications dans l’ordre : démarrage, notifications, batterie, puis Activité.',
       steps: [
-        'Ouvrez l’accueil : regardez « État du service » et « Runtime Node.js ». Si la version du moteur s’affiche, le moteur a démarré.',
-        'Vérifiez la notification persistante « DJOUSSE TECH MD actif » : elle prouve que le service au premier plan tourne.',
-        'Touchez « Démarrer » sur l’accueil : le bot restaure ses sessions locales déjà jumelées.',
-        'Si l’état reste « Déconnecté », ouvrez les journaux (Paramètres → Assistance → Diagnostic, ou Accueil → Journaux) et cherchez une erreur en rouge vers la fin.',
-        'Si le bot se coupe après la mise en veille : suivez le guide « Batterie et arrière-plan » (exemption de batterie + démarrage automatique pour Tecno, Infinix, Xiaomi…).',
-        'En dernier recours, touchez « Redémarrer » sur l’accueil. Si le problème persiste, générez un rapport depuis Signaler un problème et partagez-le.'
+        'Sur l’accueil, touchez « Démarrer » et attendez quelques secondes.',
+        'Vérifiez que la notification du bot est visible : elle indique que le bot tourne.',
+        'Si le bot s’arrête pendant la nuit, suivez le guide « Garder le bot actif » : autorisez le fonctionnement en continu et le démarrage au redémarrage.',
+        'Ouvrez l’Activité (Accueil → Activité) pour voir ce que le bot a fait récemment.',
+        'Si rien ne fonctionne, touchez « Redémarrer » sur l’accueil. Le problème persiste ? Préparez un rapport depuis Signaler un problème.'
       ],
-      action: { label: 'Lancer le diagnostic intelligent', kind: 'page', target: 'diagnostic' }
+      action: { label: 'Ouvrir le diagnostic', kind: 'page', target: 'diagnostic' }
     },
     {
-      id: 'groupes', cat: 'Groupes', title: 'Autoriser des groupes et régler leurs protections',
-      summary: 'Par défaut, un groupe non sélectionné est ignoré. Vous choisissez précisément où le bot a le droit d’agir.',
+      id: 'groupes', cat: 'Groupes', title: 'Choisir où le bot répond',
+      summary: 'Par défaut, le bot ignore les groupes. Vous choisissez précisément où il a le droit d’agir.',
       steps: [
-        'Allez dans Groupes, touchez « Sync » une fois WhatsApp connecté pour récupérer la liste réelle de vos groupes.',
-        'Activez l’interrupteur des groupes où le bot doit répondre. Les autres restent ignorés, même si une protection y est activée.',
-        'Ouvrez « Protections » sur un groupe pour régler ses protections une par une : elles sont indépendantes des autres groupes.',
-        'Choisissez un profil (Maximale, Standard, Minimal) pour appliquer un ensemble cohérent en un toucher, puis ajustez au besoin.',
-        'Les réglages WhatsApp du groupe (lecture seule, verrouillage) n’apparaissent que si le bot est administrateur du groupe.',
-        'Astuce : le filtre Tous / Autorisés / Ignorés aide les comptes présents dans de nombreux groupes.'
+        'Ouvrez Mes Groupes, puis touchez « Actualiser » une fois le bot connecté.',
+        'Activez les groupes où le bot doit répondre. Les autres restent ignorés.',
+        'Ouvrez « Protections » sur un groupe pour régler anti-lien, anti-spam et messages de bienvenue.',
+        'Choisissez un profil (Maximale, Standard, Minimal) pour tout régler en un toucher.'
       ],
       action: { label: 'Ouvrir Mes Groupes', kind: 'go', target: 'groups' }
     },
     {
-      id: 'commandes', cat: 'Commandes', title: 'Utiliser le Centre de commandes',
-      summary: 'Catalogue, recherche, favoris, terminal manuel et historique de vos dernières exécutions.',
+      id: 'commandes', cat: 'Commandes', title: 'Utiliser les commandes du bot',
+      summary: 'Liste des commandes, recherche, favoris et lancement direct.',
       steps: [
-        'L’onglet Commandes liste les commandes réellement chargées par le moteur, avec leur description.',
-        'Recherchez par nom ou par mot-clé, puis marquez vos commandes fréquentes avec l’étoile : le filtre « Favoris » les regroupe.',
+        'Ouvrez l’onglet Commandes : toutes les commandes disponibles y sont listées avec leur description.',
+        'Recherchez par nom ou mot-clé, et marquez vos favorites avec l’étoile.',
         'Le bouton Copier met la commande dans le presse-papiers pour la coller dans WhatsApp.',
-        'Le terminal intégré exécute une commande ici même (par exemple .ping) et enregistre le résultat dans l’historique récent.',
-        'Les commandes de groupe (protections, bienvenue…) se règlent depuis Groupes → Protections du groupe concerné.',
-        'Les commandes dangereuses d’exécution système (eval, exec…) sont volontairement absentes sur mobile : elles mettraient l’appareil et les sessions en danger.'
+        'Vous pouvez aussi lancer une commande directement depuis l’app avec « Lancer une commande » (par exemple .ping).'
       ],
       action: { label: 'Ouvrir le Centre de commandes', kind: 'go', target: 'modules' }
     },
     {
       id: 'automatisations', cat: 'Automatisations', title: 'Comprendre les automatisations',
-      summary: 'Ce que les interrupteurs font réellement, et ce qui se règle par groupe plutôt que globalement.',
+      summary: 'Ce que les interrupteurs font, et ce qui se règle par groupe.',
       steps: [
-        'L’écran Automatisations affiche l’état réel transmis par le moteur : mode du bot, nombre de groupes avec bienvenue/départ, et réglages owner.',
-        'Les interrupteurs (lecture automatique, frappe automatique, toujours en ligne…) enregistrent immédiatement la préférence côté moteur.',
-        'Les messages de bienvenue et de départ se règlent par groupe : Groupes → Protections du groupe.',
-        'Le mode nuit par groupe (plages horaires) apparaît dans la liste des automatisations lorsqu’il est configuré pour un groupe.',
-        'Le mode Self limite le bot à votre propre numéro ; le mode Public répond aux membres autorisés. Changez-le depuis l’accueil.'
+        'L’écran Automatisations montre l’état actuel : mode du bot, groupes avec messages de bienvenue et de départ.',
+        'Les interrupteurs (lecture automatique, frappe automatique, toujours en ligne…) s’enregistrent tout de suite.',
+        'Les messages de bienvenue et de départ se règlent par groupe : Mes Groupes → Protections.',
+        'Le mode Personnel limite le bot à votre propre numéro ; le mode Public répond aux membres des groupes autorisés. Changez-le depuis l’accueil.'
       ],
       action: { label: 'Ouvrir les automatisations', kind: 'go', target: 'automations' }
     },
     {
-      id: 'batterie', cat: 'Batterie & arrière-plan', title: 'Batterie et arrière-plan : empêcher Android de tuer le bot',
-      summary: 'Sur Tecno, Infinix, Xiaomi, Samsung et bien d’autres, le système coupe les applis en arrière-plan. Voici les trois réglages qui changent tout.',
+      id: 'batterie', cat: 'Batterie & arrière-plan', title: 'Garder le bot actif',
+      summary: 'Sur de nombreux téléphones, le système coupe les applis en arrière-plan. Voici les réglages qui changent tout.',
       steps: [
-        '1) Exemption de batterie : Paramètres → Fonctionnement → « Demander l’exemption de batterie », et choisissez « Autoriser » / « Ne pas optimiser ».',
-        '2) Démarrage automatique : Paramètres → Fonctionnement → « Réglages de démarrage automatique », puis activez DJOUSSE TECH MD dans la liste du constructeur.',
-        '3) Gardez la notification persistante visible : elle indique que le service tourne. Ne « nettoyez » pas l’app depuis l’écran des récentes.',
-        'Après un redémarrage du téléphone, Android limite les relances automatiques : touchez la notification « Touchez pour relancer » pour redémarrer le bot.',
-        'Si le bot se déconnecte la nuit, vérifiez aussi les optimisations du constructeur (économie d’énergie stricte, veille profonde) dans les réglages Batterie du téléphone.'
+        'Paramètres → Garder le bot actif → « Autoriser le fonctionnement en continu », puis choisissez « Autoriser » dans l’écran du téléphone.',
+        'Activez aussi « Autoriser le démarrage au redémarrage du téléphone » (utile sur Tecno, Infinix, Xiaomi, Samsung…).',
+        'Gardez la notification du bot visible : elle indique que le bot tourne. Ne fermez pas l’app depuis les récentes.',
+        'Après un redémarrage du téléphone, touchez la notification « Touchez pour relancer le bot ».'
       ],
-      action: { label: 'Ouvrir Fonctionnement', kind: 'page', target: 'operation' }
+      action: { label: 'Ouvrir Garder le bot actif', kind: 'page', target: 'operation' }
     },
     {
-      id: 'notifications', cat: 'Notifications', title: 'Notifications : autorisations et notification persistante',
-      summary: 'Pourquoi l’application demande les notifications, et comment vérifier leur état réel.',
+      id: 'notifications', cat: 'Notifications', title: 'Notifications',
+      summary: 'Pourquoi l’app demande les notifications, et comment vérifier.',
       steps: [
-        'La notification persistante « DJOUSSE TECH MD actif » prouve que le service tourne et permet de l’arrêter explicitement.',
-        'Sur Android 13 et supérieur, les notifications exigent votre accord : Paramètres → Notifications → « Activer les autorisations ».',
-        'L’état affiché dans cette page vient directement d’Android (activées ou non) : touchez « Actualiser l’état » après un changement.',
-        'Si vous ouvrez les réglages système depuis cette page, revenez ensuite dans l’application : l’état se met à jour quand vous actualisez.',
-        'Couper les notifications du système peut masquer la notification du service : le bot continue mais devient plus vulnérable aux coupures.'
+        'La notification visible « Votre bot est actif » indique que le bot tourne.',
+        'Sur Android 13 et plus récent, accordez les notifications : Paramètres → Notifications → « Activer ».',
+        'Touchez « Actualiser l’état » après un changement pour vérifier.',
+        'Couper les notifications ne stoppe pas le bot, mais vous prévient moins vite en cas de souci.'
       ],
       action: { label: 'Ouvrir les notifications', kind: 'page', target: 'notifications' }
     },
     {
-      id: 'stockage', cat: 'Stockage', title: 'Stockage local : ce qui prend de la place, et nettoyer sans risque',
-      summary: 'Sessions, base locale, sauvegardes chiffrées, journaux et cache — avec ce que le nettoyage préserve.',
+      id: 'stockage', cat: 'Stockage', title: 'Stockage : ce qui prend de la place',
+      summary: 'Et comment nettoyer sans risque.',
       steps: [
-        'La page Stockage détaille l’espace réel utilisé par chaque catégorie, mesuré sur l’appareil.',
-        '« Vider le cache temporaire » supprime uniquement les fichiers temporaires, téléchargements et journaux : vos sessions WhatsApp, votre base locale et vos sauvegardes chiffrées sont préservées.',
-        'Les journaux techniques sont tronqués automatiquement au-delà de 2 Mo.',
-        'Si l’espace reste élevé, ce sont généralement les sessions (identifiants WhatsApp) : ne les supprimez que si vous voulez refaire un jumelage.',
-        'Après une mise à jour de l’APK, les données restent en place : l’espace ne doit pas repartir de zéro.'
+        'La page Stockage détaille l’espace utilisé par chaque catégorie.',
+        '« Vider les fichiers temporaires » ne supprime que le temporaire : vos connexions et vos données sont conservées.',
+        'Si l’espace reste élevé, déconnectez puis reconnectez un appareil pour repartir léger.'
       ],
       action: { label: 'Ouvrir Stockage et données', kind: 'page', target: 'storage' }
     },
     {
-      id: 'securite', cat: 'Sécurité', title: 'Sécurité : sessions WhatsApp et données locales',
-      summary: 'Comment vos identifiants de connexion sont conservés, protégés, et comment les révoquer.',
+      id: 'securite', cat: 'Sécurité', title: 'Sécurité : vos données',
+      summary: 'Où sont vos données, et comment protéger votre compte.',
       steps: [
-        'Vos identifiants WhatsApp restent sur cet appareil, dans le stockage privé de l’application. Ils ne sont jamais envoyés à un serveur DJOUSSE TECH.',
-        'Une sauvegarde chiffrée locale des sessions est maintenue (chiffrement avec une clé générée sur l’appareil) pour restaurer après un plantage.',
-        'Ne partagez jamais les fichiers de session et n’installez pas de version modifiée de l’APK : un APK se décompile en quelques secondes.',
-        'Pour révoquer un accès : Appareils et sessions → Révoquer, ou déconnectez l’appareil depuis WhatsApp → Appareils connectés sur votre téléphone principal.',
-        'L’assistant distant est désactivé par défaut : vos questions ne quittent l’appareil que si vous l’activez explicitement.'
+        'Vos données restent sur ce téléphone, dans l’espace privé de l’app.',
+        'Une sauvegarde sécurisée de vos connexions est maintenue pour retrouver le bot actif après un souci.',
+        'N’installez jamais une version modifiée de l’app : installez uniquement depuis la source officielle.',
+        'Pour couper un accès : Appareils connectés → Déconnecter, ou depuis WhatsApp → Appareils connectés sur votre téléphone principal.'
       ],
-      action: { label: 'Ouvrir Confidentialité et sécurité', kind: 'page', target: 'security' }
+      action: { label: 'Ouvrir la sécurité', kind: 'page', target: 'security' }
     },
     {
-      id: 'faq-ban', cat: 'FAQ', title: 'Mon numéro peut-il être banni par WhatsApp ?',
-      summary: 'Réponse honnête : le risque existe, car la connexion utilise une bibliothèque non officielle (Baileys).',
+      id: 'faq-ban', cat: 'FAQ', title: 'Mon numéro peut-il être restreint par WhatsApp ?',
+      summary: 'Réponse honnête : le risque existe, car le bot n’est pas un client WhatsApp officiel.',
       steps: [
-        'WhatsApp réserve ses conditions aux clients officiels. Un bot automatisé peut donc, dans certains cas, entraîner une restriction du numéro.',
-        'Réduisez le risque : pas de démarchage de masse, pas de messages identiques en rafale, pas de contenu interdit, respectez les personnes.',
-        'Évitez les comportements de spam (flood volontaires, invitations en masse) : les protections du bot existent justement pour les éviter dans vos groupes.',
-        'Ce risque ne peut pas être « désactivé » par un réglage de l’application, et aucun message de bienvenue ne doit le nier.',
-        'Si WhatsApp restreint votre numéro, suivez la procédure officielle dans WhatsApp. Vous pouvez révoquer la session ici et réassocier plus tard.'
+        'Un bot automatisé peut, dans certains cas, entraîner une restriction du numéro par WhatsApp.',
+        'Réduisez le risque : pas de démarchage de masse, pas de messages identiques en rafale, respectez les personnes.',
+        'Les protections du bot (anti-spam, anti-lien) existent justement pour éviter les abus dans vos groupes.',
+        'Aucun réglage de l’app ne peut supprimer ce risque. En cas de restriction, suivez la procédure officielle dans WhatsApp.'
       ],
       action: { label: 'Lire la politique de confidentialité', kind: 'page', target: 'privacy-policy' }
     },
     {
-      id: 'faq-update', cat: 'FAQ', title: 'Mettre à jour l’application sans perdre mes sessions',
-      summary: 'Installez le nouvel APK par-dessus l’ancien : vos sessions et réglages locaux sont conservés.',
+      id: 'faq-update', cat: 'FAQ', title: 'Mettre à jour l’application',
+      summary: 'Vos données sont conservées lors d’une mise à jour.',
       steps: [
-        'Téléchargez le nouvel APK depuis la page d’installation officielle du projet.',
-        'Installez-le par-dessus l’existant (même signature) : Android conserve les données de l’application.',
-        'Vérifiez la version affichée dans Paramètres → À propos après l’installation.',
-        'Si l’interface semble ancienne après la mise à jour, fermez complètement l’application depuis les récentes, puis rouvrez-la.',
-        'En cas de souci persistant, le rapport de problème (Assistance → Signaler un problème) inclut les versions détectées.'
+        'Téléchargez la nouvelle version depuis la page officielle du projet.',
+        'Installez-la par-dessus l’existante : vos données sont conservées.',
+        'Vérifiez la version dans Paramètres → À propos.',
+        'Si l’app semble inhabituelle après la mise à jour, fermez-la complètement puis rouvrez-la.'
       ],
       action: { label: 'Ouvrir À propos', kind: 'page', target: 'about' }
     },
     {
-      id: 'glossaire', cat: 'Glossaire', title: 'Glossaire : les mots importants, simplement',
-      summary: 'Jumelage, allowlist, runtime, service au premier plan, mode Self… en français clair.',
+      id: 'glossaire', cat: 'Glossaire', title: 'Les mots importants, simplement',
+      summary: 'Quelques mots de l’app, expliqués en français clair.',
       steps: [
-        'Jumelage : l’association de votre numéro WhatsApp au bot, par code à 8 caractères ou par QR.',
-        'Allowlist (liste d’autorisation) : la sélection des groupes où le bot a le droit de répondre. Hors liste = ignoré.',
-        'Runtime Node.js : le moteur qui fait tourner le bot directement sur le téléphone, sans serveur.',
-        'Service au premier plan : le service Android qui garde le moteur en vie en arrière-plan, avec sa notification persistante.',
-        'Session : l’identité WhatsApp appairée sur cet appareil (identifiants conservés localement, sauvegardés de façon chiffrée).',
-        'Mode Public / Mode Self : en Public, le bot répond aux membres des groupes autorisés ; en Self, seul votre propre numéro le déclenche.',
-        'Cache : fichiers temporaires régénérables (téléchargements, médias temporaires). Le vider ne touche ni aux sessions ni aux réglages.'
+        'Connexion : l’association de votre numéro WhatsApp au bot, par code QR ou code à 8 caractères.',
+        'Groupes autorisés : les groupes où le bot a le droit de répondre. Les autres sont ignorés.',
+        'Appareil connecté : le compte WhatsApp utilisé par le bot sur ce téléphone.',
+        'Mode Public / Mode Personnel : en Public, le bot répond aux membres des groupes autorisés ; en Personnel, seul votre numéro le déclenche.',
+        'Fichiers temporaires : des fichiers régénérables. Les vider ne touche ni à vos connexions ni à vos réglages.'
       ],
       action: { label: 'Ouvrir le Centre d’aide', kind: 'page', target: 'help' }
     }
@@ -242,36 +224,36 @@
     var warns = ctx.events.filter(function (e) { return e.level === 'warn' || e.level === 'err'; });
     var checks = [];
     checks.push(st.engineReady
-      ? { label: 'Moteur Node.js', status: 'ok', detail: 'Prêt — ' + (st.nodeVersion || 'version inconnue') + ', ' + (st.commandsTotal != null ? st.commandsTotal : '—') + ' commandes chargées' }
-      : { label: 'Moteur Node.js', status: 'warn', detail: 'Démarrage en cours ou arrêté — touchez « Démarrer » sur l’accueil si rien ne se passe' });
+      ? { label: 'Bot', status: 'ok', detail: 'Prêt — ' + (st.commandsTotal != null ? st.commandsTotal : '—') + ' commandes disponibles' }
+      : { label: 'Bot', status: 'warn', detail: 'Démarrage en cours ou arrêté — touchez « Démarrer » sur l’accueil si rien ne se passe' });
     var waState = status.state || st.status || '';
     checks.push(waState === 'connected'
       ? { label: 'Connexion WhatsApp', status: 'ok', detail: 'Connecté' + (status.number ? ' (+' + status.number + ')' : '') }
-      : { label: 'Connexion WhatsApp', status: 'warn', detail: 'Non connecté (état : ' + (waState || 'inconnu') + ') — voir l’écran Connexion WhatsApp' });
+      : { label: 'Connexion WhatsApp', status: 'warn', detail: 'Non connecté — voir l’écran Connexion WhatsApp' });
     checks.push(dev.serviceRunning === true
-      ? { label: 'Service Android', status: 'ok', detail: 'En cours d’exécution (notification persistante active)' }
+      ? { label: 'Bot en arrière-plan', status: 'ok', detail: 'Actif (notification visible)' }
       : (dev.serviceRunning === false
-        ? { label: 'Service Android', status: 'warn', detail: 'Arrêté — touchez « Démarrer » sur l’accueil' }
-        : { label: 'Service Android', status: 'unknown', detail: 'Information indisponible dans ce contexte' }));
+        ? { label: 'Bot en arrière-plan', status: 'warn', detail: 'Arrêté — touchez « Démarrer » sur l’accueil' }
+        : { label: 'Bot en arrière-plan', status: 'unknown', detail: 'Information indisponible dans ce contexte' }));
     checks.push(dev.notificationsEnabled === true
       ? { label: 'Notifications', status: 'ok', detail: 'Autorisées' }
       : (dev.notificationsEnabled === false
         ? { label: 'Notifications', status: 'warn', detail: 'Désactivées — Paramètres → Notifications pour les réactiver' }
         : { label: 'Notifications', status: 'unknown', detail: 'Information indisponible dans ce contexte' }));
     checks.push(dev.batteryExempt === true
-      ? { label: 'Batterie', status: 'ok', detail: 'Exemption d’optimisation accordée' }
+      ? { label: 'Batterie', status: 'ok', detail: 'Fonctionnement en continu autorisé' }
       : (dev.batteryExempt === false
-        ? { label: 'Batterie', status: 'warn', detail: 'Optimisation active : Android peut couper le bot en veille — exemption recommandée' }
+        ? { label: 'Batterie', status: 'warn', detail: 'Le téléphone peut couper le bot en veille — autorisez le fonctionnement en continu' }
         : { label: 'Batterie', status: 'unknown', detail: 'Information indisponible dans ce contexte' }));
     checks.push(ctx.storage && ctx.storage.totalBytes != null
-      ? { label: 'Stockage local', status: 'ok', detail: fmtBytes(ctx.storage.totalBytes) + ' utilisés par les données du bot' }
-      : { label: 'Stockage local', status: 'unknown', detail: 'Calcul non encore reçu — ouvrez Stockage et données' });
+      ? { label: 'Stockage', status: 'ok', detail: fmtBytes(ctx.storage.totalBytes) + ' utilisés par le bot' }
+      : { label: 'Stockage', status: 'unknown', detail: 'Calcul non encore reçu — ouvrez Stockage et données' });
     checks.push(st.sessions != null
-      ? { label: 'Sessions WhatsApp', status: st.sessions > 0 ? 'ok' : 'warn', detail: st.sessions > 0 ? (st.sessions + ' session(s) appairée(s) sur cet appareil') : 'Aucune session : jumelage nécessaire' }
-      : { label: 'Sessions WhatsApp', status: 'unknown', detail: 'Information indisponible' });
+      ? { label: 'Appareils connectés', status: st.sessions > 0 ? 'ok' : 'warn', detail: st.sessions > 0 ? (st.sessions + ' appareil(s) connecté(s) sur ce téléphone') : 'Aucun appareil connecté : connexion nécessaire' }
+      : { label: 'Appareils connectés', status: 'unknown', detail: 'Information indisponible' });
     checks.push(errs.length
-      ? { label: 'Erreurs récentes', status: 'warn', detail: errs.length + ' erreur(s) — dernière : ' + (errs[0].title || errs[0].detail || '') + ' (détail dans les journaux)' }
-      : { label: 'Erreurs récentes', status: 'ok', detail: warns.length ? ('Aucune erreur, ' + warns.length + ' avertissement(s)') : 'Aucune erreur récente relevée' });
+      ? { label: 'Soucis récents', status: 'warn', detail: errs.length + ' souci(s) récemment relevé(s) — ouvrez l’Activité pour en savoir plus' }
+      : { label: 'Soucis récents', status: 'ok', detail: warns.length ? ('Aucun souci, ' + warns.length + ' point(s) d’attention') : 'Aucun souci récent relevé' });
     return checks;
   }
 
@@ -291,7 +273,7 @@
         title: 'Je peux vous aider avec le Centre d’aide',
         intro: 'Je n’ai pas de réponse toute faite à cette question précise, mais ces guides correspondent probablement à votre besoin :',
         facts: [],
-        steps: hits.length ? hits.map(function (h) { return h.title + ' — ' + h.summary; }) : ['Essayez de reformuler avec un mot-clé : démarrage, WhatsApp, groupes, commandes, batterie, stockage, sécurité…', 'Ou lancez le diagnostic intelligent pour un état réel de l’appareil.'],
+        steps: hits.length ? hits.map(function (h) { return h.title + ' — ' + h.summary; }) : ['Essayez de reformuler avec un mot-clé : démarrage, WhatsApp, groupes, commandes, batterie, stockage, sécurité…', 'Ou lancez un diagnostic pour un état réel de votre téléphone.'],
         action: { label: 'Ouvrir le Centre d’aide', kind: 'page', target: 'help' }
       };
     }
@@ -300,11 +282,11 @@
       var st = (ctx && ctx.stats) || {};
       var status = (ctx && ctx.status) || {};
       var errs = ((ctx && ctx.events) || []).filter(function (e) { return e.level === 'err'; });
-      facts.push('Moteur : ' + (st.engineReady ? 'prêt (' + (st.nodeVersion || '?') + ')' : 'pas encore prêt ou arrêté') + '.');
-      facts.push('WhatsApp : ' + (status.state || st.status || 'inconnu') + (status.number ? ' pour le +' + status.number : '') + '.');
-      facts.push('Sessions appairées sur cet appareil : ' + (st.sessions != null ? st.sessions : 'inconnues') + '.');
-      facts.push(errs.length ? ('Erreurs récentes relevées : ' + errs.length + ' (dernière : ' + (errs[0].title || errs[0].detail || 'voir journaux') + ').') : 'Aucune erreur récente dans les événements du moteur.');
-      if (ctx && ctx.device) facts.push('Service Android : ' + (ctx.device.serviceRunning ? 'en cours d’exécution' : 'arrêté') + ' ; notifications : ' + (ctx.device.notificationsEnabled ? 'activées' : 'désactivées') + ' ; batterie : ' + (ctx.device.batteryExempt ? 'exemptée des optimisations' : 'optimisation active') + '.');
+      facts.push('Bot : ' + (st.engineReady ? 'prêt' : 'pas encore prêt ou arrêté') + '.');
+      facts.push('WhatsApp : ' + (status.state === 'connected' ? 'connecté' : 'non connecté') + (status.number ? ' pour le +' + status.number : '') + '.');
+      facts.push('Appareils connectés sur ce téléphone : ' + (st.sessions != null ? st.sessions : 'inconnus') + '.');
+      facts.push(errs.length ? ('Soucis récents relevés : ' + errs.length + ' (ouvrez l’Activité pour en savoir plus).') : 'Aucun souci récent relevé.');
+      if (ctx && ctx.device) facts.push('Bot en arrière-plan : ' + (ctx.device.serviceRunning ? 'actif' : 'arrêté') + ' ; notifications : ' + (ctx.device.notificationsEnabled ? 'activées' : 'désactivées') + ' ; batterie : ' + (ctx.device.batteryExempt ? 'fonctionnement en continu autorisé' : 'le téléphone peut couper le bot en veille') + '.');
     }
     return {
       title: art.title,
@@ -336,7 +318,7 @@
     if (ans.title) h += '<strong class="assistant-title">' + esc(ans.title) + '</strong>';
     if (ans.intro) h += '<p>' + esc(ans.intro) + '</p>';
     if (ans.facts && ans.facts.length) {
-      h += '<div class="assistant-facts"><b>Faits confirmés sur cet appareil</b><ul>' + ans.facts.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul></div>';
+      h += '<div class="assistant-facts"><b>Confirmé sur ce téléphone</b><ul>' + ans.facts.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul></div>';
     }
     if (ans.steps && ans.steps.length) {
       h += '<ol class="assistant-steps">' + ans.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>';
@@ -355,7 +337,7 @@
         else if (a.kind === 'send' && window.DJApp && window.DJApp.send) {
           if (a.confirm && !window.confirm(a.confirm)) return;
           window.DJApp.send(a.event, a.payload || {});
-          if (window.DJApp.notify) window.DJApp.notify(a.label + ' : demande envoyée au moteur.');
+          if (window.DJApp.notify) window.DJApp.notify(a.label + ' : demande envoyée.');
         }
       } catch (e) {}
     });
@@ -390,7 +372,7 @@
       var sw = document.getElementById('assistantRemoteSwitch');
       var st = document.getElementById('assistantRemoteState');
       if (sw) sw.classList.toggle('on', chatState.remoteEnabled);
-      if (st) st.textContent = chatState.remoteEnabled ? 'Activé : vos questions (sans données personnelles) sont envoyées au fournisseur configuré. Le fournisseur gratuit espace les appels d’environ 45 s.' : 'Désactivé (recommandé) : réponses de la base de connaissances locale uniquement, rien ne quitte l’appareil.';
+      if (st) st.textContent = chatState.remoteEnabled ? 'Activé : vos questions (sans données personnelles) sont envoyées au service configuré.' : 'Désactivé : les réponses viennent de l’aide intégrée, rien ne quitte votre téléphone.';
       var pr = document.getElementById('settings-privacy-remote'); if (pr) pr.textContent = chatState.remoteEnabled ? 'Activé' : 'Désactivé';
     });
     window.DJApp.on('assistant:reply', function (p) {
@@ -420,17 +402,17 @@
           setTimeout(function () { if (chatState.pending) { chatState.pending = null; resolve({ ok: false, timeout: true }); } }, 60000);
         });
         if (reply && reply.ok && reply.answer) {
-          finish('<p>' + esc(reply.answer).replace(/\n/g, '<br>') + '</p><div class="assistant-source">Fournisseur distant — vérifiez les étapes proposées dans l’application.</div>', null);
+          finish('<p>' + esc(reply.answer).replace(/\n/g, '<br>') + '</p><div class="assistant-source">Assistant en ligne — vérifiez les étapes proposées dans l’application.</div>', null);
           return;
         }
         var local = answerLocal(text, ctx);
-        var note = reply && reply.timeout ? 'Le fournisseur distant n’a pas répondu à temps. Voici la réponse de la base locale :' : 'Le fournisseur distant est indisponible pour le moment. Voici la réponse de la base locale :';
-        finish('<p><i>' + esc(note) + '</i></p>' + renderAnswer(local, 'Base de connaissances locale'), local);
+        var note = reply && reply.timeout ? 'L’assistant en ligne n’a pas répondu à temps. Voici la réponse de l’aide intégrée :' : 'L’assistant en ligne est indisponible pour le moment. Voici la réponse de l’aide intégrée :';
+        finish('<p><i>' + esc(note) + '</i></p>' + renderAnswer(local, 'Aide intégrée'), local);
         return;
       } catch (e) { /* tombe sur la reponse locale ci-dessous */ }
     }
     var local2 = answerLocal(text, ctx);
-    finish(renderAnswer(local2, chatState.remoteEnabled ? 'Base de connaissances locale' : 'Base de connaissances locale (fournisseur distant désactivé)'), local2);
+    finish(renderAnswer(local2, 'Aide intégrée'), local2);
   }
 
   function initChat(container) {
@@ -441,9 +423,9 @@
     container.innerHTML =
       '<div class="assistant-head">' +
         '<div class="assistant-avatar">' + icon('bot', 26) + '</div>' +
-        '<div class="assistant-head-copy"><strong>Assistant DJOUSSE TECH</strong><span>Votre assistant intelligent pour comprendre, configurer et dépanner DJOUSSE TECH MD.</span></div>' +
+        '<div class="assistant-head-copy"><strong>Assistant DJOUSSE TECH</strong><span>Votre assistant pour comprendre, configurer et dépanner DJOUSSE TECH MD.</span></div>' +
       '</div>' +
-      '<div class="assistant-remote card"><div class="assistant-remote-row"><span>' + icon('globe', 18) + '<b>Fournisseur IA distant</b></span><button type="button" class="toggle" id="assistantRemoteSwitch" aria-label="Activer le fournisseur distant"></button></div><p id="assistantRemoteState">État inconnu…</p></div>' +
+      '<div class="assistant-remote card"><div class="assistant-remote-row"><span>' + icon('globe', 18) + '<b>Assistant en ligne</b></span><button type="button" class="toggle" id="assistantRemoteSwitch" aria-label="Activer l’assistant en ligne"></button></div><p id="assistantRemoteState">Chargement…</p></div>' +
       '<div id="assistantMessages" class="assistant-messages"></div>' +
       '<div class="chips assistant-suggestions">' +
         '<button type="button" class="chip" data-q="Mon bot ne démarre plus">Mon bot ne démarre plus</button>' +
@@ -458,7 +440,7 @@
     if (chatState.history.length) {
       chatState.history.slice(-30).forEach(function (m) { box.appendChild(bubble(m.role, m.html)); });
     } else {
-      box.appendChild(bubble('assistant', '<strong class="assistant-title">Bonjour, je suis l’Assistant DJOUSSE TECH.</strong><p>Je peux vous expliquer les fonctions de l’application, vous guider pas à pas et vérifier l’état réel de votre moteur, de WhatsApp et de l’appareil. Posez-moi une question, touchez une suggestion, ou lancez un diagnostic.</p>'));
+      box.appendChild(bubble('assistant', '<strong class="assistant-title">Bonjour, je suis l’Assistant DJOUSSE TECH.</strong><p>Je peux vous expliquer les fonctions de l’app, vous guider pas à pas et vérifier l’état de votre bot. Posez-moi une question, touchez une suggestion, ou lancez un diagnostic.</p>'));
     }
     box.scrollTop = box.scrollHeight;
 
@@ -466,7 +448,7 @@
     if (sw) sw.addEventListener('click', function () {
       var next = !chatState.remoteEnabled;
       try { if (window.DJApp && window.DJApp.send) window.DJApp.send('assistant:setPref', { remoteEnabled: next }); } catch (e) {}
-      if (window.DJApp && window.DJApp.notify) window.DJApp.notify(next ? 'Fournisseur distant activé.' : 'Fournisseur distant désactivé : mode local uniquement.');
+      if (window.DJApp && window.DJApp.notify) window.DJApp.notify(next ? 'Assistant en ligne activé.' : 'Assistant en ligne désactivé : réponses locales uniquement.');
       setTimeout(requestRemotePrefs, 600);
     });
     requestRemotePrefs();
@@ -479,11 +461,11 @@
     if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
     var diagBtn = container.querySelector('#assistantDiagBtn');
     if (diagBtn) diagBtn.addEventListener('click', async function () {
-      appendUser('Lance un diagnostic de mon appareil');
+      appendUser('Lance un diagnostic de mon téléphone');
       var checks = await buildDiagnosticList();
-      var html = '<strong class="assistant-title">Diagnostic intelligent</strong><p>Voici uniquement des faits relevés maintenant sur cet appareil :</p><ul class="assistant-diag">' +
+      var html = '<strong class="assistant-title">Diagnostic</strong><p>Voici uniquement des faits relevés maintenant sur votre téléphone :</p><ul class="assistant-diag">' +
         checks.map(function (c) { return '<li><span class="pill ' + (c.status === 'ok' ? 'ok' : c.status === 'warn' ? 'warn' : c.status === 'error' ? 'err' : '') + '">' + esc(c.label) + '</span> ' + esc(c.detail) + '</li>'; }).join('') +
-        '</ul><p>Si un point est en « Attention », suivez le guide correspondant dans le Centre d’aide, puis relancez ce diagnostic pour vérifier le résultat.</p>';
+        '</ul><p>Si un point est « À vérifier », suivez le guide correspondant dans le Centre d’aide, puis relancez ce diagnostic pour confirmer.</p>';
       appendAssistant(html, { action: { label: 'Ouvrir le Centre d’aide', kind: 'page', target: 'help' } });
     });
     var restartBtn = container.querySelector('#assistantRestartBtn');
@@ -551,7 +533,7 @@
   /* ---------------- Diagnostic + rapport ---------------- */
   async function renderDiagnostic(container) {
     if (!container) return;
-    container.innerHTML = '<div class="empty">Vérification en cours (moteur, WhatsApp, service Android, stockage, erreurs récentes)…</div>';
+    container.innerHTML = '<div class="empty">Vérification en cours…</div>';
     var checks = await buildDiagnosticList();
     container.innerHTML = '';
     checks.forEach(function (c) {
@@ -564,7 +546,7 @@
     });
     var note = document.createElement('p');
     note.className = 'page-intro'; note.style.marginTop = '10px';
-    note.textContent = 'Ces vérifications lisent uniquement les états déjà transmis par le moteur et le plugin Android. Aucun score arbitraire n’est produit.';
+    note.textContent = 'Ces vérifications lisent uniquement l’état de l’app sur votre téléphone.';
     container.appendChild(note);
   }
 
@@ -578,8 +560,8 @@
     lines.push('Date : ' + new Date().toLocaleString());
     lines.push('Application : ' + (dev.appVersion ? dev.appVersion + ' (code ' + dev.versionCode + ')' : 'version inconnue'));
     lines.push('Appareil : ' + ((dev.manufacturer || '?') + ' ' + (dev.model || '')).trim() + ' — Android ' + (dev.sdk || '?'));
-    lines.push('Moteur : ' + (st.nodeVersion || '?') + ' ; état ' + (st.status || '?') + ' ; commandes chargées : ' + (st.commandsTotal != null ? st.commandsTotal : '?'));
-    lines.push('WhatsApp : ' + ((ctx.status.state === 'connected') ? 'connecté' : 'non connecté') + ' ; sessions appairées : ' + (st.sessions != null ? st.sessions : '?'));
+    lines.push('Bot : état ' + (st.status || '?') + ' ; commandes disponibles : ' + (st.commandsTotal != null ? st.commandsTotal : '?'));
+    lines.push('WhatsApp : ' + ((ctx.status.state === 'connected') ? 'connecté' : 'non connecté') + ' ; appareils connectés : ' + (st.sessions != null ? st.sessions : '?'));
     lines.push('Stockage du bot : ' + (ctx.storage && ctx.storage.totalBytes != null ? fmtBytes(ctx.storage.totalBytes) : 'inconnu'));
     lines.push('');
     lines.push('Vérifications :');
@@ -597,8 +579,8 @@
   async function initReport() {
     var ta = document.getElementById('reportText');
     if (!ta) return;
-    ta.value = 'Génération du rapport (diagnostic réel de l’appareil)…';
-    try { ta.value = await buildReportText(); } catch (e) { ta.value = 'Rapport indisponible dans ce contexte : ' + String(e); }
+    ta.value = 'Préparation des informations…';
+    try { ta.value = await buildReportText(); } catch (e) { ta.value = 'Informations indisponibles pour le moment.'; }
     var copyBtn = document.getElementById('reportCopyBtn');
     if (copyBtn && !copyBtn.dataset.bound) {
       copyBtn.dataset.bound = '1';

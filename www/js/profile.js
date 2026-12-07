@@ -30,6 +30,14 @@
       var img = document.createElement('img');
       img.src = photo;
       img.alt = '';
+      img.onerror = function () {
+        /* Lien expire (ex. photo de profil WhatsApp) : on retombe sur l'initiale
+           et on efface la photo stockee si elle vient de la session connectee. */
+        var custom = false;
+        try { custom = localStorage.getItem('dj_profile_photo_custom') === '1'; } catch (e) {}
+        if (!custom) { try { localStorage.removeItem(PHOTO_KEY); } catch (e) {} }
+        if (el) { el.innerHTML = ''; el.textContent = fallback || getInitials(); }
+      };
       el.appendChild(img);
     } else {
       el.textContent = fallback || getInitials();

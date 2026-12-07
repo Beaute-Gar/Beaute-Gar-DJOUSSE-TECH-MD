@@ -218,11 +218,11 @@ public class BotServicePlugin extends Plugin {
                 final boolean isLight = light;
                 act.runOnUiThread(() -> {
                     if (isLight) {
-                        act.getWindow().setStatusBarColor(android.graphics.Color.parseColor("#F5F7FA"));
+                        act.getWindow().setStatusBarColor(android.graphics.Color.parseColor("#29B6F6"));
                         act.getWindow().setNavigationBarColor(android.graphics.Color.parseColor("#FFFFFF"));
                     } else {
-                        act.getWindow().setStatusBarColor(android.graphics.Color.parseColor("#0B1220"));
-                        act.getWindow().setNavigationBarColor(android.graphics.Color.parseColor("#0D1626"));
+                        act.getWindow().setStatusBarColor(android.graphics.Color.parseColor("#29B6F6"));
+                        act.getWindow().setNavigationBarColor(android.graphics.Color.parseColor("#121212"));
                     }
                     androidx.core.view.WindowInsetsControllerCompat c =
                             new androidx.core.view.WindowInsetsControllerCompat(act.getWindow(), act.getWindow().getDecorView());
