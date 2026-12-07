@@ -2385,8 +2385,8 @@ html.light body{background:#FFFFFF;color:#1B1B18}
   var elMsg=document.getElementById('djLockMsg');
   var elRetry=document.getElementById('djLockRetry');
   var state={activated:false, deviceId:''};
-  function show(msg){ if(msg){ elErr.textContent=msg; elErr.style.display='block'; } else elErr.style.display='none'; scr.hidden=false; }
-  function hide(){ scr.hidden=true; }
+  function show(msg){ if(msg){ elErr.textContent=msg; elErr.style.display='block'; } else elErr.style.display='none'; scr.hidden=false; scr.style.display='flex'; }
+  function hide(){ scr.hidden=true; scr.style.display='none'; }
   function plugin(){
     var P=(window.Capacitor&&window.Capacitor.Plugins)||{};
     return P.DeviceLock||null;
