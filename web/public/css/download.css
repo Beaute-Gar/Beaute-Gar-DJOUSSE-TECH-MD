@@ -1,0 +1,30 @@
+﻿/* Download section - DJOUSSE TECH MD */
+.dl-hero-actions { margin-top: 10px; }
+.dl-badge { display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; background:color-mix(in srgb,var(--accent) 12%, transparent); border:1px solid color-mix(in srgb,var(--accent) 28%, var(--border)); color:var(--accent); font-size:.82rem; font-weight:700; margin-bottom:14px; }
+.dl-badge .dot { width:8px;height:8px;border-radius:50%;background:var(--ok); box-shadow:0 0 0 5px color-mix(in srgb,var(--ok) 16%, transparent); animation:dlPulse 1.8s infinite; }
+@keyframes dlPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 35%, transparent)}70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.dl-grid { display:grid; grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr); gap:20px; align-items:stretch; }
+.dl-main { padding: clamp(22px,3vw,32px); border:1px solid color-mix(in srgb,var(--accent) 24%, var(--border)); border-radius:22px; background:linear-gradient(135deg, color-mix(in srgb,var(--accent) 10%, var(--surface)), var(--surface)); }
+.dl-main h2 { margin:0 0 10px; font-size:clamp(1.5rem,1.2rem + 1.2vw,2.1rem); }
+.dl-main p { color:var(--muted); margin:0; line-height:1.75; }
+.dl-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:22px; }
+.dl-meta { padding:22px; border:1px solid var(--border); border-radius:22px; background:var(--surface); }
+.dl-meta h3 { margin:0 0 14px; font-size:1.05rem; }
+.dl-kv { display:flex; justify-content:space-between; gap:16px; padding:11px 0; border-bottom:1px solid var(--border); font-size:.9rem; }
+.dl-kv:last-child { border-bottom:none; padding-bottom:0; }
+.dl-kv span { color:var(--muted); }
+.dl-kv b { text-align:right; word-break:break-word; }
+.dl-note { margin-top:16px; padding:14px 16px; border-radius:14px; background:color-mix(in srgb,var(--warn) 10%, transparent); border:1px solid color-mix(in srgb,var(--warn) 28%, var(--border)); color:var(--text); font-size:.9rem; line-height:1.7; }
+.dl-note b { color:var(--warn); }
+.dl-steps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+.dl-step { padding:20px; border:1px solid var(--border); border-radius:18px; background:var(--surface); }
+.dl-num { width:34px;height:34px;border-radius:10px; display:grid; place-items:center; font-weight:800; background:color-mix(in srgb,var(--accent) 16%, transparent); color:var(--accent); margin-bottom:12px; font-family:var(--font-mono); }
+.dl-step h3 { margin:0 0 8px; font-size:1rem; }
+.dl-step p { margin:0; color:var(--muted); font-size:.9rem; line-height:1.7; }
+.dl-toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(16px); background:var(--surface-raised); color:var(--text); border:1px solid var(--border); padding:12px 18px; border-radius:14px; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:.25s; z-index:100; max-width:min(560px, calc(100vw - 32px)); font-size:.9rem; }
+.dl-toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+.dl-notify-row { display:flex; flex-wrap:wrap; gap:12px; margin-top:16px; }
+#download { scroll-margin-top: calc(var(--header-height) + 20px); }
+@media (max-width: 900px){ .dl-grid{grid-template-columns:1fr;} .dl-steps{grid-template-columns:repeat(2,minmax(0,1fr));} }
+@media (max-width: 600px){ .dl-steps{grid-template-columns:1fr;} .dl-actions,.dl-notify-row{flex-direction:column;} .dl-actions .button,.dl-notify-row .button{width:100%;} .dl-kv{flex-direction:column;} .dl-kv b{text-align:left;} }
+@media (prefers-reduced-motion: reduce){ .dl-badge .dot{animation:none;} .dl-toast{transition:none;} }

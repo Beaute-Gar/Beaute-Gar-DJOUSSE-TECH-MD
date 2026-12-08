@@ -76,7 +76,7 @@
       <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="navigation" aria-label="Ouvrir le menu">☰</button>
       <nav class="site-nav" id="navigation" data-site-nav data-open="false" aria-label="Navigation principale">
         <a href="./commandes.html">Commandes</a>
-        <a href="./connexion.html">Connexion</a>
+        <a href="#telecharger">T?l?charger</a>
         <a href="./installation.html">Installation</a>
         <a href="./securite.html">Sécurité</a>
         <a href="./faq.html">FAQ</a>
@@ -97,11 +97,13 @@
           <span class="eyebrow">DJOUSSE TECH EVOLUTION</span>
           <h1>DJOUSSE TECH <span class="accent">MD</span></h1>
           <p class="lead" data-site-pitch>Un assistant WhatsApp 100 % texte : modération de groupe, IA, médias et outils, pilotés par un menu à chiffres.</p>
-          <div class="button-row">
-            <a class="button button--primary" href="./connexion.html">Connecter mon numéro <span aria-hidden="true">↗</span></a>
-            <a class="button button--quiet" href="./commandes.html">Voir les commandes</a>
+          <div class="button-row dl-hero-actions">
+            <a class="button button--primary" id="heroDownloadBtn" href="https://github.com/Beaute-Gar/Beaute-Gar-DJOUSSE-TECH-MD/releases/latest" data-download-apk>
+              T?l?charger l'APK officiel <span aria-hidden="true">?</span>
+            </a>
+            <a class="button button--quiet" href="#fonctionnalites">D?couvrir le bot</a>
           </div>
-          <p class="hero-note"><span class="status-dot" aria-hidden="true"></span>Un menu à chiffres, lisible même sur les anciens clients.</p>
+          <p class="hero-note"><span class="status-dot" aria-hidden="true"></span>Bot Android local ? Mise ? jour en ligne ? <span id="heroVersion">derni?re version GitHub</span></p>
         </div>
         <figure class="chat-window" aria-label="Exemple de conversation avec le menu numérique DJOUSSE TECH">
           <div class="chat-top">
@@ -133,7 +135,7 @@
       <p class="muted small" data-data-warning hidden>Les données chiffrées ne sont pas chargées; consulte la documentation du dépôt.</p>
     </section>
 
-    <section class="container section" id="piliers">
+    <section class="container section" id="fonctionnalites">
       <div class="section-heading"><span class="eyebrow">Une logique simple</span><h2>Un bot qui se comprend vite.</h2><p>WhatsApp transporte l’information. DJOUSSE TECH la comprend, l’organise et permet d’agir dessus.</p></div>
       <div class="card-grid" data-pillar-grid>
         <article class="card pillar-card"><span class="pillar-index">01 / CERVEAU</span><h3>Un seul cerveau</h3><p>handler.js centralise toutes les commandes; index.js ne fait que la connexion.</p></article>
@@ -188,10 +190,77 @@
       </tbody></table></div>
     </section>
 
-    <section class="section" style="background:color-mix(in srgb,var(--surface) 55%,var(--bg))">
-      <div class="container panel" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px">
-        <div><span class="eyebrow">À toi de jouer</span><h2>Parcours le menu ou prépare ton instance.</h2><p class="muted">Le code source est ouvert sous licence MIT. Héberge le worker WhatsApp séparément du site.</p></div>
-        <div class="button-row"><a class="button button--primary" href="./connexion.html">Connecter mon numéro</a><a class="button" data-link="github" href="https://github.com/Beaute-Gar/Beaute-Gar-DJOUSSE-TECH-MD">Voir le dépôt</a></div>
+    <section class="section" id="telecharger" style="background:color-mix(in srgb,var(--surface) 55%,var(--bg))">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">T?l?chargement officiel</span>
+          <h2>T?l?charge la derni?re version de DJOUSSE TECH MD.</h2>
+          <p>Le bouton r?cup?re automatiquement la derni?re release officielle publi?e sur GitHub. Si une nouvelle version sort, tu la trouveras ici.</p>
+        </div>
+        <div class="dl-grid">
+          <div class="dl-main">
+            <div class="dl-badge"><span class="dot" aria-hidden="true"></span><span id="releaseBadgeText">Recherche de la derni?re version...</span></div>
+            <h2>DJOUSSE TECH MD pour Android</h2>
+            <p id="releaseNotes">V?rification de la derni?re version officielle sur GitHub en cours...</p>
+            <div class="dl-actions">
+              <a class="button button--primary" id="downloadBtn" href="https://github.com/Beaute-Gar/Beaute-Gar-DJOUSSE-TECH-MD/releases/latest" data-download-apk>
+                T?l?charger la derni?re version
+              </a>
+              <a class="button" id="releasePageBtn" href="https://github.com/Beaute-Gar/Beaute-Gar-DJOUSSE-TECH-MD/releases/latest" target="_blank" rel="noopener">
+                Voir sur GitHub
+              </a>
+            </div>
+            <p class="muted small" id="downloadHint" style="margin-top:14px">Le t?l?chargement se fait depuis la page officielle GitHub Releases du projet.</p>
+          </div>
+          <div class="dl-meta">
+            <h3>D?tails de la version</h3>
+            <div class="dl-kv"><span>Version</span><b id="metaVersion">?</b></div>
+            <div class="dl-kv"><span>Fichier</span><b id="metaFile">DJOUSSE-TECH-MD.apk</b></div>
+            <div class="dl-kv"><span>Taille</span><b id="metaSize">?</b></div>
+            <div class="dl-kv"><span>Publi?e le</span><b id="metaDate">?</b></div>
+            <div class="dl-kv"><span>Source</span><b>GitHub Releases (officiel)</b></div>
+            <div class="dl-kv"><span>Statut</span><b id="metaStatus">V?rification...</b></div>
+          </div>
+        </div>
+
+        <div class="dl-note">
+          <b>Important :</b> t?l?charge l'APK uniquement depuis la source officielle GitHub de DJOUSSE TECH MD. L'application s'installe sur Android (autorise l'installation si Android le demande). WhatsApp n'est pas affili? ? ce projet ; utilise de pr?f?rence un num?ro secondaire.
+        </div>
+      </div>
+    </section>
+
+    <section class="container section" id="installation-rapide">
+      <div class="section-heading">
+        <span class="eyebrow">Installation</span>
+        <h2>Installe en 4 ?tapes.</h2>
+        <p>Pas besoin de PC ni de serveur. Tout se fait sur ton t?l?phone Android.</p>
+      </div>
+      <div class="dl-steps">
+        <div class="dl-step"><div class="dl-num">1</div><h3>T?l?charge l'APK</h3><p>Clique sur ?T?l?charger la derni?re version? pour r?cup?rer le fichier officiel.</p></div>
+        <div class="dl-step"><div class="dl-num">2</div><h3>Installe l'application</h3><p>Ouvre le fichier t?l?charg? puis autorise l'installation depuis cette source si Android le demande.</p></div>
+        <div class="dl-step"><div class="dl-num">3</div><h3>Active ton appareil</h3><p>Au premier lancement, l'app affiche un code appareil. Envoie-le au vendeur pour recevoir ta cl? d'activation.</p></div>
+        <div class="dl-step"><div class="dl-num">4</div><h3>Connecte WhatsApp</h3><p>Entre ton num?ro dans l'app, puis associe le bot depuis WhatsApp avec le code/appairage affich?.</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="mises-a-jour" style="background:color-mix(in srgb,var(--surface) 55%,var(--bg))">
+      <div class="container card-grid card-grid--2">
+        <article class="panel">
+          <span class="eyebrow">Dans l'application</span>
+          <h2>Mise ? jour automatique.</h2>
+          <p class="muted">L'application DJOUSSE TECH MD v?rifie p?riodiquement les nouvelles versions publi?es sur GitHub. Quand une mise ? jour est disponible, un bandeau s'affiche pour la t?l?charger et l'installer.</p>
+          <p class="muted small">La mise ? jour t?l?charg?e est v?rifi?e avant installation (source officielle/signature).</p>
+        </article>
+        <article class="panel">
+          <span class="eyebrow">Sur ce site</span>
+          <h2>?tre alert? d'une nouvelle version.</h2>
+          <p class="muted">Active les notifications du navigateur pour recevoir une alerte quand une nouvelle version est d?tect?e sur cette page.</p>
+          <div class="dl-notify-row">
+            <button class="button button--primary" id="notifyBtn" type="button">Activer les notifications</button>
+            <button class="button" id="checkUpdateBtn" type="button">V?rifier maintenant</button>
+          </div>
+          <p class="muted small" id="notifyStatus" style="margin-top:12px">Notifications navigateur : non activ?es.</p>
+        </article>
       </div>
     </section>
   </main>
@@ -214,6 +283,7 @@
   </div>
 
   
+<script src="./js/download.js" defer></script>
 <script src="./js/ux.js" defer></script>
 </body>
 </html>

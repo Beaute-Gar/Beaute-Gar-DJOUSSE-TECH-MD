@@ -10,4 +10,9 @@
   <url><loc>https://beaute-gar-djousse-tech-md-web.vercel.app/conditions-generales.html</loc></url>
   <url><loc>https://beaute-gar-djousse-tech-md-web.vercel.app/mentions-legales.html</loc></url>
   <url><loc>https://beaute-gar-djousse-tech-md-web.vercel.app/faq.html</loc></url>
+  <url>
+    <loc>https://beaute-gar-djousse-tech-md-web.vercel.app/telecharger-apk.html</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
 </urlset>
