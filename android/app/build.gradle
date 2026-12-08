@@ -1,17 +1,28 @@
 apply plugin: 'com.android.application'
 
+def localProps = new Properties()
+def localPropsFile = rootProject.file('local.properties')
+if (localPropsFile.exists()) {
+    localPropsFile.withInputStream { localProps.load(it) }
+}
+def envOrLocal = { String key ->
+    System.getenv(key) ?: localProps.getProperty(key)
+}
+
 android {
     namespace "com.djoussetech.md"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
+        archivesBaseName = "DJOUSSE-TECH-MD-v${versionName}"
         applicationId "com.djoussetech.md"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 53
-        versionName "5.3.0"
+        versionCode 56
+        versionName "5.4.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         ndk {
-            abiFilters "arm64-v8a", "armeabi-v7a", "x86_64"
+            // Emulateur : debug garde x86_64 via buildTypes.debug.abiFilters ci-dessous.
+            abiFilters "arm64-v8a", "armeabi-v7a"
         }
         aaptOptions {
              ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!ffmpeg'
@@ -33,18 +44,39 @@ android {
     }
     signingConfigs {
         release {
-            storeFile file('djoussetech.keystore')
-            storePassword 'djousse123'
-            keyAlias 'djoussetech'
-            keyPassword 'djousse123'
+            def storePath = envOrLocal('DJ_STORE_FILE') ?: 'djoussetech.keystore'
+            def storePass = envOrLocal('DJ_STORE_PASSWORD')
+            def alias = envOrLocal('DJ_KEY_ALIAS') ?: 'djoussetech'
+            def keyPass = envOrLocal('DJ_KEY_PASSWORD')
+            if (!storePass || !keyPass) {
+                throw new org.gradle.api.GradleException(
+                    "Signature release : dÃ©finissez DJ_STORE_PASSWORD et DJ_KEY_PASSWORD " +
+                    "dans android/local.properties (voir local.properties.example) ou en variables d'environnement."
+                )
+            }
+            storeFile file(storePath)
+            storePassword storePass
+            keyAlias alias
+            keyPassword keyPass
         }
     }
     buildTypes {
+        debug {
+            debuggable true
+            ndk {
+                abiFilters "arm64-v8a", "armeabi-v7a", "x86_64"
+            }
+        }
         release {
             signingConfig signingConfigs.release
+            debuggable false
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            ndk {
+                // Defense en profondeur : exclure l'ABI emulateur x86_64 en release.
+                abiFilters "arm64-v8a", "armeabi-v7a"
+            }
         }
     }
 }
@@ -64,10 +96,11 @@ dependencies {
     // Google Play Billing Library v8.0.0 (Conforme Google Play Payments Policy)
     implementation 'com.android.billingclient:billing:8.0.0'
     // FFmpegKit original 6.0-2 full-gpl : contient libwebp (stickers) et libx264 (.ytmp4).
-    // L'artefact n'est plus sur Maven Central ; le miroir Aliyun est declarÃ© dans android/build.gradle.
+    // L'artefact n'est plus sur Maven Central ; le miroir Aliyun est declarÃƒÂ© dans android/build.gradle.
     implementation 'com.arthenica:ffmpeg-kit-full-gpl:6.0-2'
     implementation project(':capacitor-android')
-    // Mot d'éveil hors ligne (licence Apache-2.0, compatible usage commercial)
+    // Mot d'Ã©veil hors ligne (licence Apache-2.0, compatible usage commercial)
+
     implementation 'net.java.dev.jna:jna:5.13.0@aar'
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
@@ -85,3 +118,4 @@ try {
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
 }
+

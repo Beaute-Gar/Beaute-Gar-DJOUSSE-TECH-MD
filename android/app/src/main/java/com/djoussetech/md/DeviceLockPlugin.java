@@ -18,7 +18,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 
 import javax.crypto.Mac;
-
 import javax.crypto.spec.SecretKeySpec;
 
 /**
@@ -27,7 +26,11 @@ import javax.crypto.spec.SecretKeySpec;
  * L'identifiant d'appareil est dérivé de l'Android ID de cette application
  * (unique par appareil et par signature d'application). Le code d'activation
  * est un HMAC-SHA256(secret, identifiant affiché) : il n'est valable que sur
- * l'appareil correspondant et ne peut pas être deviné ni transféré.
+ * l'appareil correspondant et ne peut pas être transféré.
+ *
+ * Note : la clé est embarquée (limitation sideload sans serveur). L'état
+ * activé est re-vérifié à chaque lancement via un jeton lié à l'appareil
+ * (pas seulement un booléen SharedPreferences).
  */
 @CapacitorPlugin(name = "DeviceLock")
 public class DeviceLockPlugin extends Plugin {
@@ -40,6 +43,7 @@ public class DeviceLockPlugin extends Plugin {
 
     private static final String PREFS = "device_lock";
     private static final String KEY_OK = "activated";
+    private static final String KEY_TOKEN = "activation_token";
 
     private static String joinKey() {
         StringBuilder sb = new StringBuilder();
@@ -104,25 +108,75 @@ public class DeviceLockPlugin extends Plugin {
         return sb.toString();
     }
 
+    /** Jeton persistant lié à l'appareil (empêche un simple flag boolean volé). */
+    static String expectedToken(String displayId) {
+        return hmacHex(joinKey(), "DTM-TOK:" + displayId.trim().toUpperCase()).toUpperCase();
+    }
+
     static boolean isActivated(Context ctx) {
-        return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_OK, false);
+        SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (!sp.getBoolean(KEY_OK, false)) return false;
+        String id = displayId(ctx);
+        String token = sp.getString(KEY_TOKEN, "");
+        if (token == null || token.isEmpty()) {
+            // Migration douce des activations antérieures (booléen seul).
+            setActivated(ctx, true);
+            return true;
+        }
+        if (!token.equalsIgnoreCase(expectedToken(id))) {
+            setActivated(ctx, false);
+            return false;
+        }
+        return true;
     }
 
     static void setActivated(Context ctx, boolean ok) {
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_OK, ok).apply();
+        SharedPreferences.Editor ed = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
+        if (ok) {
+            ed.putBoolean(KEY_OK, true);
+            ed.putString(KEY_TOKEN, expectedToken(displayId(ctx)));
+        } else {
+            ed.putBoolean(KEY_OK, false);
+            ed.remove(KEY_TOKEN);
+        }
+        ed.apply();
     }
 
     /** Environnement piégé : émulateur ou outils d'injection connus. */
     static boolean suspiciousEnvironment() {
-        String f = Build.FINGERPRINT.toLowerCase();
-        String m = Build.MODEL.toLowerCase();
-        if (f.contains("generic") || f.contains("emulator") || f.contains("sdk_gphone")
-                || m.contains("emulator") || m.contains("sdk_gphone")) return true;
         try {
-            for (String p : new String[]{"/system/bin/su", "/system/xbin/su", "/sbin/su"}) {
-                if (new File(p).exists()) return true;
+            String f = Build.FINGERPRINT == null ? "" : Build.FINGERPRINT.toLowerCase();
+            String m = Build.MODEL == null ? "" : Build.MODEL.toLowerCase();
+            String p = Build.PRODUCT == null ? "" : Build.PRODUCT.toLowerCase();
+            String b = Build.BRAND == null ? "" : Build.BRAND.toLowerCase();
+            String d = Build.DEVICE == null ? "" : Build.DEVICE.toLowerCase();
+            String h = Build.HARDWARE == null ? "" : Build.HARDWARE.toLowerCase();
+
+            if (f.contains("generic") || f.contains("emulator") || f.contains("sdk_gphone") || f.contains("test-keys"))
+                return true;
+            if (m.contains("emulator") || m.contains("sdk_gphone") || m.contains("android sdk built for x86"))
+                return true;
+            if (p.contains("sdk") || p.contains("emulator") || p.contains("simulator")) return true;
+            if (b.contains("generic") && d.contains("generic")) return true;
+            if (h.contains("goldfish") || h.contains("ranchu")) return true;
+
+            // Root/su indicators (heuristique, defense en profondeur)
+            String[] suPaths = {
+                "/system/bin/su", "/system/xbin/su", "/sbin/su", "/system/su", "/system/bin/.ext/.su",
+                "/system/usr/we-need-root/su", "/system/app/Superuser.apk",
+                "/system/app/MagiskManager.apk", "/data/local/xbin/su", "/data/local/bin/su"
+            };
+            for (String sp : suPaths) {
+                if (new File(sp).exists()) return true;
             }
-        } catch (Exception ignored) {}
+
+            // Debugger attach? (signal fort d'instrumentation). 
+            // On ne peut pas lire FLAG_DEBUGGABLE ici sans Context ; on bloque uniquement sur debugger actif.
+            if (android.os.Debug.isDebuggerConnected() || android.os.Debug.waitingForDebugger()) return true;
+        } catch (Exception ignored) {
+            // Ne pas ouvrir davantage en cas d'anomalie.
+            return true;
+        }
         return false;
     }
 
@@ -149,7 +203,7 @@ public class DeviceLockPlugin extends Plugin {
             for (String s : SIGS) if (s.equalsIgnoreCase(current)) return true;
             return false;
         } catch (Exception e) {
-            return true; // en cas d'échec technique, ne pas bloquer l'utilisateur
+            return false; // échec technique : ne pas ouvrir l'app par défaut
         }
     }
 

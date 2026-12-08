@@ -1,0 +1,760 @@
+﻿<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="DJOUSSE TECH MD - Bot WhatsApp Android intelligent. Téléchargez la dernière version officielle, installez en quelques étapes et recevez les mises à jour.">
+  <title>DJOUSSE TECH MD — Bot WhatsApp Android</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#07111f; --bg2:#0c1930; --card:#101d35cc; --line:#ffffff1a;
+      --text:#eef4ff; --muted:#a9b8d6; --blue:#29B6F6; --blue2:#4FC3F7;
+      --violet:#7c7cff; --green:#34d399; --amber:#fbbf24; --red:#fb7185;
+      --shadow:0 20px 60px rgba(0,0,0,.35);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0; color:var(--text); background:var(--bg);
+      font-family:'Manrope',system-ui,-apple-system,sans-serif; overflow-x:hidden;
+    }
+    body::before{
+      content:""; position:fixed; inset:0; z-index:-2;
+      background:
+        radial-gradient(900px 500px at 10% -10%, rgba(41,182,246,.28), transparent 60%),
+        radial-gradient(700px 500px at 90% 10%, rgba(124,124,255,.22), transparent 60%),
+        radial-gradient(700px 500px at 50% 100%, rgba(52,211,153,.12), transparent 60%),
+        linear-gradient(180deg, #07111f 0%, #09162a 50%, #07111f 100%);
+    }
+    .grid-bg{
+      position:fixed; inset:0; z-index:-1; opacity:.35; pointer-events:none;
+      background-image:linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+                       linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+      background-size:42px 42px;
+      mask-image:radial-gradient(circle at center, black 35%, transparent 100%);
+    }
+    a{color:inherit}
+    .wrap{width:min(1160px, calc(100% - 40px)); margin:0 auto}
+    .nav{
+      position:sticky; top:0; z-index:50; backdrop-filter:blur(16px);
+      background:rgba(7,17,31,.62); border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .nav-inner{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 0}
+    .brand{display:flex; align-items:center; gap:12px; text-decoration:none}
+    .logo{
+      width:42px; height:42px; border-radius:14px; display:grid; place-items:center;
+      background:linear-gradient(135deg,var(--blue),var(--violet));
+      box-shadow:0 10px 30px rgba(41,182,246,.35); font-weight:800; color:#04121f;
+      font-family:'Space Grotesk',sans-serif;
+    }
+    .brand b{display:block; font-family:'Space Grotesk',sans-serif; letter-spacing:.2px}
+    .brand small{display:block; color:var(--muted); font-size:12px; margin-top:2px}
+    .nav-links{display:flex; gap:18px; align-items:center; flex-wrap:wrap}
+    .nav-links a{color:var(--muted); text-decoration:none; font-size:14px; font-weight:600}
+    .nav-links a:hover{color:var(--text)}
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      padding:14px 22px; border-radius:14px; border:1px solid transparent;
+      font-weight:800; text-decoration:none; cursor:pointer; transition:.25s transform,.25s box-shadow,.25s background,.25s border-color;
+      font-family:inherit; font-size:15px;
+    }
+    .btn:hover{transform:translateY(-2px)}
+    .btn-primary{
+      color:#042033; background:linear-gradient(135deg,var(--blue),#7dd8ff);
+      box-shadow:0 14px 34px rgba(41,182,246,.28);
+    }
+    .btn-primary:hover{box-shadow:0 18px 40px rgba(41,182,246,.38)}
+    .btn-ghost{background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.12); color:var(--text)}
+    .btn-ghost:hover{background:rgba(255,255,255,.08)}
+    .btn-sm{padding:10px 16px; font-size:14px}
+    .hero{padding:72px 0 28px}
+    .hero-grid{display:grid; grid-template-columns:1.15fr .85fr; gap:34px; align-items:center}
+    .eyebrow{
+      display:inline-flex; align-items:center; gap:10px; padding:8px 14px; border-radius:999px;
+      background:rgba(41,182,246,.1); border:1px solid rgba(41,182,246,.22); color:#9edfff;
+      font-size:13px; font-weight:700; margin-bottom:18px;
+    }
+    .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 6px rgba(52,211,153,.12); animation:pulse 1.8s infinite}
+    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.35)}70%{box-shadow:0 0 0 10px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+    h1{
+      margin:0; font-family:'Space Grotesk',sans-serif; font-size:clamp(38px,6vw,68px);
+      line-height:1.02; letter-spacing:-1.5px;
+    }
+    .grad{background:linear-gradient(135deg,#8fe3ff 0%, #29B6F6 35%, #a5a6ff 100%); -webkit-background-clip:text; color:transparent}
+    .lead{margin:22px 0 0; font-size:18px; line-height:1.8; color:var(--muted); max-width:680px}
+    .hero-actions{display:flex; gap:14px; flex-wrap:wrap; margin-top:30px}
+    .meta{display:flex; gap:18px; flex-wrap:wrap; margin-top:22px; color:var(--muted); font-size:13px}
+    .meta span{display:inline-flex; align-items:center; gap:8px}
+    .meta i{color:var(--green); font-style:normal}
+    .phone-wrap{position:relative; padding:20px}
+    .phone-glow{
+      position:absolute; inset:10% 10% auto auto; width:260px; height:260px; border-radius:50%;
+      background:radial-gradient(circle, rgba(41,182,246,.45), transparent 68%); filter:blur(10px);
+      animation:float 6s ease-in-out infinite;
+    }
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+    .phone{
+      position:relative; margin:0 auto; width:min(340px,100%); border-radius:34px; padding:14px;
+      background:linear-gradient(180deg,#1a2945,#0f1a30); border:1px solid rgba(255,255,255,.12);
+      box-shadow:var(--shadow); transform:perspective(1000px) rotateY(-8deg) rotateX(2deg);
+      transition:.5s transform;
+    }
+    .phone:hover{transform:perspective(1000px) rotateY(0deg) rotateX(0deg) translateY(-4px)}
+    .screen{background:linear-gradient(180deg,#0e1a2f,#0a1324); border-radius:24px; padding:18px; min-height:520px; border:1px solid rgba(255,255,255,.06)}
+    .status{display:flex; justify-content:space-between; color:#9fb2d6; font-size:12px; margin-bottom:18px}
+    .app-title{font-family:'Space Grotesk',sans-serif; font-size:22px; margin:6px 0 2px}
+    .app-sub{color:var(--muted); font-size:13px; margin:0 0 18px}
+    .stat-row{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px}
+    .mini{
+      background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.07); border-radius:16px; padding:14px;
+    }
+    .mini small{display:block; color:var(--muted); font-size:11px; margin-bottom:6px}
+    .mini b{font-size:16px}
+    .chat{margin-top:14px; display:flex; flex-direction:column; gap:10px}
+    .bubble{
+      max-width:88%; padding:11px 13px; border-radius:16px; font-size:13px; line-height:1.55;
+      animation:pop .5s ease both;
+    }
+    .bubble.in{background:#182845; border:1px solid rgba(255,255,255,.06); align-self:flex-start}
+    .bubble.out{background:linear-gradient(135deg,#1d7fb0,#29B6F6); color:#042033; align-self:flex-end; font-weight:600}
+    .bubble:nth-child(2){animation-delay:.15s}.bubble:nth-child(3){animation-delay:.3s}.bubble:nth-child(4){animation-delay:.45s}
+    @keyframes pop{from{opacity:0; transform:translateY(10px) scale(.98)}to{opacity:1; transform:none}}
+    .typing{display:inline-flex; gap:5px; padding:10px 12px}
+    .typing span{width:7px;height:7px;border-radius:50%;background:#8fb3d6;animation:bounce 1s infinite}
+    .typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+    @keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.5}40%{transform:translateY(-5px);opacity:1}}
+
+    section{padding:34px 0}
+    .section-head{margin-bottom:26px}
+    .kicker{color:#8edfff; font-weight:800; font-size:13px; letter-spacing:.8px; text-transform:uppercase; margin-bottom:10px}
+    h2{margin:0; font-family:'Space Grotesk',sans-serif; font-size:clamp(28px,4vw,44px); letter-spacing:-.8px}
+    .section-head p{color:var(--muted); font-size:17px; line-height:1.8; max-width:720px; margin:14px 0 0}
+    .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+    .card{
+      background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:24px;
+      box-shadow:0 8px 24px rgba(0,0,0,.12); transition:.3s transform,.3s border-color,.3s background;
+      backdrop-filter:blur(8px);
+    }
+    .card:hover{transform:translateY(-6px); border-color:rgba(41,182,246,.28); background:rgba(18,32,58,.9)}
+    .icon{
+      width:48px;height:48px;border-radius:14px; display:grid; place-items:center; font-size:22px;
+      background:rgba(41,182,246,.12); border:1px solid rgba(41,182,246,.18); margin-bottom:16px;
+    }
+    .card h3{margin:0 0 10px; font-size:20px; font-family:'Space Grotesk',sans-serif}
+    .card p{margin:0; color:var(--muted); line-height:1.75; font-size:15px}
+    .download-box{
+      display:grid; grid-template-columns:1.1fr .9fr; gap:22px; align-items:stretch;
+      background:linear-gradient(135deg, rgba(41,182,246,.14), rgba(124,124,255,.10));
+      border:1px solid rgba(41,182,246,.22); border-radius:28px; padding:28px; box-shadow:var(--shadow);
+    }
+    .version-pill{
+      display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px;
+      background:rgba(52,211,153,.12); color:#9af0cf; border:1px solid rgba(52,211,153,.2);
+      font-size:13px; font-weight:700; margin-bottom:14px;
+    }
+    .dl-info{color:var(--muted); line-height:1.8; margin:10px 0 0}
+    .dl-actions{display:flex; gap:12px; flex-wrap:wrap; margin-top:22px}
+    .panel{
+      background:rgba(7,17,31,.55); border:1px solid rgba(255,255,255,.1); border-radius:22px; padding:22px;
+    }
+    .panel h3{margin:0 0 14px; font-family:'Space Grotesk',sans-serif}
+    .kv{display:flex; justify-content:space-between; gap:16px; padding:11px 0; border-bottom:1px solid rgba(255,255,255,.07); font-size:14px}
+    .kv:last-child{border-bottom:none; padding-bottom:0}
+    .kv span{color:var(--muted)}
+    .kv b{color:var(--text); text-align:right}
+    .steps{display:grid; grid-template-columns:repeat(4,1fr); gap:16px}
+    .step{background:var(--card); border:1px solid var(--line); border-radius:20px; padding:22px}
+    .num{
+      width:34px;height:34px;border-radius:10px; display:grid; place-items:center; font-weight:800;
+      background:rgba(41,182,246,.16); color:#8edfff; margin-bottom:14px; font-family:'Space Grotesk',sans-serif;
+    }
+    .step h3{margin:0 0 8px; font-size:17px}
+    .step p{margin:0; color:var(--muted); line-height:1.7; font-size:14px}
+    .update-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+    .note{
+      margin-top:16px; padding:14px 16px; border-radius:14px; background:rgba(251,191,36,.08);
+      border:1px solid rgba(251,191,36,.2); color:#fde7a6; font-size:14px; line-height:1.7;
+    }
+    .faq{display:grid; gap:12px}
+    details{
+      background:var(--card); border:1px solid var(--line); border-radius:18px; padding:0 18px; overflow:hidden;
+    }
+    summary{
+      padding:18px 0; cursor:pointer; font-weight:700; list-style:none; position:relative; padding-right:28px;
+    }
+    summary::-webkit-details-marker{display:none}
+    summary::after{content:"+"; position:absolute; right:0; top:16px; color:var(--blue); font-size:22px; font-weight:500}
+    details[open] summary::after{content:"–"}
+    details p{margin:0 0 18px; color:var(--muted); line-height:1.8}
+    .cta{
+      text-align:center; padding:44px 24px; border-radius:30px;
+      background:linear-gradient(135deg, rgba(41,182,246,.18), rgba(124,124,255,.14));
+      border:1px solid rgba(124,124,255,.22);
+    }
+    .cta p{color:var(--muted); max-width:640px; margin:14px auto 0; line-height:1.8}
+    footer{padding:30px 0 50px; color:#8ea0c2; font-size:14px}
+    .foot{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; border-top:1px solid rgba(255,255,255,.08); padding-top:22px}
+    .foot a{color:#b9c9e8; text-decoration:none}
+    .reveal{opacity:0; transform:translateY(22px); transition:.7s opacity,.7s transform}
+    .reveal.visible{opacity:1; transform:none}
+    .toast{
+      position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(20px);
+      background:#162744; color:#fff; border:1px solid rgba(255,255,255,.12); padding:12px 18px;
+      border-radius:14px; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:.25s; z-index:100;
+      max-width:min(560px, calc(100vw - 32px)); font-size:14px;
+    }
+    .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+    @media (max-width: 980px){
+      .hero-grid,.download-box,.update-grid{grid-template-columns:1fr}
+      .cards{grid-template-columns:1fr 1fr}
+      .steps{grid-template-columns:1fr 1fr}
+      .phone{transform:none}
+    }
+    @media (max-width: 640px){
+      .wrap{width:min(1160px, calc(100% - 28px))}
+      .nav-links a.hide-m{display:none}
+      .cards,.steps{grid-template-columns:1fr}
+      .hero{padding-top:42px}
+      .lead{font-size:16px}
+      .btn{width:100%}
+      .hero-actions,.dl-actions{flex-direction:column}
+      .kv{flex-direction:column; align-items:flex-start}
+      .kv b{text-align:left}
+    }
+    @media (prefers-reduced-motion: reduce){
+      *,*::before,*::after{animation:none !important; transition:none !important; scroll-behavior:auto !important}
+      .reveal{opacity:1; transform:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg" aria-hidden="true"></div>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">
+        <div class="logo">DT</div>
+        <div>
+          <b>DJOUSSE TECH MD</b>
+          <small>Bot WhatsApp Android intelligent</small>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a class="hide-m" href="#features">Fonctionnalités</a>
+        <a class="hide-m" href="#install">Installation</a>
+        <a class="hide-m" href="#updates">Mises à jour</a>
+        <a class="btn btn-primary btn-sm" id="navDownload" href="#download">Télécharger</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="reveal">
+          <div class="eyebrow"><span class="dot"></span> Version officielle • Android • Mise à jour en ligne</div>
+          <h1>Votre bot WhatsApp, <span class="grad">directement sur votre téléphone.</span></h1>
+          <p class="lead">
+            DJOUSSE TECH MD automatise vos réponses, gère vos groupes, exécute des commandes et fonctionne localement sur Android.
+            Téléchargez la dernière version officielle, installez en quelques minutes et recevez les nouvelles mises à jour.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" id="heroDownload" href="#download">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Télécharger la dernière version
+            </a>
+            <a class="btn btn-ghost" href="#features">Découvrir le bot</a>
+          </div>
+          <div class="meta">
+            <span><i>✓</i> Fonctionne en local</span>
+            <span><i>✓</i> Installation simple</span>
+            <span><i>✓</i> Lien GitHub officiel</span>
+          </div>
+        </div>
+
+        <div class="phone-wrap reveal">
+          <div class="phone-glow" aria-hidden="true"></div>
+          <div class="phone" aria-label="Aperçu de l'application">
+            <div class="screen">
+              <div class="status"><span>DJOUSSE TECH MD</span><span id="phoneTime">En ligne</span></div>
+              <div class="app-title">Centre de contrôle</div>
+              <p class="app-sub">Votre assistant WhatsApp, actif sur Android.</p>
+              <div class="stat-row">
+                <div class="mini"><small>Statut</small><b style="color:#7ee7b4">Connecté</b></div>
+                <div class="mini"><small>Mode</small><b>Automatique</b></div>
+              </div>
+              <div class="stat-row">
+                <div class="mini"><small>Commandes</small><b>Disponibles</b></div>
+                <div class="mini"><small>Mises à jour</small><b style="color:#8edfff">En ligne</b></div>
+              </div>
+              <div class="chat" aria-hidden="true">
+                <div class="bubble in">.menu</div>
+                <div class="bubble out">Bienvenue 👋 Voici les commandes disponibles.</div>
+                <div class="bubble in">Active le mode groupe</div>
+                <div class="bubble out">C'est fait. Le bot répond maintenant dans vos groupes.</div>
+                <div class="bubble in typing"><span></span><span></span><span></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">Fonctionnalités</div>
+          <h2>Tout ce qu'il faut pour gérer votre bot.</h2>
+          <p>Une application Android pensée pour être simple, rapide et utile au quotidien. Vous gardez le contrôle depuis votre téléphone.</p>
+        </div>
+        <div class="cards">
+          <article class="card reveal">
+            <div class="icon">🤖</div>
+            <h3>Réponses automatiques</h3>
+            <p>Le bot répond aux commandes et messages selon vos réglages, même quand vous êtes occupé.</p>
+          </article>
+          <article class="card reveal">
+            <div class="icon">👥</div>
+            <h3>Gestion des groupes</h3>
+            <p>Activez ou désactivez le bot par groupe, gérez les commandes et gardez vos communautés organisées.</p>
+          </article>
+          <article class="card reveal">
+            <div class="icon">⚡</div>
+            <h3>Commandes puissantes</h3>
+            <p>Un centre de commandes clair pour lancer des actions rapidement, sans configuration compliquée.</p>
+          </article>
+          <article class="card reveal">
+            <div class="icon">📱</div>
+            <h3>100% local sur Android</h3>
+            <p>Le bot tourne sur votre appareil. Vous installez l'APK officiel et vous contrôlez votre session.</p>
+          </article>
+          <article class="card reveal">
+            <div class="icon">🔒</div>
+            <h3>Activation sécurisée</h3>
+            <p>Chaque appareil possède son propre code d'activation. L'accès peut être géré par le vendeur.</p>
+          </article>
+          <article class="card reveal">
+            <div class="icon">🔄</div>
+            <h3>Mises à jour intégrées</h3>
+            <p>L'application peut vérifier les nouvelles versions et vous proposer la mise à jour officielle.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section id="download">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">Téléchargement</div>
+          <h2>Téléchargez la dernière version officielle.</h2>
+          <p>Le bouton ci-dessous récupère automatiquement la dernière release publiée sur GitHub. Vous obtenez toujours la version la plus récente.</p>
+        </div>
+
+        <div class="download-box reveal">
+          <div>
+            <div class="version-pill" id="versionPill">
+              <span class="dot" style="width:7px;height:7px;box-shadow:none"></span>
+              <span id="versionPillText">Recherche de la dernière version...</span>
+            </div>
+            <h3 style="margin:0;font-size:30px;font-family:'Space Grotesk',sans-serif">DJOUSSE TECH MD pour Android</h3>
+            <p class="dl-info" id="releaseNotes">
+              Vérification de la dernière version officielle sur GitHub en cours...
+            </p>
+            <div class="dl-actions">
+              <a class="btn btn-primary" id="downloadBtn" href="https://github.com/Beaute-Gar/Beaute-Gar-DJOUSSE-TECH-MD/releases/latest" rel="noopener">
+                Télécharger l'APK officiel
+              </a>
+              <a class="btn btn-ghost" id="releasePageBtn" href="https://github.com/Beaute-Gar/Beaute-Gar-DJOUSSE-TECH-MD/releases/latest" target="_blank" rel="noopener">
+                Voir la release GitHub
+              </a>
+            </div>
+            <p class="dl-info" style="font-size:13px;margin-top:14px" id="downloadHint">
+              Si le téléchargement ne démarre pas, ouvrez la page de release GitHub puis téléchargez le fichier <b>.apk</b>.
+            </p>
+          </div>
+
+          <div class="panel">
+            <h3>Détails de la version</h3>
+            <div class="kv"><span>Version</span><b id="metaVersion">—</b></div>
+            <div class="kv"><span>Fichier</span><b id="metaFile">—</b></div>
+            <div class="kv"><span>Taille</span><b id="metaSize">—</b></div>
+            <div class="kv"><span>Publiée le</span><b id="metaDate">—</b></div>
+            <div class="kv"><span>Statut</span><b id="metaStatus">Vérification...</b></div>
+          </div>
+        </div>
+
+        <div class="note reveal">
+          <b>Important :</b> téléchargez uniquement l'APK depuis la source officielle GitHub du projet. WhatsApp n'est pas affilié à cette application ; utilisez de préférence un numéro secondaire.
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">Installation</div>
+          <h2>Installez en 4 étapes simples.</h2>
+          <p>Pas besoin d'ordinateur ni de serveur. Tout se fait sur votre téléphone Android.</p>
+        </div>
+        <div class="steps">
+          <div class="step reveal">
+            <div class="num">1</div>
+            <h3>Téléchargez l'APK</h3>
+            <p>Cliquez sur le bouton de téléchargement pour récupérer la dernière version officielle.</p>
+          </div>
+          <div class="step reveal">
+            <div class="num">2</div>
+            <h3>Installez l'application</h3>
+            <p>Ouvrez le fichier APK et autorisez l'installation depuis cette source si Android le demande.</p>
+          </div>
+          <div class="step reveal">
+            <div class="num">3</div>
+            <h3>Activez votre appareil</h3>
+            <p>Au premier lancement, envoyez le code appareil au vendeur pour recevoir votre code d'activation.</p>
+          </div>
+          <div class="step reveal">
+            <div class="num">4</div>
+            <h3>Connectez WhatsApp</h3>
+            <p>Entrez votre numéro, puis associez le bot depuis WhatsApp avec le code/appairage affiché.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="updates">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">Mises à jour</div>
+          <h2>Toujours à jour, sans complication.</h2>
+          <p>La page vérifie la dernière release GitHub. L'application Android peut aussi vérifier les nouvelles versions et vous proposer l'installation.</p>
+        </div>
+        <div class="update-grid">
+          <div class="card reveal">
+            <div class="icon">📲</div>
+            <h3>Mise à jour dans l'application</h3>
+            <p>L'application DJOUSSE TECH MD vérifie automatiquement les nouvelles versions publiées sur GitHub (contrôle périodique). Quand une nouvelle version est disponible, un bandeau s'affiche dans l'application pour la télécharger et l'installer.</p>
+            <div class="note" style="margin-top:16px">
+              Conseil : gardez Internet activé de temps en temps pour recevoir la proposition de mise à jour.
+            </div>
+          </div>
+          <div class="card reveal">
+            <div class="icon">🔔</div>
+            <h3>Alerte sur cette page</h3>
+            <p>Vous pouvez activer les notifications du navigateur sur cette page. Si une nouvelle version est publiée pendant que vous consultez la page (ou lors d'une nouvelle vérification), vous recevrez une alerte.</p>
+            <div class="dl-actions" style="margin-top:16px">
+              <button class="btn btn-ghost" id="notifyBtn" type="button">Activer les notifications</button>
+              <button class="btn btn-ghost" id="checkBtn" type="button">Vérifier maintenant</button>
+            </div>
+            <p class="dl-info" id="notifyStatus" style="font-size:13px;margin-top:12px">Notifications navigateur : non activées.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">FAQ</div>
+          <h2>Questions fréquentes</h2>
+        </div>
+        <div class="faq reveal">
+          <details>
+            <summary>Le lien télécharge-t-il toujours la dernière version ?</summary>
+            <p>Oui. La page interroge la dernière release officielle du dépôt GitHub et utilise le fichier APK le plus récent publié. S'il n'y a pas encore de release publiée, le bouton renvoie vers la page des releases officielles.</p>
+          </details>
+          <details>
+            <summary>Comment recevoir les notifications de mise à jour ?</summary>
+            <p>Dans l'application Android, la vérification se fait automatiquement et un message apparaît quand une nouvelle version est disponible. Sur cette page web, vous pouvez aussi activer les notifications du navigateur pour être alerté lors des vérifications.</p>
+          </details>
+          <details>
+            <summary>Pourquoi Android affiche un avertissement lors de l'installation ?</summary>
+            <p>C'est normal pour une application installée en dehors du Play Store (APK). Vérifiez que vous téléchargez bien le fichier depuis la source officielle, puis autorisez l'installation.</p>
+          </details>
+          <details>
+            <summary>Faut-il un serveur pour utiliser le bot ?</summary>
+            <p>Non. Le bot fonctionne localement sur votre téléphone Android après installation et activation.</p>
+          </details>
+          <details>
+            <summary>Que faire si WhatsApp demande une vérification ?</summary>
+            <p>Utilisez de préférence un numéro secondaire. Les bots WhatsApp non officiels peuvent être limités par WhatsApp. L'application fournit la connexion, mais l'utilisation reste sous votre responsabilité.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="cta reveal">
+          <div class="kicker">Prêt à démarrer ?</div>
+          <h2>Téléchargez DJOUSSE TECH MD maintenant.</h2>
+          <p>Installez la version officielle, activez votre appareil et lancez votre bot WhatsApp en quelques minutes.</p>
+          <div class="hero-actions" style="justify-content:center">
+            <a class="btn btn-primary" id="bottomDownload" href="https://github.com/Beaute-Gar/Beaute-Gar-DJOUSSE-TECH-MD/releases/latest">Télécharger la dernière version</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <div>© <span id="year"></span> DJOUSSE TECH MD. Tous droits réservés.</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <a href="https://github.com/Beaute-Gar/Beaute-Gar-DJOUSSE-TECH-MD/releases" target="_blank" rel="noopener">Releases GitHub</a>
+        <a href="#download">Télécharger</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (function () {
+      'use strict';
+      var REPO = 'Beaute-Gar/Beaute-Gar-DJOUSSE-TECH-MD';
+      var LATEST_API = 'https://api.github.com/repos/' + REPO + '/releases/latest';
+      var RELEASES_URL = 'https://github.com/' + REPO + '/releases/latest';
+      var STORAGE_LAST_SEEN = 'dj_site_last_seen_version';
+      var STORAGE_NOTIFY = 'dj_site_notify_enabled';
+      var CHECK_INTERVAL_MS = 30 * 60 * 1000;
+
+      var state = { latest: null, timer: null };
+
+      function $(id) { return document.getElementById(id); }
+      function setText(id, value) { var el = $(id); if (el) el.textContent = value; }
+      function toast(msg) {
+        var t = $('toast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(function () { t.classList.remove('show'); }, 3200);
+      }
+      function formatBytes(bytes) {
+        var n = Number(bytes || 0);
+        if (!n) return '—';
+        var units = ['o', 'Ko', 'Mo', 'Go'];
+        var i = 0;
+        while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+        return (i === 0 ? String(n) : n.toFixed(n >= 100 ? 0 : 1)) + ' ' + units[i];
+      }
+      function formatDate(iso) {
+        if (!iso) return '—';
+        try {
+          return new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+        } catch (e) { return iso; }
+      }
+      function isTrustedApkUrl(url) {
+        try {
+          var u = new URL(String(url || ''));
+          if (u.protocol !== 'https:') return false;
+          var h = (u.hostname || '').toLowerCase();
+          return h === 'github.com' || h.endsWith('.github.com') || h === 'githubusercontent.com' || h.endsWith('.githubusercontent.com');
+        } catch (e) { return false; }
+      }
+      function cleanVersion(v) { return String(v || '').replace(/^v/i, '').trim(); }
+
+      function setDownloadLinks(url) {
+        ['navDownload','heroDownload','downloadBtn','bottomDownload'].forEach(function (id) {
+          var el = $(id);
+          if (!el) return;
+          el.href = url || RELEASES_URL;
+        });
+      }
+
+      function applyRelease(data) {
+        state.latest = data;
+        var version = cleanVersion(data.version);
+        var hasApk = !!data.apkUrl;
+        var downloadUrl = hasApk ? data.apkUrl : RELEASES_URL;
+
+        setDownloadLinks(downloadUrl);
+        setText('versionPillText', version ? ('Dernière version : v' + version) : 'Version officielle disponible');
+        setText('metaVersion', version ? ('v' + version) : '—');
+        setText('metaFile', data.apkName || (hasApk ? 'APK officiel' : 'Voir la release'));
+        setText('metaSize', formatBytes(data.apkSize));
+        setText('metaDate', formatDate(data.publishedAt));
+        setText('metaStatus', hasApk ? 'Prête au téléchargement' : 'Release en ligne');
+
+        var notes = String(data.notes || '').trim();
+        if (notes) {
+          notes = notes.replace(/\r/g, '').split('\n').filter(Boolean).slice(0, 3).join(' ');
+          if (notes.length > 220) notes = notes.slice(0, 217) + '...';
+          setText('releaseNotes', notes);
+        } else {
+          setText('releaseNotes', version
+            ? ('La version v' + version + ' est disponible. Cliquez sur le bouton pour télécharger l\'APK officiel.')
+            : 'Cliquez sur le bouton pour accéder à la dernière version officielle publiée sur GitHub.');
+        }
+
+        var hint = $('downloadHint');
+        if (hint) {
+          hint.innerHTML = hasApk
+            ? 'Téléchargement direct depuis GitHub Releases. Si besoin, vous pouvez aussi ouvrir la <b>page de release</b>.'
+            : 'Aucun fichier APK direct détecté pour le moment. Le bouton ouvre la page officielle des releases GitHub.';
+        }
+
+        var releasePageBtn = $('releasePageBtn');
+        if (releasePageBtn) releasePageBtn.href = data.htmlUrl || RELEASES_URL;
+      }
+
+      async function fetchLatest() {
+        var res = await fetch(LATEST_API, {
+          headers: { 'Accept': 'application/vnd.github+json' },
+          cache: 'no-store'
+        });
+        if (res.status === 404) {
+          return { none: true, htmlUrl: RELEASES_URL };
+        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var j = await res.json();
+        var assets = Array.isArray(j.assets) ? j.assets : [];
+        var apk = assets.find(function (a) { return /\.apk$/i.test(String(a.name || '')); });
+        var apkUrl = apk && apk.browser_download_url ? String(apk.browser_download_url) : '';
+        if (apkUrl && !isTrustedApkUrl(apkUrl)) apkUrl = '';
+        return {
+          version: cleanVersion(j.tag_name || j.name || ''),
+          notes: String(j.body || '').trim(),
+          apkUrl: apkUrl,
+          apkName: apk ? String(apk.name || '') : '',
+          apkSize: apk ? Number(apk.size || 0) : 0,
+          publishedAt: j.published_at || '',
+          htmlUrl: j.html_url || RELEASES_URL
+        };
+      }
+
+      function canNotify() { return 'Notification' in window; }
+      function notifyPermission() { return canNotify() ? Notification.permission : 'unsupported'; }
+      function updateNotifyStatus() {
+        var el = $('notifyStatus');
+        if (!el) return;
+        if (!canNotify()) {
+          el.textContent = 'Notifications navigateur : non supportées sur cet appareil/navigateur.';
+          return;
+        }
+        var p = notifyPermission();
+        if (p === 'granted') el.textContent = 'Notifications navigateur : activées pour les nouvelles versions.';
+        else if (p === 'denied') el.textContent = 'Notifications navigateur : bloquées dans le navigateur.';
+        else el.textContent = 'Notifications navigateur : non activées.';
+      }
+
+      async function enableNotifications() {
+        if (!canNotify()) { toast('Notifications non supportées sur ce navigateur.'); return; }
+        if (Notification.permission === 'granted') {
+          localStorage.setItem(STORAGE_NOTIFY, '1');
+          updateNotifyStatus();
+          toast('Notifications déjà activées.');
+          return;
+        }
+        if (Notification.permission === 'denied') {
+          updateNotifyStatus();
+          toast('Notifications bloquées. Autorisez-les dans les paramètres du navigateur.');
+          return;
+        }
+        var perm = await Notification.requestPermission();
+        if (perm === 'granted') {
+          localStorage.setItem(STORAGE_NOTIFY, '1');
+          updateNotifyStatus();
+          try { new Notification('DJOUSSE TECH MD', { body: 'Vous serez alerté quand une nouvelle version sera publiée.' }); } catch (e) {}
+          toast('Notifications activées.');
+        } else {
+          updateNotifyStatus();
+          toast('Notifications non activées.');
+        }
+      }
+
+      function maybeNotifyNewVersion(version) {
+        if (!version) return;
+        var lastSeen = '';
+        try { lastSeen = localStorage.getItem(STORAGE_LAST_SEEN) || ''; } catch (e) {}
+        var enabled = false;
+        try { enabled = localStorage.getItem(STORAGE_NOTIFY) === '1'; } catch (e) {}
+
+        if (lastSeen && lastSeen !== version && enabled && canNotify() && Notification.permission === 'granted') {
+          try {
+            var n = new Notification('Nouvelle version DJOUSSE TECH MD', {
+              body: 'La version v' + version + ' est disponible. Cliquez pour télécharger.',
+              tag: 'djousse-tech-md-update'
+            });
+            n.onclick = function () {
+              window.focus();
+              window.location.href = (state.latest && state.latest.apkUrl) ? state.latest.apkUrl : RELEASES_URL;
+            };
+          } catch (e) {}
+          toast('Nouvelle version disponible : v' + version);
+        }
+        try { localStorage.setItem(STORAGE_LAST_SEEN, version); } catch (e) {}
+      }
+
+      async function checkLatest(manual) {
+        try {
+          if (manual) toast('Vérification de la dernière version...');
+          var data = await fetchLatest();
+          if (data && data.none) {
+            setDownloadLinks(RELEASES_URL);
+            setText('versionPillText', 'Aucune release publiée pour le moment');
+            setText('metaStatus', 'En attente de release');
+            setText('releaseNotes', 'Aucune release APK n\'est encore publiée sur GitHub. Le bouton ouvre la page officielle des releases.');
+            setText('metaFile', '—');
+            setText('metaVersion', '—');
+            setText('metaSize', '—');
+            setText('metaDate', '—');
+            if (manual) toast('Aucune release publiée pour le moment.');
+            return;
+          }
+          applyRelease(data);
+          maybeNotifyNewVersion(cleanVersion(data.version));
+          if (manual) toast('Version vérifiée.');
+        } catch (e) {
+          setDownloadLinks(RELEASES_URL);
+          setText('versionPillText', 'Vérification impossible (hors ligne ?)');
+          setText('metaStatus', 'Lien officiel disponible');
+          setText('releaseNotes', 'Impossible de vérifier la dernière version maintenant. Le bouton pointe vers la page officielle GitHub Releases.');
+          if (manual) toast('Impossible de vérifier maintenant. Le lien officiel reste disponible.');
+        }
+      }
+
+      function setupReveal() {
+        var items = document.querySelectorAll('.reveal');
+        if (!('IntersectionObserver' in window)) {
+          items.forEach(function (el) { el.classList.add('visible'); });
+          return;
+        }
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        items.forEach(function (el) { io.observe(el); });
+      }
+
+      function setupButtons() {
+        var notifyBtn = $('notifyBtn');
+        if (notifyBtn) notifyBtn.addEventListener('click', enableNotifications);
+        var checkBtn = $('checkBtn');
+        if (checkBtn) checkBtn.addEventListener('click', function () { checkLatest(true); });
+      }
+
+      function start() {
+        setText('year', String(new Date().getFullYear()));
+        setDownloadLinks(RELEASES_URL);
+        setupReveal();
+        setupButtons();
+        updateNotifyStatus();
+        checkLatest(false);
+        state.timer = setInterval(function () { checkLatest(false); }, CHECK_INTERVAL_MS);
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) checkLatest(false);
+        });
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+      else start();
+    })();
+  </script>
+</body>
+</html>

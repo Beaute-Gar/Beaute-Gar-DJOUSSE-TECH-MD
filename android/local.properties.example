@@ -1,0 +1,11 @@
+## Copiez ce fichier vers local.properties (ignoré par git) et renseignez vos valeurs.
+## Ne commitez jamais de mots de passe ni le keystore.
+
+## SDK Android (généré aussi par Android Studio)
+# sdk.dir=C:\\Users\\VOUS\\AppData\\Local\\Android\\Sdk
+
+## Signature release (requis pour assembleRelease)
+DJ_STORE_FILE=djoussetech.keystore
+DJ_STORE_PASSWORD=changez-moi
+DJ_KEY_ALIAS=djoussetech
+DJ_KEY_PASSWORD=changez-moi

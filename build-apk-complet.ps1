@@ -174,9 +174,9 @@ if ($Release) {
     .\gradlew.bat assembleDebug
     if ($LASTEXITCODE -ne 0) { throw "Compilation Debug echouee" }
 
-    $apkDebug = Join-Path $androidDir "app\build\outputs\apk\debug\app-debug.apk"
-    $finalApk = Join-Path ([Environment]::GetFolderPath('Desktop')) "DJOUSSE-TECH-MD-debug.apk"
-    Copy-Item $apkDebug $finalApk -Force
+    $apkFound = Get-ChildItem (Join-Path $androidDir "app\build\outputs\apk\debug\*.apk") | Select-Object -First 1
+  $finalApk = Join-Path ([Environment]::GetFolderPath('Desktop')) "DJOUSSE-TECH-MD-debug.apk"
+  if ($apkFound) { Copy-Item $apkFound.FullName $finalApk -Force }
 
     Write-Host "   APK debug : $finalApk" -ForegroundColor Green
 }

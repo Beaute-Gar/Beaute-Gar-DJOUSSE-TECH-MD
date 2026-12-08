@@ -103,6 +103,21 @@ public class BotServicePlugin extends Plugin {
         call.resolve(r);
     }
 
+    /** Ping périodique depuis la WebView pour le health-check batterie / survie. */
+    @PluginMethod
+    public void healthPing(PluginCall call) {
+        try {
+            getContext().getSharedPreferences("djousse", Context.MODE_PRIVATE)
+                    .edit()
+                    .putLong("bot_last_health_ping", System.currentTimeMillis())
+                    .apply();
+            JSObject r = new JSObject();
+            r.put("ok", true);
+            r.put("serviceRunning", BotService.isRunning());
+            call.resolve(r);
+        } catch (Exception e) { call.reject(e.getMessage()); }
+    }
+
     private boolean hasNotificationAccess() {
         boolean channelEnabled = NotificationManagerCompat.from(getContext()).areNotificationsEnabled();
         if (Build.VERSION.SDK_INT >= 33) {
@@ -239,8 +254,8 @@ public class BotServicePlugin extends Plugin {
         JSObject r = new JSObject();
         PowerManager pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
         SharedPreferences sp = getContext().getSharedPreferences("djousse", Context.MODE_PRIVATE);
-        String versionName = "5.1.0";
-        long versionCode = 51;
+        String versionName = "5.4.0";
+        long versionCode = 54;
         try {
             PackageInfo pi = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
             versionName = pi.versionName;

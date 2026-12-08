@@ -34,6 +34,15 @@
     return state.current;
   }
 
+  function isTrustedApkUrl(url) {
+    try {
+      var u = new URL(String(url || ''));
+      if (u.protocol !== 'https:') return false;
+      var h = (u.hostname || '').toLowerCase();
+      return h === 'github.com' || h === 'githubusercontent.com' || h.endsWith('.githubusercontent.com') || h === 'api.github.com' || h.endsWith('.github.com');
+    } catch (e) { return false; }
+  }
+
   async function fetchLatest() {
     var res = await fetch('https://api.github.com/repos/' + REPO + '/releases/latest', {
       headers: { accept: 'application/vnd.github+json', 'user-agent': 'DJOUSSE-TECH-MD' },
@@ -43,11 +52,20 @@
     if (!res.ok) throw new Error('HTTP ' + res.status);
     var j = await res.json();
     var asset = (j.assets || []).find(function (a) { return /\.apk$/i.test(a.name || ''); });
+    var apkUrl = asset && asset.browser_download_url;
+    if (apkUrl && !isTrustedApkUrl(apkUrl)) apkUrl = null;
+    // Optionnel: le release peut exposer sha256 dans le body sous forme "SHA256: <hex>"
+    var sha = '';
+    try {
+      var m = String(j.body || '').match(/SHA-?256\s*[:=]\s*([a-f0-9]{64})/i);
+      if (m) sha = m[1];
+    } catch (e) {}
     return {
       version: String(j.tag_name || '').replace(/^v/i, ''),
       notes: String(j.body || '').trim(),
-      apkUrl: asset && asset.browser_download_url,
+      apkUrl: apkUrl,
       apkName: asset && asset.name,
+      apkSha256: sha,
       publishedAt: j.published_at || ''
     };
   }
@@ -124,7 +142,7 @@
       dl.disabled = true;
       var prog = $('updateProgress');
       if (prog) { prog.hidden = false; prog.textContent = 'Téléchargement de la mise à jour…'; }
-      try { window.DJApp.send('update:download', { url: state.latest.apkUrl, version: state.latest.version }); }
+      try { window.DJApp.send('update:download', { url: state.latest.apkUrl, version: state.latest.version, sha256: state.latest.apkSha256 || '' }); }
       catch (e) { state.busy = false; dl.disabled = false; if (prog) prog.textContent = 'Téléchargement impossible pour le moment. Réessayez.'; }
     };
     var pick = $('btnPickApk');
@@ -160,7 +178,7 @@
     notify('Mise à jour téléchargée. Confirmez l’installation.');
     var s = svc();
     if (s && s.installApk) {
-      Promise.resolve(s.installApk({ path: p.path })).catch(function (e) {
+      Promise.resolve(s.installApk({ path: p.path, sha256: p.sha256 || state.downloadedSha256 || (state.latest && state.latest.apkSha256) || '' })).catch(function (e) {
         if (prog) prog.textContent = 'Installation impossible pour le moment. Réessayez.';
         notify('Installation impossible pour le moment. Réessayez.');
       });

@@ -42,7 +42,6 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(BotServicePlugin.class);
         registerPlugin(BillingPlugin.class);
-        registerPlugin(DeviceLockPlugin.class);
         super.onCreate(savedInstanceState);
         registerBackHandler();
 

@@ -1366,6 +1366,13 @@ window.DJS_CATALOG = [
     "statusText": "Disponible (Local)"
   },
   {
+    "name": ".vv",
+    "cat": "sticker-media",
+    "desc": "Récupère et déverrouille une photo ou vidéo à vue unique",
+    "status": "dispo",
+    "statusText": "Disponible (Local)"
+  },
+  {
     "name": ".tr",
     "cat": "outils",
     "desc": "Traduit un texte dans la langue choisie",

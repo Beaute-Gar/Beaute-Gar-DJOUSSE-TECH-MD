@@ -14,3 +14,10 @@ local-gradle/
 scripts/*-results.json
 screen_check.png
 www.rar
+
+# Archives / dumps locaux (ne pas versionner)
+www_backup_*/
+captures/
+scratchpad/
+*.keystore
+*.jks

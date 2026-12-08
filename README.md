@@ -35,5 +35,9 @@ Tout-en-un (apres les patchs) : `scripts\00-tout-en-un.ps1 -BotPath "..."`.
 ## A savoir
 - APK distribue en direct (pas de Play Store : bot non officiel).
 - Aucun secret (.env, cles API) dans l'APK : un APK se decompresse en secondes.
+- Signature release : renseigner `DJ_STORE_*` / `DJ_KEY_*` dans
+  `android/local.properties` (modele : `android/local.properties.example`).
+  Ne jamais recommiter de mots de passe keystore.
 - Apres un redemarrage du telephone, l'utilisateur doit toucher la
   notification pour relancer le bot (limite Android, voir cahier des charges).
+- Interface : logique JS dans `www/js/*.js` (plus dans `index.html`).

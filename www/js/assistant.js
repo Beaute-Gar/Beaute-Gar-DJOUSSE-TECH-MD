@@ -2,9 +2,8 @@
    - Base de connaissances locale (fonctionne hors ligne, aucune donnee envoyee).
    - Diagnostic : construit uniquement a partir des etats reels recus du moteur
      (statistiques, evenements, stockage) et du service Android (appareil/service).
-   - Assistant en ligne (optionnel, desactive par defaut) : la question + un
-     contexte technique sans aucune donnee personnelle (aucun numero).
-     Preference geree par l'evenement assistant:setPref (stockee cote moteur). */
+   - Le mode en ligne reste signale comme indisponible tant qu'aucun service
+     distant n'est relie au moteur. Les questions sont traitees localement. */
 (function () {
   'use strict';
 
@@ -190,12 +189,49 @@
   ];
 
   function articleById(id) { for (var i = 0; i < ARTICLES.length; i++) if (ARTICLES[i].id === id) return ARTICLES[i]; return null; }
+  var SEARCH_SYNONYMS = {
+    connexion: ['connecter', 'lier', 'associer', 'jumelage', 'qr', 'code'],
+    demarrer: ['lancer', 'ouvrir', 'activer', 'arret', 'bloque', 'crash'],
+    batterie: ['veille', 'arriere-plan', 'arriere', 'autonomie', 'coupe'],
+    groupe: ['protection', 'membre', 'admin', 'lien', 'spam'],
+    commande: ['menu', 'executer', 'copier', 'historique'],
+    stockage: ['cache', 'espace', 'fichier', 'nettoyer'],
+    securite: ['confidentialite', 'donnees', 'numero', 'restriction', 'banni'],
+    notification: ['alerte', 'autorisation', 'permission'],
+    mise: ['update', 'version', 'actualiser']
+  };
+  var SEARCH_STOP_WORDS = { comment: 1, pourquoi: 1, quel: 1, quelle: 1, est: 1, mon: 1, ma: 1, mes: 1, le: 1, la: 1, les: 1, un: 1, une: 1, des: 1, du: 1, de: 1, et: 1, ou: 1, dans: 1, avec: 1, pour: 1, sur: 1, moi: 1, svp: 1 };
+
   function searchArticles(q) {
-    var nq = norm(q); if (!nq) return ARTICLES.slice();
-    return ARTICLES.filter(function (a) {
-      var hay = norm(a.title + ' ' + a.summary + ' ' + a.cat + ' ' + a.steps.join(' '));
-      return hay.indexOf(nq) !== -1;
+    var nq = norm(q);
+    if (!nq) return ARTICLES.slice();
+    var tokens = nq.split(/[^a-z0-9]+/).filter(function (t) { return t.length > 1 && !SEARCH_STOP_WORDS[t]; });
+    var expanded = tokens.slice();
+    tokens.forEach(function (t) {
+      Object.keys(SEARCH_SYNONYMS).forEach(function (key) {
+        if (t.indexOf(key) === 0 || key.indexOf(t) === 0) expanded = expanded.concat(SEARCH_SYNONYMS[key]);
+      });
     });
+    var scored = ARTICLES.map(function (a) {
+      var title = norm(a.title), summary = norm(a.summary), category = norm(a.cat);
+      var body = norm(a.steps.join(' '));
+      var score = 0;
+      if (nq.length > 2 && title.indexOf(nq) !== -1) score += 12;
+      if (nq.length > 2 && summary.indexOf(nq) !== -1) score += 6;
+      tokens.forEach(function (t) {
+        if (title.indexOf(t) !== -1) score += 5;
+        if (category.indexOf(t) !== -1) score += 4;
+        if (summary.indexOf(t) !== -1) score += 3;
+        if (body.indexOf(t) !== -1) score += 1;
+      });
+      expanded.slice(tokens.length).forEach(function (t) {
+        if (title.indexOf(t) !== -1) score += 2;
+        else if (summary.indexOf(t) !== -1 || category.indexOf(t) !== -1) score += 1;
+      });
+      return { article: a, score: score };
+    }).filter(function (item) { return item.score > 0; });
+    scored.sort(function (a, b) { return b.score - a.score; });
+    return scored.map(function (item) { return item.article; });
   }
 
   function syncCtx() {
@@ -299,7 +335,7 @@
   }
 
   /* ---------------- Chat ---------------- */
-  var chatState = { inited: false, remoteEnabled: false, pending: null, history: [] };
+  var chatState = { inited: false, history: [] };
   try { chatState.history = JSON.parse(localStorage.getItem('dj_assistant_history') || '[]') || []; } catch (e) { chatState.history = []; }
 
   function saveHistory() { try { localStorage.setItem('dj_assistant_history', JSON.stringify(chatState.history.slice(-60))); } catch (e) {} }
@@ -361,71 +397,28 @@
     box.scrollTop = box.scrollHeight;
   }
 
-  function requestRemotePrefs() {
-    try { if (window.DJApp && window.DJApp.send) window.DJApp.send('assistant:getPrefs'); } catch (e) {}
-  }
-  function registerRemoteListeners() {
-    if (chatState.listenersDone || !window.DJApp || !window.DJApp.on) return;
-    chatState.listenersDone = true;
-    window.DJApp.on('assistant:prefs', function (p) {
-      chatState.remoteEnabled = !!(p && p.remoteEnabled);
-      var sw = document.getElementById('assistantRemoteSwitch');
-      var st = document.getElementById('assistantRemoteState');
-      if (sw) sw.classList.toggle('on', chatState.remoteEnabled);
-      if (st) st.textContent = chatState.remoteEnabled ? 'Activé : vos questions (sans données personnelles) sont envoyées au service configuré.' : 'Désactivé : les réponses viennent de l’aide intégrée, rien ne quitte votre téléphone.';
-      var pr = document.getElementById('settings-privacy-remote'); if (pr) pr.textContent = chatState.remoteEnabled ? 'Activé' : 'Désactivé';
-    });
-    window.DJApp.on('assistant:reply', function (p) {
-      if (chatState.pending) { var cb = chatState.pending; chatState.pending = null; cb(p || {}); }
-    });
-  }
-
   async function askAssistant(text) {
     appendUser(text);
     var box = document.getElementById('assistantMessages');
-    var typing = bubble('assistant typing', 'L’assistant réfléchit…');
+    var typing = bubble('assistant typing', 'Je cherche dans les guides…');
     if (box) { box.appendChild(typing); box.scrollTop = box.scrollHeight; }
     var ctx = syncCtx();
     await ensureDevice(ctx);
-    var done = false;
-    function finish(html, ans) {
-      if (done) return; done = true;
-      if (typing.parentNode) typing.parentNode.removeChild(typing);
-      appendAssistant(html, ans);
-    }
-    if (chatState.remoteEnabled) {
-      try {
-        var reply = await new Promise(function (resolve) {
-          chatState.pending = resolve;
-          try { window.DJApp.send('assistant:chat', { message: text, context: { device: ctx.device ? ((ctx.device.manufacturer || '') + ' ' + (ctx.device.model || '')).trim() : '' } }); }
-          catch (e) { resolve({ ok: false, error: String(e) }); }
-          setTimeout(function () { if (chatState.pending) { chatState.pending = null; resolve({ ok: false, timeout: true }); } }, 60000);
-        });
-        if (reply && reply.ok && reply.answer) {
-          finish('<p>' + esc(reply.answer).replace(/\n/g, '<br>') + '</p><div class="assistant-source">Assistant en ligne — vérifiez les étapes proposées dans l’application.</div>', null);
-          return;
-        }
-        var local = answerLocal(text, ctx);
-        var note = reply && reply.timeout ? 'L’assistant en ligne n’a pas répondu à temps. Voici la réponse de l’aide intégrée :' : 'L’assistant en ligne est indisponible pour le moment. Voici la réponse de l’aide intégrée :';
-        finish('<p><i>' + esc(note) + '</i></p>' + renderAnswer(local, 'Aide intégrée'), local);
-        return;
-      } catch (e) { /* tombe sur la reponse locale ci-dessous */ }
-    }
-    var local2 = answerLocal(text, ctx);
-    finish(renderAnswer(local2, 'Aide intégrée'), local2);
+    var answer = answerLocal(text, ctx);
+    if (typing.parentNode) typing.parentNode.removeChild(typing);
+    appendAssistant(renderAnswer(answer, 'Aide intégrée'), answer);
   }
 
   function initChat(container) {
     if (!container) return;
-    registerRemoteListeners();
-    if (container.dataset.done === '1') { requestRemotePrefs(); return; }
+    if (container.dataset.done === '1') return;
     container.dataset.done = '1';
     container.innerHTML =
       '<div class="assistant-head">' +
         '<div class="assistant-avatar">' + icon('bot', 26) + '</div>' +
         '<div class="assistant-head-copy"><strong>Assistant DJOUSSE TECH</strong><span>Votre assistant pour comprendre, configurer et dépanner DJOUSSE TECH MD.</span></div>' +
       '</div>' +
-      '<div class="assistant-remote card"><div class="assistant-remote-row"><span>' + icon('globe', 18) + '<b>Assistant en ligne</b></span><button type="button" class="toggle" id="assistantRemoteSwitch" aria-label="Activer l’assistant en ligne"></button></div><p id="assistantRemoteState">Chargement…</p></div>' +
+      '<div class="assistant-remote card"><div class="assistant-remote-row"><span>' + icon('globe', 18) + '<b>Mode en ligne</b></span><button type="button" class="toggle" id="assistantRemoteSwitch" aria-label="Mode en ligne indisponible" disabled></button></div><p id="assistantRemoteState">Pas encore relié à un service. Les réponses restent sur ce téléphone.</p></div>' +
       '<div id="assistantMessages" class="assistant-messages"></div>' +
       '<div class="chips assistant-suggestions">' +
         '<button type="button" class="chip" data-q="Mon bot ne démarre plus">Mon bot ne démarre plus</button>' +
@@ -444,14 +437,7 @@
     }
     box.scrollTop = box.scrollHeight;
 
-    var sw = container.querySelector('#assistantRemoteSwitch');
-    if (sw) sw.addEventListener('click', function () {
-      var next = !chatState.remoteEnabled;
-      try { if (window.DJApp && window.DJApp.send) window.DJApp.send('assistant:setPref', { remoteEnabled: next }); } catch (e) {}
-      if (window.DJApp && window.DJApp.notify) window.DJApp.notify(next ? 'Assistant en ligne activé.' : 'Assistant en ligne désactivé : réponses locales uniquement.');
-      setTimeout(requestRemotePrefs, 600);
-    });
-    requestRemotePrefs();
+
 
     container.querySelectorAll('[data-q]').forEach(function (b) { b.addEventListener('click', function () { askAssistant(b.getAttribute('data-q')); }); });
     var inp = container.querySelector('#assistantInput');
