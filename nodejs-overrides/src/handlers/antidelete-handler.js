@@ -632,6 +632,7 @@ function buildRetryNode(key, timestamp) {
 // d'abandonner dès le premier échec.
 const resendAttempts = new Map(); // id -> { count, lastAt }
 const tsMemoryById = new Map(); // id -> timestamp du message d'origine
+const fromMeMemoryById = new Map(); // id -> fromMe de la première arrivée
 
 async function requestViewOnceResend(sock, m, reason) {
   if (!sock || !m || !m.key) return false;
@@ -652,9 +653,18 @@ async function requestViewOnceResend(sock, m, reason) {
     }
   } catch (e) {}
   if (!effTs && tsMemoryById.has(id)) effTs = tsMemoryById.get(id);
-  if (effTs) tsMemoryById.set(id, effTs);
+  // Mémoriser UNE seule fois, depuis la première arrivée (les copies stub
+  // réexpédiées portent un autre timestamp et un fromMe reconstruit) :
+  // les tours suivants doivent garder l'original.
+  if (!tsMemoryById.has(id) && effTs) tsMemoryById.set(id, effTs);
+  if (tsMemoryById.has(id)) effTs = tsMemoryById.get(id);
+  if (!fromMeMemoryById.has(id)) fromMeMemoryById.set(id, !!effKey.fromMe);
+  effKey = { ...effKey, fromMe: fromMeMemoryById.get(id) };
   const now = Date.now();
-  const prev = resendAttempts.get(id) || { count: 0, lastAt: 0 };
+  let prev = resendAttempts.get(id) || { count: 0, lastAt: 0 };
+  // Épisode de demandes terminé depuis > 2 min : un .vv manuel ultérieur doit
+  // pouvoir relancer de vrais tours au lieu de se voir opposer « épuisé ».
+  if (prev.lastAt && now - prev.lastAt > 120000) prev = { count: 0, lastAt: 0 };
   if (prev.count >= 4) {
     console.log('[VV-CAPTURE] resend abandonné (4 tours épuisés):', id, reason);
     return false;
@@ -797,6 +807,7 @@ async function captureViewOnce(sock, m) {
   if (desc) saveDescriptor(chatId, id, desc);
   resendAttempts.delete(id);
   tsMemoryById.delete(id);
+  fromMeMemoryById.delete(id);
   console.log('[VV-CAPTURE] vue unique capturée:', info.type, id, buffer.length + ' octets');
   return data;
 }
