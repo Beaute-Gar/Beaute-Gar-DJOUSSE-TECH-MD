@@ -43,19 +43,23 @@ Rapport détaillé : `COMMANDS_AUDIT_REPORT.md` et `scripts/audit-results.json`.
   blacklist (membre expulsé), limite de 3 avertissements (expulsion au 3e),
   bot non admin (avertit sans expulser), antimedia, antisticker, antiflood (7 messages).
 
-## Vue unique — commande `.vv` retirée
+## Vue unique — commande `.vv` (réintroduite en v5.5.0)
 
-- La commande `.vv` (alias `.vv2`, `.vv3`, `viewonce`, `antivv`) a été supprimée : elle ne
-  pouvait pas récupérer une vue unique **reçue d'un contact** (DM ou groupe). WhatsApp ne
-  livre au compagnon qu'un placeholder `<unavailable type="view_once">`, sans `mediaKey`
-  ni `directPath` ; la réexpédition PDO et le reçu de retry ne renvoient jamais le contenu
-  (`view_once_unavailable_fanout`, même exclusion que WhatsApp Web).
-- L'envoi **automatique** (auto-vv) reste actif pour les médias dont le compagnon reçoit
-  réellement les clés, notamment une vue unique envoyée par le compte du bot ; il est
-  désactivable par le réglage interne `vv_auto_<chat>`.
-- Un profil compagnon `Browsers.android('13')` a été testé séparément : l'appairage est
-  accepté, puis WhatsApp coupe immédiatement le flux (`stream:error 516`). Cette piste est
-  donc inutilisable pour récupérer une vue unique.
+- La commande `.vv` (alias `.rvo`, `viewonce`, `vvphoto`, `vvvideo`) est **réintroduite**
+  dans la v5.5.0 et **validée sur un vrai compte** : elle déverrouille et renvoie la
+  photo/vidéo à vue unique (test du 2026-12-08).
+- Ordre de récupération du média :
+  1. cache du handler antidelete (`getStoredMedia` / `findStoredAnyChat`) ;
+  2. capture directe (`captureViewOnce`) ;
+  3. téléchargement direct avec `patchForDownload` et `reuploadRequest`.
+- Limite connue : lorsque WhatsApp ne livre au compagnon qu'un placeholder
+  `<unavailable type="view_once">` sans `mediaKey` ni `directPath`, le média reste sur le
+  téléphone principal (`view_once_unavailable_fanout`, même exclusion que WhatsApp Web).
+  Dans ce cas, la commande répond explicitement qu'elle ne peut pas encore récupérer le média.
+- L'envoi **automatique** (auto-vv) reste actif ; il est désactivable par le réglage interne
+  `vv_auto_<chat>`.
+- Un profil compagnon `Browsers.android('13')` reste inutilisable : appairage accepté puis
+  coupure immédiate du flux (`stream:error 516`).
 
 ## Likes de statuts
 

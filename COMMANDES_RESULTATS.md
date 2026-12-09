@@ -2,9 +2,10 @@
 
 Généré le 2026-12-06T00:06:33.578Z.
 
-> **Mise à jour du 2026-12-06** : la commande `.vv` a été retirée. Les résultats
-> ci-dessous proviennent de la session de test où elle était encore présente ;
-> voir « Vue unique — commande retirée » en fin de document.
+> **Mise à jour du 2026-12-08** : la commande `.vv` est réintroduite en v5.5.0 et validée
+> sur un vrai compte (déverrouillage photo/vidéo à vue unique). Les résultats ci-dessous
+> proviennent de la session de test du 2026-12-06 ; voir « Vue unique — commande `.vv` »
+> en fin de document.
 
 | Suite | Vérifications | Réussies | Échouées |
 |---|---|---|---|
@@ -235,14 +236,19 @@ Remarques :
 - Les effets côté serveurs WhatsApp (expulsion effective, like d’un vrai statut) ne peuvent pas être entièrement simulés ; le code est vérifié jusqu’au appel socket attendu.
 - Les commandes nécessitant un média ou un lien utilisateur (instagram, facebook, mediafire, gdrive, apk, shazam…) n’ont pas été testées en réseau réel.
 
-## Vue unique — commande retirée
+## Vue unique — commande `.vv` (v5.5.0)
 
-- La commande `.vv` (et ses alias `.vv2`, `.vv3`, `viewonce`, `antivv`) a été retirée.
-- Une vue unique **reçue d'un contact** (DM ou groupe) n'est livrée au compagnon que sous
-  forme de placeholder `<unavailable type="view_once">`, sans `mediaKey` ni `directPath` :
-  le média reste uniquement sur le téléphone principal. La réexpédition PDO et le reçu de
-  retry ne renvoient jamais le contenu (`view_once_unavailable_fanout`).
-- L'auto-vv reste actif pour les médias dont le compagnon reçoit réellement les clés (par
-  exemple une vue unique envoyée par le compte du bot) et se désactive via `vv_auto_<chat>`.
-- Un profil `Browsers.android('13')` a été testé : appairage accepté puis coupure immédiate
-  du flux (`stream:error 516`), donc inutilisable pour récupérer une vue unique.
+- La commande `.vv` (alias `.rvo`, `viewonce`, `vvphoto`, `vvvideo`) est **réintroduite**
+  en v5.5.0 et **validée sur un vrai compte** le 2026-12-08 : elle déverrouille et renvoie
+  la photo/vidéo à vue unique.
+- Ordre de récupération du média : cache antidelete (`getStoredMedia` /
+  `findStoredAnyChat`), puis capture directe (`captureViewOnce`), puis téléchargement
+  direct avec `patchForDownload` + `reuploadRequest`.
+- Limite connue : si WhatsApp ne livre au compagnon qu'un placeholder
+  `<unavailable type="view_once">` sans `mediaKey` ni `directPath`, le média reste
+  uniquement sur le téléphone principal (`view_once_unavailable_fanout`, même exclusion
+  que WhatsApp Web). La commande répond alors qu'elle ne peut pas encore le récupérer.
+- L'auto-vv reste actif pour les médias dont le compagnon reçoit réellement les clés et se
+  désactive via `vv_auto_<chat>`.
+- Un profil `Browsers.android('13')` reste inutilisable : appairage accepté puis coupure
+  immédiate du flux (`stream:error 516`).
