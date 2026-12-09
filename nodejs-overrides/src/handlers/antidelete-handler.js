@@ -374,9 +374,32 @@ function hasViewOnceFlag(obj, depth) {
 
 function isViewOnceMessage(m) {
   if (!m) return false;
+  // Placeholder explicite du serveur (<unavailable type="view_once">) : fiable.
   if (m.key && m.key.isViewOnce) return true;
-  const msg = m.message || m;
-  return hasViewOnceFlag(msg, 5);
+  // Détection stricte sur la seule chaîne d'enveloppes (ephemeralMessage,
+  // deviceSentMessage, editedMessage...). L'ancien balayage profond de toutes
+  // les clés produisait des faux positifs sur des photos normales.
+  let c = m.message || m;
+  for (let i = 0; i < 8 && c && typeof c === 'object' && !Buffer.isBuffer(c); i++) {
+    if (c.viewOnceMessageV2 || c.viewOnceMessage || c.viewOnceMessageV2Extension) return true;
+    // Marqueur sur le média lui-même : tester la VALEUR (truthy), jamais le
+    // nom de la clé — une photo normale peut contenir viewOnce=false.
+    if (c.imageMessage?.viewOnce || c.videoMessage?.viewOnce || c.audioMessage?.viewOnce || c.documentMessage?.viewOnce) return true;
+    const inner =
+      c.ephemeralMessage?.message ||
+      c.deviceSentMessage?.message ||
+      c.editedMessage?.message ||
+      c.secretEncryptedMessage?.secretEncOrIntroMessage?.message ||
+      c.secretEncOrIntroMessage?.message;
+    if (inner && typeof inner === 'object') { c = inner; continue; }
+    const keys = Object.keys(c).filter((k) => k !== 'messageContextInfo');
+    if (keys.length === 1) {
+      const v = c[keys[0]];
+      if (v && typeof v === 'object' && v.message && typeof v.message === 'object' && !Buffer.isBuffer(v)) { c = v.message; continue; }
+    }
+    break;
+  }
+  return false;
 }
 
 function cacheMessage(msg) {
@@ -657,7 +680,9 @@ async function captureViewOnce(sock, m) {
     'mediaKey=' + (bufLen(info.media.mediaKey) ? bufLen(info.media.mediaKey) + 'o' : 'ABSENT'),
     'directPath=' + (info.media.directPath ? 'oui' : 'ABSENT'),
     'url=' + (info.media.url ? 'oui' : 'ABSENT'),
-    'zeroHash=' + info.zeroHash);
+    'zeroHash=' + info.zeroHash,
+    'fromMe=' + !!(m.key && m.key.fromMe),
+    'topKeys=' + Object.keys(m.message || {}).join(','));
 
   const tryDownload = async (target) => downloadMediaMessage(target, 'buffer', {}, {
     reuploadRequest: sock && typeof sock.updateMediaMessage === 'function'
