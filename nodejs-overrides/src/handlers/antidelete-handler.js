@@ -617,9 +617,71 @@ function buildRetryNode(key, timestamp) {
     if (key.participantAlt) {
       if (String(key.participant).endsWith('@lid')) attrs.participant_pn = key.participantAlt;
       else attrs.participant_lid = key.participantAlt;
+      // Reçu de retry en groupe LID : recipient (PN de l'expéditeur) aide
+      // l'application de l'expéditeur (surtout Android) à retrouver le message.
+      attrs.recipient = key.participantAlt;
     }
   }
   return { tag: 'message', attrs, content: [] };
+}
+
+// Tours de réexpédition par message : la réponse à une demande PDO/retry peut
+// arriver sans clé (copie « stub » du serveur) ou après plusieurs secondes,
+// surtout quand l'expéditeur est le téléphone principal (Android). On relance
+// la demande par tours espacés (le cache Baileys déduplique à 8 s), au lieu
+// d'abandonner dès le premier échec.
+const resendAttempts = new Map(); // id -> { count, lastAt }
+
+async function requestViewOnceResend(sock, m, reason) {
+  if (!sock || !m || !m.key) return false;
+  const chatId = m.key.remoteJid;
+  const id = m.key.id;
+  if (!chatId || !id) return false;
+  const now = Date.now();
+  const prev = resendAttempts.get(id) || { count: 0, lastAt: 0 };
+  if (prev.count >= 4) {
+    console.log('[VV-CAPTURE] resend abandonné (4 tours épuisés):', id, reason);
+    return false;
+  }
+  if (now - prev.lastAt < 8000) return false; // Baileys déduplique déjà à 8 s
+  resendAttempts.set(id, { count: prev.count + 1, lastAt: now });
+  console.log('[VV-CAPTURE] round resend #' + (prev.count + 1) + ' (' + reason + '):', chatId, id,
+    'fromMe=' + !!m.key.fromMe, 'ts=' + (m.messageTimestamp || '-'));
+
+  if (typeof sock.requestPlaceholderResend === 'function') {
+    try {
+      const rid = await sock.requestPlaceholderResend({
+        remoteJid: chatId,
+        id,
+        fromMe: !!m.key.fromMe,
+        participant: m.key.participant || undefined,
+        participantAlt: m.key.participantAlt || undefined,
+        remoteJidAlt: m.key.remoteJidAlt || undefined,
+      }, {
+        key: m.key,
+        messageTimestamp: m.messageTimestamp,
+        pushName: m.pushName,
+        participant: m.key.participant || undefined,
+        participantAlt: m.key.participantAlt || undefined,
+        remoteJidAlt: m.key.remoteJidAlt || undefined,
+      });
+      console.log('[VV-CAPTURE] placeholder resend demandé:', rid || '-', '(' + reason + ')');
+    } catch (e) {
+      console.log('[VV-CAPTURE] placeholder resend échoué :', String((e && e.message) || e).slice(0, 160));
+    }
+  }
+  // Reçu de retry à l'expéditeur : son appareil réexpédie le message complet.
+  // Sans effet pour nos propres envois (fromMe) : on ne se le demande pas.
+  if (typeof sock.sendRetryRequest === 'function' && !m.key.fromMe) {
+    try {
+      const node = buildRetryNode(m.key, m.messageTimestamp);
+      await sock.sendRetryRequest(node);
+      console.log('[VV-CAPTURE] retry receipt envoyé à l\'expéditeur pour', id, '(' + reason + ')');
+    } catch (e) {
+      console.log('[VV-CAPTURE] retry receipt échoué :', String((e && e.message) || e).slice(0, 160));
+    }
+  }
+  return true;
 }
 
 async function captureViewOnce(sock, m) {
@@ -641,36 +703,7 @@ async function captureViewOnce(sock, m) {
     // et repassera par cette capture avec le contenu complet.
     console.log('[VV-CAPTURE] vue unique placeholder sans contenu:', chatId, id,
       'isViewOnceKey=' + !!m.key.isViewOnce, 'stub=' + (m.messageStubType || ''), 'topKeys=' + Object.keys(m.message || {}).join(','));
-    if (sock && typeof sock.requestPlaceholderResend === 'function') {
-      try {
-        const rid = await sock.requestPlaceholderResend({
-          remoteJid: chatId,
-          id,
-          fromMe: !!m.key.fromMe,
-          participant: m.key.participant || undefined,
-        }, {
-          key: m.key,
-          messageTimestamp: m.messageTimestamp,
-          pushName: m.pushName,
-          participant: m.key.participant || undefined,
-        });
-        console.log('[VV-CAPTURE] placeholder resend demandé:', rid || '-');
-      } catch (e) {
-        console.log('[VV-CAPTURE] placeholder resend échoué :', String((e && e.message) || e).slice(0, 160));
-      }
-    }
-    // Reçu de retry à l'expéditeur : son appareil réexpédie le message
-    // complet chiffré (Baileys l'utilise pour les échecs de déchiffrement).
-    // Sans effet pour nos propres envois (fromMe) : on ne se le demande pas.
-    if (sock && typeof sock.sendRetryRequest === 'function' && !m.key.fromMe) {
-      try {
-        const node = buildRetryNode(m.key, m.messageTimestamp);
-        await sock.sendRetryRequest(node);
-        console.log('[VV-CAPTURE] retry receipt envoyé à l\'expéditeur pour', id);
-      } catch (e) {
-        console.log('[VV-CAPTURE] retry receipt échoué :', String((e && e.message) || e).slice(0, 160));
-      }
-    }
+    await requestViewOnceResend(sock, m, 'placeholder');
     return null;
   }
 
@@ -683,6 +716,15 @@ async function captureViewOnce(sock, m) {
     'zeroHash=' + info.zeroHash,
     'fromMe=' + !!(m.key && m.key.fromMe),
     'topKeys=' + Object.keys(m.message || {}).join(','));
+
+  // Média présent mais sans clé téléchargeable (copie « stub » reçue après une
+  // réexpédition, typique expéditeur Android) : les essais directs échoueraient
+  // à coup sûr. On redemande la réexpédition par tours plutôt que d'abandonner.
+  if (!hasDownloadKeys(info.media)) {
+    console.log('[VV-CAPTURE] arrivée sans clé téléchargeable → nouvelle demande de réexpédition:', id);
+    await requestViewOnceResend(sock, m, 'stub-sans-cle');
+    return null;
+  }
 
   const tryDownload = async (target) => downloadMediaMessage(target, 'buffer', {}, {
     reuploadRequest: sock && typeof sock.updateMediaMessage === 'function'
@@ -737,6 +779,7 @@ async function captureViewOnce(sock, m) {
   };
   saveStoredMedia(chatId, id, data);
   if (desc) saveDescriptor(chatId, id, desc);
+  resendAttempts.delete(id);
   console.log('[VV-CAPTURE] vue unique capturée:', info.type, id, buffer.length + ' octets');
   return data;
 }

@@ -5,6 +5,7 @@ const { downloadMediaMessage } = require('@whiskeysockets/baileys');
 const {
   getStoredMedia,
   findStoredAnyChat,
+  getCachedMessage,
   captureViewOnce,
   isViewOnceMessage,
   describeMedia,
@@ -28,14 +29,22 @@ module.exports = {
 
     if (quotedMsg && quotedId) {
       targetId = quotedId;
-      targetMessage = {
-        key: {
-          remoteJid: from,
-          id: quotedId,
-          participant: contextInfo.participant
-        },
-        message: quotedMsg
-      };
+      // Préférer le message original en cache : il porte le vrai timestamp
+      // (indispensable au reçu de retry) et les clés si elles sont arrivées.
+      // Le quotedMessage seul est souvent un stub sans clé ni timestamp.
+      const cachedOrig = getCachedMessage(from, quotedId);
+      if (cachedOrig && cachedOrig.message) {
+        targetMessage = cachedOrig;
+      } else {
+        targetMessage = {
+          key: {
+            remoteJid: from,
+            id: quotedId,
+            participant: contextInfo.participant
+          },
+          message: quotedMsg
+        };
+      }
     } else if (isViewOnceMessage(m)) {
       targetId = m.key?.id;
       targetMessage = m;
@@ -79,6 +88,35 @@ module.exports = {
           type = captured.type;
           caption = captured.caption || '';
         }
+      }
+
+      // B2. Attente active de la réexpédition : quand l'expéditeur est le
+      // téléphone principal (Android), la clé peut n'arriver que plusieurs
+      // secondes (voire après plusieurs tours PDO/retry) après le .vv.
+      // On sonde le stockage partagé en relançant la capture par tours.
+      for (let round = 1; round <= 6 && (!buffer || !buffer.length); round++) {
+        await new Promise((resolve) => setTimeout(resolve, 6000));
+        let againStored = getStoredMedia(from, targetId);
+        if (!againStored && targetId) {
+          const hit2 = findStoredAnyChat(targetId);
+          againStored = hit2 && hit2.bufferData;
+        }
+        if (againStored && againStored.buffer) {
+          buffer = againStored.buffer;
+          mimetype = againStored.mimetype;
+          type = againStored.type;
+          caption = againStored.caption || '';
+          break;
+        }
+        const recaptured = await captureViewOnce(sock, targetMessage);
+        if (recaptured && recaptured.buffer) {
+          buffer = recaptured.buffer;
+          mimetype = recaptured.mimetype;
+          type = recaptured.type;
+          caption = recaptured.caption || '';
+          break;
+        }
+        console.log('[VV-CMD] attente round ' + round + '/6 : média pas encore récupérable pour', targetId);
       }
 
       // C. Tentative secours de téléchargement direct avec patchForDownload
