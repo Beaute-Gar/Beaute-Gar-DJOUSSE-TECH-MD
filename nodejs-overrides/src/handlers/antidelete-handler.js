@@ -631,39 +631,55 @@ function buildRetryNode(key, timestamp) {
 // la demande par tours espacés (le cache Baileys déduplique à 8 s), au lieu
 // d'abandonner dès le premier échec.
 const resendAttempts = new Map(); // id -> { count, lastAt }
+const tsMemoryById = new Map(); // id -> timestamp du message d'origine
 
 async function requestViewOnceResend(sock, m, reason) {
   if (!sock || !m || !m.key) return false;
   const chatId = m.key.remoteJid;
   const id = m.key.id;
   if (!chatId || !id) return false;
+  // Les copies « stub » réexpédiées arrivent sans horodatage (et parfois avec
+  // un fromMe reconstruit) : enrichir depuis le message d'origine en cache
+  // pour garder le vrai timestamp (reçu de retry) et le vrai fromMe.
+  let effKey = m.key;
+  let effTs = m.messageTimestamp;
+  try {
+    const orig = getCachedMessage(chatId, id);
+    if (orig && orig.key) {
+      effKey = { ...orig.key };
+      for (const k of Object.keys(m.key)) if (m.key[k] !== undefined) effKey[k] = m.key[k];
+      if (!effTs && orig.messageTimestamp) effTs = orig.messageTimestamp;
+    }
+  } catch (e) {}
+  if (!effTs && tsMemoryById.has(id)) effTs = tsMemoryById.get(id);
+  if (effTs) tsMemoryById.set(id, effTs);
   const now = Date.now();
   const prev = resendAttempts.get(id) || { count: 0, lastAt: 0 };
   if (prev.count >= 4) {
     console.log('[VV-CAPTURE] resend abandonné (4 tours épuisés):', id, reason);
     return false;
   }
-  if (now - prev.lastAt < 8000) return false; // Baileys déduplique déjà à 8 s
+  if (now - prev.lastAt < 10000) return false; // Baileys déduplique à 8 s : espacer à 10 s
   resendAttempts.set(id, { count: prev.count + 1, lastAt: now });
   console.log('[VV-CAPTURE] round resend #' + (prev.count + 1) + ' (' + reason + '):', chatId, id,
-    'fromMe=' + !!m.key.fromMe, 'ts=' + (m.messageTimestamp || '-'));
+    'fromMe=' + !!effKey.fromMe, 'ts=' + (effTs || '-'));
 
   if (typeof sock.requestPlaceholderResend === 'function') {
     try {
       const rid = await sock.requestPlaceholderResend({
         remoteJid: chatId,
         id,
-        fromMe: !!m.key.fromMe,
-        participant: m.key.participant || undefined,
-        participantAlt: m.key.participantAlt || undefined,
-        remoteJidAlt: m.key.remoteJidAlt || undefined,
+        fromMe: !!effKey.fromMe,
+        participant: effKey.participant || undefined,
+        participantAlt: effKey.participantAlt || undefined,
+        remoteJidAlt: effKey.remoteJidAlt || undefined,
       }, {
-        key: m.key,
-        messageTimestamp: m.messageTimestamp,
+        key: effKey,
+        messageTimestamp: effTs,
         pushName: m.pushName,
-        participant: m.key.participant || undefined,
-        participantAlt: m.key.participantAlt || undefined,
-        remoteJidAlt: m.key.remoteJidAlt || undefined,
+        participant: effKey.participant || undefined,
+        participantAlt: effKey.participantAlt || undefined,
+        remoteJidAlt: effKey.remoteJidAlt || undefined,
       });
       console.log('[VV-CAPTURE] placeholder resend demandé:', rid || '-', '(' + reason + ')');
     } catch (e) {
@@ -672,9 +688,9 @@ async function requestViewOnceResend(sock, m, reason) {
   }
   // Reçu de retry à l'expéditeur : son appareil réexpédie le message complet.
   // Sans effet pour nos propres envois (fromMe) : on ne se le demande pas.
-  if (typeof sock.sendRetryRequest === 'function' && !m.key.fromMe) {
+  if (typeof sock.sendRetryRequest === 'function' && !effKey.fromMe) {
     try {
-      const node = buildRetryNode(m.key, m.messageTimestamp);
+      const node = buildRetryNode(effKey, effTs);
       await sock.sendRetryRequest(node);
       console.log('[VV-CAPTURE] retry receipt envoyé à l\'expéditeur pour', id, '(' + reason + ')');
     } catch (e) {
@@ -780,6 +796,7 @@ async function captureViewOnce(sock, m) {
   saveStoredMedia(chatId, id, data);
   if (desc) saveDescriptor(chatId, id, desc);
   resendAttempts.delete(id);
+  tsMemoryById.delete(id);
   console.log('[VV-CAPTURE] vue unique capturée:', info.type, id, buffer.length + ' octets');
   return data;
 }

@@ -94,8 +94,8 @@ module.exports = {
       // téléphone principal (Android), la clé peut n'arriver que plusieurs
       // secondes (voire après plusieurs tours PDO/retry) après le .vv.
       // On sonde le stockage partagé en relançant la capture par tours.
-      for (let round = 1; round <= 6 && (!buffer || !buffer.length); round++) {
-        await new Promise((resolve) => setTimeout(resolve, 6000));
+      for (let round = 1; round <= 5 && (!buffer || !buffer.length); round++) {
+        await new Promise((resolve) => setTimeout(resolve, 10000));
         let againStored = getStoredMedia(from, targetId);
         if (!againStored && targetId) {
           const hit2 = findStoredAnyChat(targetId);
@@ -116,7 +116,7 @@ module.exports = {
           caption = recaptured.caption || '';
           break;
         }
-        console.log('[VV-CMD] attente round ' + round + '/6 : média pas encore récupérable pour', targetId);
+        console.log('[VV-CMD] attente round ' + round + '/5 : média pas encore récupérable pour', targetId);
       }
 
       // C. Tentative secours de téléchargement direct avec patchForDownload
