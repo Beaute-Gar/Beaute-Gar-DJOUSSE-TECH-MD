@@ -54,11 +54,12 @@
     var asset = (j.assets || []).find(function (a) { return /\.apk$/i.test(a.name || ''); });
     var apkUrl = asset && asset.browser_download_url;
     if (apkUrl && !isTrustedApkUrl(apkUrl)) apkUrl = null;
-    // Optionnel: le release peut exposer sha256 dans le body sous forme "SHA256: <hex>"
+    // Empreinte interne (non affichée) : fournie par GitHub dans le digest de l'asset.
     var sha = '';
     try {
-      var m = String(j.body || '').match(/SHA-?256\s*[:=]\s*([a-f0-9]{64})/i);
-      if (m) sha = m[1];
+      var d = String((asset && asset.digest) || '');
+      var m = d.match(/([a-f0-9]{64})/i);
+      if (m) sha = m[1].toLowerCase();
     } catch (e) {}
     return {
       version: String(j.tag_name || '').replace(/^v/i, ''),
@@ -125,7 +126,8 @@
     if (lastEl) lastEl.textContent = state.lastCheck ? new Date(state.lastCheck).toLocaleString('fr-FR') : 'Jamais';
     var notes = $('updateNotes');
     if (notes) {
-      if (state.latest && state.latest.notes) { notes.hidden = false; notes.textContent = state.latest.notes; }
+      var cleanNotes = state.latest ? String(state.latest.notes || '').split('\n').filter(function (l) { return !/sha-?256/i.test(l); }).join('\n').trim() : '';
+      if (state.latest && cleanNotes) { notes.hidden = false; notes.textContent = cleanNotes; }
       else notes.hidden = true;
     }
     var dl = $('btnDownloadUpdate');
@@ -169,8 +171,8 @@
     if (dl) dl.disabled = false;
     var prog = $('updateProgress');
     if (!p || !p.ok) {
-      if (prog) prog.textContent = 'Téléchargement impossible pour le moment. Réessayez.';
-      notify('Téléchargement de la mise à jour impossible. Vérifiez votre réseau et réessayez.');
+      if (prog) prog.textContent = (p && p.error) ? p.error : 'Téléchargement impossible pour le moment. Réessayez.';
+      notify((p && p.error) ? p.error : 'Téléchargement de la mise à jour impossible. Vérifiez votre réseau et réessayez.');
       return;
     }
     state.downloaded = p.path;
