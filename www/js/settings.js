@@ -23,7 +23,7 @@
       const info = Svc.deviceInfo ? await Svc.deviceInfo() : null;
       if (info) {
         window.__djDeviceInfo = info;
-        var _sv = document.getElementById('sideVersion'); if (_sv) _sv.textContent = 'Version ' + (info.appVersion || '5.1.0');
+        var _sv = document.getElementById('sideVersion'); if (_sv) _sv.textContent = 'Version ' + (info.appVersion || '—');
         setTextById('settings-notif-status', info.notificationsEnabled ? 'Activées' : 'Désactivées');
         setTextById('settings-service-status', info.serviceRunning ? 'En cours d’exécution' : 'Arrêté');
         setTextById('settings-op-service', info.serviceRunning ? 'En cours d’exécution' : 'Arrêté');
@@ -887,6 +887,6 @@
   window.DJSettings.update({
     whatsappNumber: _initialStatus.number ? '+' + _initialStatus.number : 'Non lié',
     whatsappStatus: _initialStatus.state || 'En attente',
-    version: (window.__djDeviceInfo && window.__djDeviceInfo.appVersion) ? window.__djDeviceInfo.appVersion : '5.4.0'
+    version: (window.__djDeviceInfo && window.__djDeviceInfo.appVersion) ? window.__djDeviceInfo.appVersion : '—'
   });
 })();
