@@ -17,8 +17,8 @@ android {
         applicationId "com.djoussetech.md"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 67
-        versionName "5.5.10"
+        versionCode 68
+        versionName "5.5.11"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             // Emulateur : debug garde x86_64 via buildTypes.debug.abiFilters ci-dessous.
@@ -29,6 +29,10 @@ android {
         }
     }
     packaging {
+        resources {
+            // Conflit META-INF entre bcprov (BouncyCastle) et jspecify transitif.
+            excludes += ['META-INF/versions/9/OSGI-INF/MANIFEST.MF']
+        }
         jniLibs {
             useLegacyPackaging = true
             keepDebugSymbols += "**/libffmpeg.so"
@@ -102,6 +106,8 @@ dependencies {
     // Mot d'Ã©veil hors ligne (licence Apache-2.0, compatible usage commercial)
 
     implementation 'net.java.dev.jna:jna:5.13.0@aar'
+    // BouncyCastle : vérification Ed25519 (API Java absente avant API 33, minSdk 24).
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.80'
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

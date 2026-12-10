@@ -25,16 +25,16 @@
     scr.style.display = 'none';
   }
   function showBlocked() {
-    elTitle.textContent = 'Application d?sactiv?e';
-    elMsg.textContent = 'Cet appareil a ?t? d?sactiv? par le vendeur. Contactez le support.';
+    elTitle.textContent = 'Application desactivee';
+    elMsg.textContent = 'Cet appareil a ete desactive par le vendeur. Contactez le support.';
     elDev.textContent = state.deviceId || '?';
     elCode.style.display = 'none';
     elBtn.style.display = 'none';
     show('');
   }
   function showTampered(reason) {
-    elTitle.textContent = 'Protection de s?curit?';
-    elMsg.textContent = reason || "Cette installation ne peut pas ?tre v?rifi?e. Installez la version officielle.";
+    elTitle.textContent = 'Protection de securite';
+    elMsg.textContent = reason || "Cette installation ne peut pas etre verifiee. Installez la version officielle.";
     elCode.style.display = 'none';
     elBtn.style.display = 'none';
     if (elRetry) elRetry.hidden = false;
@@ -57,14 +57,24 @@
   }
   function checkRemoteBlocked(deviceId) {
     if (isCachedBlocked(deviceId)) return Promise.resolve(true);
-    return fetch('https://raw.githubusercontent.com/Beaute-Gar/Beaute-Gar-DJOUSSE-TECH-MD/master/activation.json', { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('http')); })
-      .then(function (j) {
+    var P = plugin();
+    if (!P || typeof P.verifyBlocklistSignature !== 'function') return Promise.resolve(isCachedBlocked(deviceId));
+    return Promise.all([
+      fetch('https://raw.githubusercontent.com/Beaute-Gar/Beaute-Gar-DJOUSSE-TECH-MD/master/activation.json', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.text() : Promise.reject(new Error('http')); }),
+      fetch('https://raw.githubusercontent.com/Beaute-Gar/Beaute-Gar-DJOUSSE-TECH-MD/master/activation.sig', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.text() : Promise.reject(new Error('http')); })
+    ]).then(function (arr) {
+      var text = arr[0];
+      return Promise.resolve(P.verifyBlocklistSignature({ json: text, sig: arr[1] })).then(function (res) {
+        if (!res || res.valid !== true) return isCachedBlocked(deviceId);
+        var j;
+        try { j = JSON.parse(text); } catch (e) { return isCachedBlocked(deviceId); }
         var list = (j && Array.isArray(j.blocked)) ? j.blocked : [];
         writeCache({ blocked: true, list: list, ts: Date.now() });
         return list.indexOf(deviceId) !== -1;
-      })
-      .catch(function () { return isCachedBlocked(deviceId); });
+      });
+    }).catch(function () { return isCachedBlocked(deviceId); });
   }
 
   function applyState(p) {
@@ -77,11 +87,10 @@
       return;
     }
     if (p.signatureOk === false) {
-      showTampered("Cette copie de l'application a ?t? modifi?e. Installez la version originale re?ue du vendeur.");
+      showTampered();
       return;
     }
     if (p.activated === true) {
-      // Verification distante de blocage (fail-safe local: cache).
       checkRemoteBlocked(state.deviceId).then(function (blocked) {
         if (blocked) showBlocked();
         else hide();
@@ -91,7 +100,7 @@
 
     // Non active: verrouiller.
     elTitle.textContent = 'Activation';
-    elMsg.textContent = "Cette application est prot?g?e. Envoyez le code de votre appareil au vendeur pour recevoir votre code d'activation.";
+    elMsg.textContent = "Cette application est protegee. Envoyez le code de votre appareil au vendeur pour recevoir votre code d'activation.";
     elCode.style.display = '';
     elBtn.style.display = '';
     if (elRetry) elRetry.hidden = true;
@@ -104,36 +113,35 @@
     var P = plugin();
     if (!P || typeof P.getLockState !== 'function') {
       CHECKING = false;
-      // Fail-closed: pas de plugin = environnement non fiable / app modifiee.
-      showTampered("V?rification de s?curit? indisponible. R?installez la version officielle.");
+      showTampered("Verification de securite indisponible. Reinstallez la version officielle.");
       return;
     }
     Promise.resolve(P.getLockState()).then(function (p) {
       CHECKING = false;
       if (!p || typeof p !== 'object') {
-        showTampered("V?rification de s?curit? impossible. R?essayez.");
+        showTampered("Verification de securite impossible. Reessayez.");
         return;
       }
       applyState(p);
     }).catch(function () {
       CHECKING = false;
-      showTampered("V?rification de s?curit? impossible. R?essayez.");
+      showTampered("Verification de securite impossible. Reessayez.");
     });
   }
 
   elBtn.addEventListener('click', function () {
-    var code = (elCode.value || '').trim();
-    if (!code) { show("Entrez le code d'activation re?u du vendeur."); return; }
+    var code = (elCode.value || '').replace(/\s+/g, '');
+    if (!code) { show("Entrez le code d'activation recu du vendeur."); return; }
     var P = plugin();
-    if (!P || typeof P.activate !== 'function') { showTampered("V?rification de s?curit? indisponible."); return; }
+    if (!P || typeof P.activate !== 'function') { showTampered("Verification de securite indisponible."); return; }
     elBtn.disabled = true;
     Promise.resolve(P.activate({ code: code })).then(function (r) {
       elBtn.disabled = false;
       if (r && r.ok) { elCode.value = ''; run(); }
-      else show("Code refus?. V?rifiez que le code correspond bien ? ce code d'appareil, puis r?essayez.");
+      else show("Code refuse. Verifiez que le code correspond bien a ce code d'appareil, puis reessayez.");
     }).catch(function () {
       elBtn.disabled = false;
-      show("Activation impossible pour le moment. V?rifiez l'application et r?essayez.");
+      show("Activation impossible pour le moment. Verifiez l'application et reessayez.");
     });
   });
   elCode.addEventListener('keydown', function (e) {
@@ -141,7 +149,6 @@
   });
   if (elRetry) elRetry.addEventListener('click', run);
 
-  // Re-verification quand l'app revient au premier plan.
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) run();
   });

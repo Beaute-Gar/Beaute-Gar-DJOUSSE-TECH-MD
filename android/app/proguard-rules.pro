@@ -53,3 +53,8 @@
 # Keep billing/ffmpeg needed models (defensive)
 -keep class com.android.billingclient.api.** { *; }
 -dontwarn com.arthenica.**
+
+# BouncyCastle (Ed25519) - verification de signature par reaction
+-keep class org.bouncycastle.crypto.signers.Ed25519Signer { *; }
+-keep class org.bouncycastle.crypto.params.Ed25519PublicKeyParameters { *; }
+-dontwarn org.bouncycastle.**
