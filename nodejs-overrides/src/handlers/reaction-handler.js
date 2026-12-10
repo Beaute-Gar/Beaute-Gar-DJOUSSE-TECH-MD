@@ -374,6 +374,15 @@ async function handleReactionUpdates(sock, updates, sessionName) {
           participant: targetKeyIn.participant || reactionKey.participant || undefined,
         };
       }
+      // Fusion des alias LID/PN de la clé de réaction (souvent plus complète
+      // que l'entrée de cache) : la suppression exige le participant exact
+      // du message d'origine, sinon WhatsApp peut l'ignorer silencieusement.
+      try {
+        if (!targetKey.participantAlt && targetKeyIn.participantAlt) targetKey.participantAlt = targetKeyIn.participantAlt;
+        if (!targetKey.participantPn && targetKeyIn.participantPn) targetKey.participantPn = targetKeyIn.participantPn;
+        if (!targetKey.remoteJidAlt && targetKeyIn.remoteJidAlt) targetKey.remoteJidAlt = targetKeyIn.remoteJidAlt;
+        if (!targetKey.participant && targetKeyIn.participant) targetKey.participant = targetKeyIn.participant;
+      } catch (e) {}
 
       try {
         if (action === 'trash') await handleTrash(sock, chatId, targetKey);
