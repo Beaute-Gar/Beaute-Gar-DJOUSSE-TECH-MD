@@ -17,9 +17,20 @@
  *  - ⭐ (defaut, save_emoji_<chat>) : enregistre le message dans le chat
  *    prive de la session (transfert du contenu si le message complet est en
  *    cache memoire, sinon resume texte du cache persistant).
- *  - ⚠️ (defaut, warn_emoji_<chat>) : donne un avertissement a l'auteur du
- *    message reagit (systeme warns_<chat> / warnlimit_<chat> des protections,
- *    expulsion automatique au seuil si le bot est admin).
+ *  - ⚠️ (defaut, warn_emoji_<chat>) : avertissement a l'auteur (systeme
+ *    warns_<chat> / warnlimit_<chat> des protections, expulsion au seuil si
+ *    le bot est admin).
+ *  - ❤️ (defaut, pardon_emoji_<chat>) : retire un avertissement a l'auteur.
+ *  - 🔒 / 🔓 (defaut, lock_emoji_<chat> / unlock_emoji_<chat>) : verrouille /
+ *    deverrouille le groupe (mode annonce : seuls les admins parlent).
+ *  - ⏰ (defaut, remind_emoji_<chat>) : programme un rappel du message dans
+ *    le chat prive de la session apres remind_delay_<chat> ms (defaut 1 h).
+ *    Persistant (base `reminders_v1`), execute meme apres redemarrage.
+ *  - 🔗 (defaut, link_emoji_<chat>) : envoie le lien d'invitation du groupe
+ *    dans le chat prive de la session.
+ *  - 🚫 (defaut, kick_emoji_<chat>) : exclut l'auteur du groupe — CONFIRMATION
+ *    requise : un premier appui arme l'exclusion (reaction ❓ du bot), un
+ *    second appui sur le meme message sous 30 s l'execute.
  *
  * Event Baileys 7 : 'messages.reaction' ->
  *   [{ key: <cle du message cible>, reaction: { text, key: <cle de la reaction> } }]
@@ -56,6 +67,11 @@ const canon = (emoji) => String(emoji || '').replace(/\uFE0F/g, '').trim();
 const num = (jid) => String(jid || '').split('@')[0].split(':')[0];
 const sameNum = (a, b) => num(a) !== '' && num(a) === num(b);
 const idsOf = (p) => [p.id, p.lid, p.phoneNumber, p.jid].filter(Boolean);
+const REMIND_DEFAULT_MS = 3600000; // 1 h
+const KICK_CONFIRM_MS = 30000;
+
+// Exclusions armees en attente du second appui : cle -> timestamp d'armement.
+const pendingKicks = new Map();
 
 function isBotAdminNow(sock, meta) {
   if (!meta || !Array.isArray(meta.participants)) return false;
@@ -135,6 +151,101 @@ async function handleSave(sock, chatId, targetKey, reactedEntry) {
   });
   await reactSafe(sock, chatId, targetKey, '✅');
   console.log('[REACT] message enregistré (texte seul, cache mémoire absent):', chatId, targetKey.id);
+}
+
+async function handlePardon(sock, chatId, targetKey) {
+  const sender = targetKey.participant;
+  if (!sender) throw new Error('auteur introuvable');
+  const warns = db.getSetting(`warns_${chatId}`, {});
+  const count = warns[sender] || 0;
+  if (count <= 0) {
+    await reactSafe(sock, chatId, targetKey, '❌');
+    console.log('[REACT] ❤️ aucun avertissement à retirer pour:', chatId, sender);
+    return;
+  }
+  if (count <= 1) delete warns[sender];
+  else warns[sender] = count - 1;
+  db.setSetting(`warns_${chatId}`, warns);
+  await reactSafe(sock, chatId, targetKey, '✅');
+  console.log('[REACT] ❤️ avertissement retiré:', chatId, sender, (count - 1) + ' restant(s)');
+}
+
+async function handleLock(sock, chatId, targetKey, lock) {
+  await sock.groupSettingUpdate(chatId, lock ? 'announcement' : 'not_announcement');
+  await reactSafe(sock, chatId, targetKey, '✅');
+  console.log(lock ? '[REACT] groupe verrouillé (🔒):' : '[REACT] groupe déverrouillé (🔓):', chatId);
+}
+
+async function handleRemind(sock, chatId, targetKey, reactedEntry) {
+  const delay = Number(db.getSetting(`remind_delay_${chatId}`, REMIND_DEFAULT_MS)) || REMIND_DEFAULT_MS;
+  const list = db.getSetting('reminders_v1', []) || [];
+  list.push({
+    chatId,
+    targetId: targetKey.id,
+    sender: targetKey.participant || (reactedEntry && reactedEntry.sender) || '-',
+    text: (reactedEntry && reactedEntry.text) || '',
+    dueAt: Date.now() + delay,
+    createdAt: Date.now(),
+  });
+  db.setSetting('reminders_v1', list);
+  await reactSafe(sock, chatId, targetKey, '✅');
+  console.log('[REACT] ⏰ rappel programmé dans', Math.round(delay / 60000), 'min:', chatId, targetKey.id);
+}
+
+async function runDueReminders(sock) {
+  const list = db.getSetting('reminders_v1', []) || [];
+  if (!Array.isArray(list) || !list.length) return;
+  const now = Date.now();
+  const due = list.filter((r) => r && r.dueAt && r.dueAt <= now);
+  if (!due.length) return;
+  const selfJid = ownJid(sock);
+  if (!selfJid) return; // on réessaiera au prochain passage
+  db.setSetting('reminders_v1', list.filter((r) => !r || !r.dueAt || r.dueAt > now));
+  for (const r of due) {
+    try {
+      let full = null;
+      try { full = getFullCachedMessage && getFullCachedMessage(r.chatId, r.targetId); } catch (e) {}
+      if (full && full.message) {
+        await sock.sendMessage(selfJid, { text: `⏰ Rappel — message de ${r.sender} dans ${r.chatId} :` });
+        await sock.sendMessage(selfJid, { forward: full, force: true });
+      } else {
+        await sock.sendMessage(selfJid, {
+          text: `⏰ Rappel\nDiscussion : ${r.chatId}\nAuteur : ${r.sender}\nTexte : ${r.text || '(média)'}\nID : ${r.targetId}`,
+        });
+      }
+      console.log('[REACT] ⏰ rappel envoyé:', r.chatId, r.targetId);
+    } catch (e) {
+      console.log('[REACT] ⏰ rappel échoué:', r.chatId, r.targetId, String((e && e.message) || e).slice(0, 160));
+    }
+  }
+}
+
+async function handleLink(sock, chatId, targetKey) {
+  const selfJid = ownJid(sock);
+  if (!selfJid) throw new Error('session locale introuvable');
+  const code = await sock.groupInviteCode(chatId);
+  if (!code) throw new Error('lien d\'invitation indisponible');
+  await sock.sendMessage(selfJid, { text: `🔗 Lien du groupe ${chatId} :\nhttps://chat.whatsapp.com/${code}` });
+  await reactSafe(sock, chatId, targetKey, '✅');
+  console.log('[REACT] 🔗 lien du groupe envoyé en privé:', chatId);
+}
+
+async function handleKick(sock, chatId, targetKey) {
+  const sender = targetKey.participant;
+  if (!sender) throw new Error('auteur introuvable');
+  const key = `${chatId}|${targetKey.id}|${sender}`;
+  const now = Date.now();
+  const armedAt = pendingKicks.get(key) || 0;
+  if (!armedAt || now - armedAt > KICK_CONFIRM_MS) {
+    pendingKicks.set(key, now);
+    await reactSafe(sock, chatId, targetKey, '❓');
+    console.log('[REACT] 🚫 exclusion armée (second appui sous 30 s pour confirmer):', chatId, sender);
+    return;
+  }
+  pendingKicks.delete(key);
+  await sock.groupParticipantsUpdate(chatId, [sender], 'remove');
+  await reactSafe(sock, chatId, targetKey, '✅');
+  console.log('[REACT] 🚫 auteur exclu après double confirmation:', chatId, sender);
 }
 
 async function handleWarn(sock, chatId, targetKey) {
@@ -219,11 +330,23 @@ async function handleReactionUpdates(sock, updates, sessionName) {
       const pinEmoji = canon(db.getSetting(`pin_emoji_${chatId}`, '📌'));
       const saveEmoji = canon(db.getSetting(`save_emoji_${chatId}`, '⭐'));
       const warnEmoji = canon(db.getSetting(`warn_emoji_${chatId}`, '⚠️'));
+      const pardonEmoji = canon(db.getSetting(`pardon_emoji_${chatId}`, '❤️'));
+      const lockEmoji = canon(db.getSetting(`lock_emoji_${chatId}`, '🔒'));
+      const unlockEmoji = canon(db.getSetting(`unlock_emoji_${chatId}`, '🔓'));
+      const remindEmoji = canon(db.getSetting(`remind_emoji_${chatId}`, '⏰'));
+      const linkEmoji = canon(db.getSetting(`link_emoji_${chatId}`, '🔗'));
+      const kickEmoji = canon(db.getSetting(`kick_emoji_${chatId}`, '🚫'));
       const action =
         emoji === trashEmoji ? 'trash' :
         emoji === pinEmoji ? 'pin' :
         emoji === saveEmoji ? 'save' :
-        emoji === warnEmoji ? 'warn' : null;
+        emoji === warnEmoji ? 'warn' :
+        emoji === pardonEmoji ? 'pardon' :
+        emoji === lockEmoji ? 'lock' :
+        emoji === unlockEmoji ? 'unlock' :
+        emoji === remindEmoji ? 'remind' :
+        emoji === linkEmoji ? 'link' :
+        emoji === kickEmoji ? 'kick' : null;
       if (!action) continue;
 
       // Cible : le message cite en priorite si le message reagit est une reponse.
@@ -248,7 +371,13 @@ async function handleReactionUpdates(sock, updates, sessionName) {
         if (action === 'trash') await handleTrash(sock, chatId, targetKey);
         else if (action === 'pin') await handlePinToggle(sock, chatId, targetKey);
         else if (action === 'save') await handleSave(sock, chatId, targetKey, reactedEntry);
-        else await handleWarn(sock, chatId, targetKey);
+        else if (action === 'warn') await handleWarn(sock, chatId, targetKey);
+        else if (action === 'pardon') await handlePardon(sock, chatId, targetKey);
+        else if (action === 'lock') await handleLock(sock, chatId, targetKey, true);
+        else if (action === 'unlock') await handleLock(sock, chatId, targetKey, false);
+        else if (action === 'remind') await handleRemind(sock, chatId, targetKey, reactedEntry);
+        else if (action === 'link') await handleLink(sock, chatId, targetKey);
+        else await handleKick(sock, chatId, targetKey);
       } catch (e) {
         await reactSafe(sock, chatId, targetKey, '❌');
         console.log('[REACT] action ' + action + ' échouée:', chatId, targetKey.id, String((e && e.message) || e).slice(0, 160));
@@ -266,6 +395,12 @@ function attachReactionHandler(sock, sessionName) {
     handleReactionUpdates(sock, updates, sessionName).catch((e) =>
       console.error('[REACT] erreur:', (e && e.message) || e));
   });
+  // Rappels différés : passage immédiat (rattrapage après redémarrage) puis toutes les 60 s.
+  runDueReminders(sock).catch(() => {});
+  sock.__djRemindTimer = setInterval(() => {
+    runDueReminders(sock).catch(() => {});
+  }, 60000);
+  if (sock.__djRemindTimer.unref) sock.__djRemindTimer.unref();
 }
 
-module.exports = { handleReactionUpdates, attachReactionHandler };
+module.exports = { handleReactionUpdates, attachReactionHandler, runDueReminders, _pendingKicks: pendingKicks };
