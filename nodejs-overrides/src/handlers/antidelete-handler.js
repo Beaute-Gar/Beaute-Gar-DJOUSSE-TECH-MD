@@ -450,25 +450,47 @@ async function handleAntiDelete(sock, updates) {
     const enabled = db.getSetting(`antidelete_${chatId}`, settings.antidelete !== false);
     if (!enabled) continue;
 
-    // Si la suppression a ete faite par un administrateur, on ne recupere pas le message.
-    const deleterJid = update.update?.key?.participant || update.update?.key?.remoteJid;
-    // Suppression initiee par le bot lui-meme (ex. reaction 🗑️) : ne pas reposter,
+    // Qui a supprimé ? Plusieurs alias possibles selon le format LID/PN du groupe.
+    const deleterCandidates = [
+      update.update?.key?.participant,
+      update.update?.key?.participantAlt,
+      update.update?.key?.participantPn,
+      deletedKey.participant,
+      deletedKey.participantAlt,
+    ].filter(Boolean);
+    const deleterJid = deleterCandidates[0] || update.update?.key?.remoteJid;
+    // Suppression initiee par le bot lui-meme (ex. reaction 🗑️) : ne jamais reposter,
     // meme si la suppression n'a pas été appliquée par le serveur.
     try {
       const botNums = [sock.user && sock.user.id, sock.user && sock.user.lid].filter(Boolean)
         .map((j) => String(j).split('@')[0].split(':')[0]);
-      const deleterNum = String(deleterJid || '').split('@')[0].split(':')[0];
-      if (deleterNum && botNums.includes(deleterNum)) continue;
+      const deleterNums = [
+        update.update?.key?.participant,
+        update.update?.key?.participantAlt,
+        update.update?.key?.participantPn,
+      ].filter(Boolean).map((c) => String(c).split('@')[0].split(':')[0]);
+      if (deleterNums.some((n) => n && botNums.includes(n))) continue;
     } catch (e) {}
-    try {
-      const meta = await getGroupMeta(sock, chatId);
-      if (isAdmin(meta, deleterJid)) continue;
-    } catch (e) { /* en cas d'erreur, on recupere par securite */ }
+
+    let meta = null;
+    if (String(chatId).endsWith('@g.us')) {
+      try { meta = await getGroupMeta(sock, chatId); } catch (e) {}
+      if (!meta) {
+        try { meta = await getGroupMeta(sock, chatId); } catch (e) {}
+      }
+      if (!meta) {
+        // Statut admin inconnu : ne pas restaurer. Une suppression par un
+        // administrateur ne doit JAMAIS déclencher l'antidelete.
+        console.log('[ANTIDELETE] métadonnées du groupe indisponibles — restauration abandonnée par sécurité:', chatId, deletedKey.id);
+        continue;
+      }
+      // Suppression par un administrateur (n'importe lequel de ses alias) : jamais de restauration.
+      if (deleterCandidates.some((c) => isAdmin(meta, c))) continue;
+    }
 
     try {
       const sender = originalMsg.key.participant || originalMsg.key.remoteJid;
-      let meta = null;
-      try { meta = await getGroupMeta(sock, chatId); } catch (e) {}
+      if (!meta) { try { meta = await getGroupMeta(sock, chatId); } catch (e) {} }
       const pushName = originalMsg.pushName || originalMsg.key?.pushName || '';
       const phone = phoneOf(sock, meta, sender);
       const label = pushName || pretty(phone || sender) || sender;
