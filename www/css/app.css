@@ -252,6 +252,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
 .cmd-fav{color:var(--muted)}
 .cmd-fav.is-fav{color:var(--amber);border-color:rgba(245,187,88,.45);background:rgba(245,187,88,.12)}
 .cmd-fav.is-fav svg{fill:currentColor}
+.module-list>*{min-width:0}
+.module input,.module textarea,.module select{max-width:100%}
 
 /* ---------- Interrupteur ---------- */
 .toggle{

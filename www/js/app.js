@@ -639,11 +639,12 @@
     });
     function customRow(title, desc) {
       const row = moduleRow('settings', title, desc);
-      const acts = document.createElement('div'); acts.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center';
+      row.style.flexWrap = 'wrap';
+      const acts = document.createElement('div'); acts.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1 1 100%;min-width:0';
       row.appendChild(acts); box.appendChild(row);
       return acts;
     }
-    function txtInput(ph, val, w) { const i = document.createElement('input'); i.className = 'search'; i.placeholder = ph || ''; if (val) i.value = val; if (w) i.style.width = w; return i; }
+    function txtInput(ph, val, w) { const i = document.createElement('input'); i.className = 'search'; i.placeholder = ph || ''; if (val) i.value = val; i.style.flex = '1 1 ' + (w || '150px'); i.style.minWidth = '0'; i.style.maxWidth = '100%'; i.style.width = 'auto'; return i; }
     const pfActs = customRow('Préfixe des commandes', 'Symbole actuel : ' + (p.prefix || '.'));
     const pfInp = txtInput('Préfixe (ex. .)', p.prefix || '.', '90px');
     const pfBtn = smallBtn('Sauver'); pfBtn.onclick = () => send('owner:setprefix', { value: pfInp.value.trim() });
@@ -736,11 +737,12 @@
     rRow.appendChild(rActs); box.appendChild(rRow);
     function editRow(title, desc) {
       const row = moduleRow('settings', title, desc);
-      const acts = document.createElement('div'); acts.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center';
+      row.style.flexWrap = 'wrap';
+      const acts = document.createElement('div'); acts.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1 1 100%;min-width:0';
       row.appendChild(acts); box.appendChild(row);
       return acts;
     }
-    function txtInp(ph, w) { const i = document.createElement('input'); i.className = 'search'; i.placeholder = ph; if (w) i.style.width = w; return i; }
+    function txtInp(ph, w) { const i = document.createElement('input'); i.className = 'search'; i.placeholder = ph; i.style.flex = '1 1 ' + (w || '150px'); i.style.minWidth = '0'; i.style.maxWidth = '100%'; i.style.width = 'auto'; return i; }
     const wActs = editRow('Mots interdits', 'Liste appliquée par l\'anti-mot');
     const wInp = txtInp('Mot à ajouter', '130px');
     const wAdd = smallBtn('Ajouter'); wAdd.onclick = () => { const v = wInp.value.trim(); if (v) send('groupwords:add', { jid: p.jid, word: v }); };
