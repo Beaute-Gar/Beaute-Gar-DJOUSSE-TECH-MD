@@ -93,6 +93,15 @@ async function reactSafe(sock, chatId, key, text) {
   } catch (e) { /* best effort */ }
 }
 
+// Journal de modération privé : rapport envoyé dans le chat privé de la session.
+async function journalModo(sock, text) {
+  try {
+    const selfJid = ownJid(sock);
+    if (!selfJid) return;
+    await sock.sendMessage(selfJid, { text });
+  } catch (e) { /* best effort */ }
+}
+
 function getPins(chatId) {
   try { return db.getSetting(`pinned_react_${chatId}`, {}) || {}; } catch (e) { return {}; }
 }
@@ -123,6 +132,7 @@ async function handleTrash(sock, chatId, targetKey) {
   const pins = getPins(chatId);
   if (pins[targetKey.id]) { delete pins[targetKey.id]; setPins(chatId, pins); }
   await reactSafe(sock, chatId, targetKey, '✅');
+  await journalModo(sock, `🗑️ Suppression par réaction\nGroupe : ${chatId}\nMessage : ${targetKey.id}\nAuteur : ${targetKey.participant || '-'}`);
   console.log('[REACT] message supprimé par réaction 🗑️:', chatId, targetKey.id);
 }
 
@@ -142,12 +152,14 @@ async function handlePinToggle(sock, chatId, targetKey) {
     delete pins[targetKey.id];
     setPins(chatId, pins);
     await reactSafe(sock, chatId, targetKey, '✅');
+    await journalModo(sock, `📌 Message désépinglé\nGroupe : ${chatId}\nMessage : ${targetKey.id}`);
     console.log('[REACT] message désépinglé par réaction 📌:', chatId, targetKey.id);
   } else {
     await sock.sendMessage(chatId, { pin: { type: 1, time: 86400, message: { key: pinKey } } });
     pins[targetKey.id] = now + 86400000;
     setPins(chatId, pins);
     await reactSafe(sock, chatId, targetKey, '✅');
+    await journalModo(sock, `📌 Message épinglé (24 h)\nGroupe : ${chatId}\nMessage : ${targetKey.id}`);
     console.log('[REACT] message épinglé par réaction 📌:', chatId, targetKey.id);
   }
 }
@@ -187,6 +199,7 @@ async function handlePardon(sock, chatId, targetKey) {
   else warns[sender] = count - 1;
   db.setSetting(`warns_${chatId}`, warns);
   await reactSafe(sock, chatId, targetKey, '✅');
+  await journalModo(sock, `❤️ Avertissement retiré — ${sender} (restent : ${count - 1}) — groupe ${chatId}`);
   console.log('[REACT] ❤️ avertissement retiré:', chatId, sender, (count - 1) + ' restant(s)');
 }
 
@@ -195,17 +208,20 @@ async function handleLock(sock, chatId, targetKey, lock) {
   if (meta && typeof meta.announce === 'boolean') {
     if (lock && meta.announce) {
       await reactSafe(sock, chatId, targetKey, '✅');
+      await journalModo(sock, `🔒 Groupe déjà verrouillé — ${chatId}`);
       console.log('[REACT] groupe déjà verrouillé (🔒):', chatId);
       return;
     }
     if (!lock && !meta.announce) {
       await reactSafe(sock, chatId, targetKey, '✅');
+      await journalModo(sock, `🔓 Groupe déjà déverrouillé — ${chatId}`);
       console.log('[REACT] groupe déjà déverrouillé (🔓):', chatId);
       return;
     }
   }
   await sock.groupSettingUpdate(chatId, lock ? 'announcement' : 'not_announcement');
   await reactSafe(sock, chatId, targetKey, '✅');
+  await journalModo(sock, lock ? `🔒 Groupe verrouillé — ${chatId}` : `🔓 Groupe déverrouillé — ${chatId}`);
   console.log(lock ? '[REACT] groupe verrouillé (🔒):' : '[REACT] groupe déverrouillé (🔓):', chatId);
 }
 
@@ -280,6 +296,7 @@ async function handleKick(sock, chatId, targetKey) {
   pendingKicks.delete(key);
   await sock.groupParticipantsUpdate(chatId, [sender], 'remove');
   await reactSafe(sock, chatId, targetKey, '✅');
+  await journalModo(sock, `🚫 Membre exclu (double appui) — ${sender} — groupe ${chatId}`);
   console.log('[REACT] 🚫 auteur exclu après double confirmation:', chatId, sender);
 }
 
@@ -312,6 +329,7 @@ async function handleWarn(sock, chatId, targetKey) {
           text: style.tWarn('moderation.removed_after_warnings', { member: label, limit, violation }),
           mentions: [sender],
         });
+        await journalModo(sock, `🚫➡️⚠️ Expulsion après avertissements — ${sender} — groupe ${chatId}`);
         console.log('[REACT] ⚠️ auteur expulsé après avertissements:', chatId, sender);
         return;
       } catch (e) {
@@ -324,6 +342,7 @@ async function handleWarn(sock, chatId, targetKey) {
       mentions: [sender],
     });
     await reactSafe(sock, chatId, targetKey, '✅');
+    await journalModo(sock, `⚠️ Avertissement ${warns[sender]}/${limit} (limite atteinte, bot non-admin) — ${sender} — groupe ${chatId}`);
     return;
   }
 
@@ -332,6 +351,7 @@ async function handleWarn(sock, chatId, targetKey) {
     mentions: [sender],
   });
   await reactSafe(sock, chatId, targetKey, '✅');
+  await journalModo(sock, `⚠️ Avertissement ${warns[sender]}/${limit} — ${sender} — groupe ${chatId}`);
   console.log('[REACT] ⚠️ avertissement donné:', chatId, sender, warns[sender] + '/' + limit);
 }
 
@@ -384,6 +404,8 @@ async function handleReactionUpdates(sock, updates, sessionName) {
         emoji === linkEmoji ? 'link' :
         emoji === kickEmoji ? 'kick' : null;
       if (!action) continue;
+      // Interrupteur par action et par groupe (APK ou commande .reactions).
+      if (db.getSetting(`react_${action}_${chatId}`, true) === false) continue;
 
       // Cible : le message cite en priorite si le message reagit est une reponse.
       const reactedEntry = msgCache.get(chatId, targetKeyIn.id);

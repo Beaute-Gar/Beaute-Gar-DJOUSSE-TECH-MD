@@ -508,16 +508,32 @@ async function handleAntiDelete(sock, updates) {
           text: caption + `"${text}"`,
           mentions: [sender]
         });
-      } else if (originalMsg.message.imageMessage || originalMsg.message.videoMessage || originalMsg.message.stickerMessage) {
+      } else if (originalMsg.message.imageMessage || originalMsg.message.videoMessage || originalMsg.message.stickerMessage || originalMsg.message.audioMessage || originalMsg.message.documentMessage) {
         const buffer = await downloadMediaMessage(originalMsg, 'buffer', {});
-        const type = originalMsg.message.imageMessage ? 'image' :
-                     originalMsg.message.videoMessage ? 'video' : 'sticker';
-
-        await sock.sendMessage(chatId, {
-          [type]: buffer,
-          caption: type !== 'sticker' ? caption : undefined,
-          mentions: [sender]
-        });
+        if (originalMsg.message.audioMessage) {
+          await sock.sendMessage(chatId, {
+            audio: buffer,
+            mimetype: originalMsg.message.audioMessage.mimetype || 'audio/ogg; codecs=opus',
+            ptt: !!originalMsg.message.audioMessage.ptt,
+            mentions: [sender]
+          });
+        } else if (originalMsg.message.documentMessage) {
+          await sock.sendMessage(chatId, {
+            document: buffer,
+            fileName: originalMsg.message.documentMessage.fileName || 'fichier',
+            mimetype: originalMsg.message.documentMessage.mimetype || undefined,
+            caption: caption,
+            mentions: [sender]
+          });
+        } else {
+          const type = originalMsg.message.imageMessage ? 'image' :
+                       originalMsg.message.videoMessage ? 'video' : 'sticker';
+          await sock.sendMessage(chatId, {
+            [type]: buffer,
+            caption: type !== 'sticker' ? caption : undefined,
+            mentions: [sender]
+          });
+        }
       }
     } catch (e) {
       console.error('[ANTIDELETE] Erreur envoi :', e.message);

@@ -98,3 +98,27 @@ de façon interactive.
 - Ne jamais régénérer les clés si la paire existe (`init` refuse).
 - Ne pas modifier `activation.json` publié sans re-signer (la signature
   deviendrait invalide et les appareils garderaient l'ancienne liste).
+
+## 8. Réactions d'action : réglages et journal
+Réglables **par groupe**, uniquement déclenchées par la session du bot :
+- Dans l'APK : page de détail du groupe → boutons ON/OFF par réaction
+  (🗑️ supprimer, 📌 épingler, ⭐ enregistrer, ⚠️ avertir, ❤️ pardonner,
+  🔒 verrouiller, 🔓 déverrouiller, ⏰ rappeler, 🔗 lien, 🚫 exclure).
+- Par commande dans le groupe (admin ou propriétaire) :
+  `.reactions` (état), `.reactions on|off` (tout), `.reactions <action> on|off`,
+  `.reactions emoji <action> <emoji>`, `.reactions delai <minutes>` (délai du ⏰).
+- Chaque action de modération réussie (suppression, pin/unpin, avertissement,
+  pardon, verrouillage/déverrouillage, exclusion) est **rapportée dans le
+  chat privé de la session** (journal de modération).
+- `.autovv on|off` active/coupe le renvoi automatique des vues uniques
+  dans la discussion courante.
+
+## 9. Génération par lot
+```powershell
+cd $env:USERPROFILE\DTM-cle
+node generateur.js lot <fichier.txt>   # un DTM par ligne, tirets optionnels, # = commentaire
+```
+Produit `<fichier>-codes.txt` (`DTM -> code` par ligne, erreurs signalées).
+L'exe `Generateur-Codes.exe` offre la même fonction via « Lot depuis un
+fichier… », un champ « Client » optionnel, et consigne chaque génération
+dans `DTM-cle\journal-codes.txt` (date, DTM, client, code).

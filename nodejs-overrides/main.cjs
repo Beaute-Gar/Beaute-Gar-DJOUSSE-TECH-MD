@@ -652,6 +652,31 @@ function buildProtectionsList(jid) {
   return list;
 }
 
+const REACTION_CATALOG = [
+  { action: 'trash', label: 'Supprimer', emojiKey: 'delete_emoji', defEmoji: '🗑️' },
+  { action: 'pin', label: 'Épingler', emojiKey: 'pin_emoji', defEmoji: '📌' },
+  { action: 'save', label: 'Enregistrer', emojiKey: 'save_emoji', defEmoji: '⭐' },
+  { action: 'warn', label: 'Avertir', emojiKey: 'warn_emoji', defEmoji: '⚠️' },
+  { action: 'pardon', label: 'Pardonner', emojiKey: 'pardon_emoji', defEmoji: '❤️' },
+  { action: 'lock', label: 'Verrouiller', emojiKey: 'lock_emoji', defEmoji: '🔒' },
+  { action: 'unlock', label: 'Déverrouiller', emojiKey: 'unlock_emoji', defEmoji: '🔓' },
+  { action: 'remind', label: 'Rappeler', emojiKey: 'remind_emoji', defEmoji: '⏰' },
+  { action: 'link', label: 'Lien du groupe', emojiKey: 'link_emoji', defEmoji: '🔗' },
+  { action: 'kick', label: 'Exclure (double appui)', emojiKey: 'kick_emoji', defEmoji: '🚫' },
+];
+
+function buildReactionsList(jid) {
+  lazyRefs();
+  return REACTION_CATALOG.map(function (item) {
+    return {
+      action: item.action,
+      label: item.label,
+      emoji: db ? (db.getSetting(item.emojiKey + '_' + jid, item.defEmoji) || item.defEmoji) : item.defEmoji,
+      enabled: db ? db.getSetting('react_' + item.action + '_' + jid, true) !== false : true,
+    };
+  });
+}
+
 on('groups:detail', async function (p) {
   lazyRefs();
   const sid = String((p && p.sessionId) || currentSessionId() || 'default').replace(/\D/g, '') || 'default';
@@ -723,6 +748,7 @@ on('groups:detail', async function (p) {
       admins: admins.slice(0, 25),
       botIsAdmin: botIsAdmin,
       protections: buildProtectionsList(jid),
+      reactions: buildReactionsList(jid),
       profile: computeProtectionProfile(jid),
       modenuit: modenuitCfg,
       events: groupEvents
@@ -1344,6 +1370,23 @@ on('protections:set', async function (p) {
     rawSend('protections:list', { jid: jid, protections: buildProtectionsList(jid), profile: computeProtectionProfile(jid) });
     pushEvent('protection', 'info', 'Protection ' + key + (enabled ? ' activée' : ' désactivée'), jid, { jid: jid });
   } catch (e) { rawSend('protections:set:result', { ok: false, error: e.message }); }
+});
+
+on('reactions:set', async function (p) {
+  lazyRefs();
+  const jid = String((p && p.jid) || '').trim();
+  const action = String((p && p.action) || '').trim();
+  const enabled = !!(p && p.enabled);
+  if (!jid || !REACTION_CATALOG.find(function (x) { return x.action === action; })) {
+    rawSend('reactions:set:result', { ok: false, error: 'Paramètres invalides' });
+    return;
+  }
+  try {
+    if (!db) throw new Error('Database indisponible');
+    db.setSetting('react_' + action + '_' + jid, enabled);
+    rawSend('reactions:set:result', { ok: true, jid: jid, action: action, enabled: enabled });
+    pushEvent('reactions', 'info', 'Réaction ' + action + (enabled ? ' activée' : ' désactivée'), jid, { jid: jid });
+  } catch (e) { rawSend('reactions:set:result', { ok: false, error: e.message }); }
 });
 
 // ---- Automatisations & Parametres Owner ----

@@ -676,6 +676,15 @@
       const b=smallBtn(pair[0]); b.onclick=()=>{ send('groups:profile:apply', { jid:p.jid, profile:pair[1] }); }; acts.appendChild(b);
     });
     row.appendChild(acts); box.appendChild(row);
+    const rRow=moduleRow('settings','Réactions du bot','Actions par réaction (session uniquement) — touchez pour activer/couper');
+    const rActs=document.createElement('div'); rActs.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
+    (p.reactions||[]).forEach(function(r){
+      const b=smallBtn((r.emoji||'')+' '+r.label+' '+(r.enabled?'ON':'OFF'));
+      b.onclick=()=>{ send('reactions:set', { jid:p.jid, action:r.action, enabled:!r.enabled }); };
+      rActs.appendChild(b);
+    });
+    if(!(p.reactions||[]).length){ const e=document.createElement('span'); e.textContent='Aucune réaction configurée'; rActs.appendChild(e); }
+    rRow.appendChild(rActs); box.appendChild(rRow);
     if(p.connected && p.botIsAdmin){
       const sRow=moduleRow('settings','Réglages WhatsApp du groupe','Annonce et verrouillage (permission administrateur requise)');
       const sActs=document.createElement('div'); sActs.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
@@ -689,6 +698,7 @@
   on('groups:detail:data', (p)=>renderGroupDetail(p||{}));
   on('groups:profile:result', (p)=>{ if(p&&p.ok){ notify('Profil de protection appliqué.'); if(currentProtectionJid) send('groups:detail', { jid:currentProtectionJid }); } else notify('Échec du profil : '+((p&&p.error)||'inconnu')); });
   on('groups:setting:result', (p)=>{ if(p&&p.ok){ notify('Réglage du groupe appliqué.'); if(currentProtectionJid) send('groups:detail', { jid:currentProtectionJid }); } else notify('Échec du réglage : '+((p&&p.error)||'inconnu')); });
+  on('reactions:set:result', (p)=>{ if(p&&p.ok){ notify('Réaction mise à jour.'); if(currentProtectionJid) send('groups:detail', { jid:currentProtectionJid }); } else notify('Échec du réglage réaction : '+((p&&p.error)||'inconnu')); });
 
   // Droits, stockage, QR
   on('rights:status', (p)=>{
