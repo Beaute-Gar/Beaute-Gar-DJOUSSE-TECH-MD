@@ -385,6 +385,8 @@
     box.scrollTop = box.scrollHeight;
   }
 
+  var DEFAULT_AI_URL = 'https://djousse-ai.beautegar.workers.dev';
+
   async function askRemoteAI(text) {
     var box = document.getElementById('assistantMessages');
     var typing = bubble('assistant typing', 'Assistant IA en ligne…');
@@ -393,8 +395,20 @@
       var url = '';
       var code = '';
       try {
-        url = String(localStorage.getItem('dj_ai_url') || '').trim().replace(/\/+$/, '');
+        url = String(localStorage.getItem('dj_ai_url') || DEFAULT_AI_URL).trim().replace(/\/+$/, '');
         code = String(localStorage.getItem('dj_ai_code') || '').replace(/\s+/g, '');
+      } catch (e) { url = DEFAULT_AI_URL; }
+      var dtm = '';
+      try {
+        var P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.DeviceLock;
+        if (P && P.getLockState) { var st = await P.getLockState(); dtm = (st && st.deviceId) || ''; }
+        if (!code && P && P.getActivationCode) {
+          var cr = await P.getActivationCode();
+          if (cr && cr.code) {
+            code = String(cr.code).replace(/\s+/g, '');
+            try { localStorage.setItem('dj_ai_code', code); } catch (e) {}
+          }
+        }
       } catch (e) {}
       if (!url) throw new Error('URL du service non configurée');
       var dtm = '';
@@ -502,7 +516,7 @@
       var on = remoteOn();
       if (remoteSwitch) { remoteSwitch.classList.toggle('on', on); remoteSwitch.setAttribute('aria-pressed', on ? 'true' : 'false'); }
       if (remoteState) remoteState.textContent = on ? 'Mode en ligne activé : si un guide local ne suffit pas, le service DJOUSSE TECH IA répondra.' : 'Mode en ligne désactivé : réponses locales uniquement.';
-      if (urlInp) { try { urlInp.value = localStorage.getItem('dj_ai_url') || ''; } catch (e) {} }
+      if (urlInp) { try { urlInp.value = localStorage.getItem('dj_ai_url') || DEFAULT_AI_URL; } catch (e) { urlInp.value = DEFAULT_AI_URL; } }
       if (codeInp) { try { codeInp.value = localStorage.getItem('dj_ai_code') || ''; } catch (e) {} }
     }
     if (remoteSwitch) remoteSwitch.addEventListener('click', function () {
@@ -512,6 +526,21 @@
     if (urlInp) urlInp.addEventListener('change', function () { try { localStorage.setItem('dj_ai_url', urlInp.value.trim()); } catch (e) {} });
     if (codeInp) codeInp.addEventListener('change', function () { try { localStorage.setItem('dj_ai_code', codeInp.value.replace(/\s+/g, '')); } catch (e) {} });
     refreshRemote();
+    // Code d'activation déjà saisi au démarrage : le récupérer automatiquement une seule fois.
+    (async function autoFillCode() {
+      try {
+        if (codeInp && !codeInp.value) {
+          var P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.DeviceLock;
+          if (P && P.getActivationCode) {
+            var r = await P.getActivationCode();
+            if (r && r.code) {
+              codeInp.value = String(r.code);
+              try { localStorage.setItem('dj_ai_code', String(r.code)); } catch (e) {}
+            }
+          }
+        }
+      } catch (e) {}
+    })();
   }
 
   /* ---------------- Centre d'aide ---------------- */

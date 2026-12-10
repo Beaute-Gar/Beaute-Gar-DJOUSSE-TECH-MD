@@ -281,6 +281,27 @@ public class DeviceLockPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void getActivationCode(PluginCall call) {
+        JSObject r = new JSObject();
+        String code = "";
+        try {
+            Activity a = getActivity();
+            if (a != null) {
+                SharedPreferences sp = a.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+                String stored = sp.getString(KEY_CODE, "");
+                // Ne jamais exposer un code invalide pour cet appareil (ex. ancien format HMAC).
+                if (stored != null && !stored.isEmpty() && verifyActivationCode(stored, displayId(a))) {
+                    code = stored;
+                }
+            }
+        } catch (Exception ignored) {
+            code = "";
+        }
+        r.put("code", code);
+        call.resolve(r);
+    }
+
+    @PluginMethod
     public void deactivate(PluginCall call) {
         Activity a = getActivity();
         if (a != null) clearActivation(a);

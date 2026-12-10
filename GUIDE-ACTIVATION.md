@@ -136,8 +136,10 @@ npx wrangler secret put GEMINI_API_KEY
 npm run deploy                            # affiche l'URL *.workers.dev
 ```
 Côté application : Assistant → carte « Mode en ligne » → activez
-l'interrupteur, collez l'URL du Worker et le code d'activation de
-l'appareil (le DTM est lu automatiquement). Sans correspondance dans les
+l'interrupteur. L'URL du Worker est pré-remplie
+(`https://djousse-ai.beautegar.workers.dev`, modifiable), le DTM est lu
+automatiquement et le code d'activation déjà saisi au démarrage de
+l'app est récupéré automatiquement (champ modifiable si besoin). Sans correspondance dans les
 guides locaux, la question est envoyée au service ; hors-ligne, les guides
 restent disponibles.
 Côté bot WhatsApp : définissez `DJOUSSE_AI_URL` (+ `DJOUSSE_AI_TOKEN` ou
