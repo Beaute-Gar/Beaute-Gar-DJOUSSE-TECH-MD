@@ -100,15 +100,25 @@ function setPins(chatId, pins) {
   try { db.setSetting(`pinned_react_${chatId}`, pins); } catch (e) {}
 }
 
+function isBotSender(sock, sender) {
+  if (!sender) return false;
+  const nums = [sock && sock.user && sock.user.id, sock && sock.user && sock.user.lid]
+    .filter(Boolean).map(num);
+  return nums.includes(num(sender));
+}
+
+async function requireBotAdmin(sock, chatId) {
+  let meta = null;
+  try { meta = getGroupMeta ? await getGroupMeta(sock, chatId) : null; } catch (e) {}
+  if (!isBotAdminNow(sock, meta)) throw new Error('bot pas admin du groupe');
+  return meta;
+}
+
 async function handleTrash(sock, chatId, targetKey) {
   // Message d'un tiers : le bot doit être admin du groupe, sinon WhatsApp
   // ignore la suppression (mais le bot enverrait quand même l'avis, qui
   // déclencherait un repost antidelete trompeur). On refuse avant l'envoi.
-  if (!targetKey.fromMe) {
-    let meta = null;
-    try { meta = getGroupMeta ? await getGroupMeta(sock, chatId) : null; } catch (e) {}
-    if (!isBotAdminNow(sock, meta)) throw new Error('bot pas admin du groupe');
-  }
+  if (!targetKey.fromMe) await requireBotAdmin(sock, chatId);
   await sock.sendMessage(chatId, { delete: targetKey });
   const pins = getPins(chatId);
   if (pins[targetKey.id]) { delete pins[targetKey.id]; setPins(chatId, pins); }
@@ -117,6 +127,7 @@ async function handleTrash(sock, chatId, targetKey) {
 }
 
 async function handlePinToggle(sock, chatId, targetKey) {
+  await requireBotAdmin(sock, chatId);
   const pins = getPins(chatId);
   const now = Date.now();
   const pinned = (pins[targetKey.id] || 0) > now;
@@ -164,6 +175,7 @@ async function handleSave(sock, chatId, targetKey, reactedEntry) {
 async function handlePardon(sock, chatId, targetKey) {
   const sender = targetKey.participant;
   if (!sender) throw new Error('auteur introuvable');
+  if (isBotSender(sock, sender)) throw new Error('message du bot');
   const warns = db.getSetting(`warns_${chatId}`, {});
   const count = warns[sender] || 0;
   if (count <= 0) {
@@ -179,6 +191,19 @@ async function handlePardon(sock, chatId, targetKey) {
 }
 
 async function handleLock(sock, chatId, targetKey, lock) {
+  const meta = await requireBotAdmin(sock, chatId);
+  if (meta && typeof meta.announce === 'boolean') {
+    if (lock && meta.announce) {
+      await reactSafe(sock, chatId, targetKey, '✅');
+      console.log('[REACT] groupe déjà verrouillé (🔒):', chatId);
+      return;
+    }
+    if (!lock && !meta.announce) {
+      await reactSafe(sock, chatId, targetKey, '✅');
+      console.log('[REACT] groupe déjà déverrouillé (🔓):', chatId);
+      return;
+    }
+  }
   await sock.groupSettingUpdate(chatId, lock ? 'announcement' : 'not_announcement');
   await reactSafe(sock, chatId, targetKey, '✅');
   console.log(lock ? '[REACT] groupe verrouillé (🔒):' : '[REACT] groupe déverrouillé (🔓):', chatId);
@@ -241,6 +266,8 @@ async function handleLink(sock, chatId, targetKey) {
 async function handleKick(sock, chatId, targetKey) {
   const sender = targetKey.participant;
   if (!sender) throw new Error('auteur introuvable');
+  if (isBotSender(sock, sender)) throw new Error('message du bot');
+  await requireBotAdmin(sock, chatId);
   const key = `${chatId}|${targetKey.id}|${sender}`;
   const now = Date.now();
   const armedAt = pendingKicks.get(key) || 0;
@@ -259,6 +286,7 @@ async function handleKick(sock, chatId, targetKey) {
 async function handleWarn(sock, chatId, targetKey) {
   const sender = targetKey.participant;
   if (!sender) throw new Error('auteur introuvable');
+  if (isBotSender(sock, sender)) throw new Error('message du bot');
   let meta = null;
   try { meta = getGroupMeta ? await getGroupMeta(sock, chatId) : null; } catch (e) {}
   const botAdmin = isBotAdminNow(sock, meta);
