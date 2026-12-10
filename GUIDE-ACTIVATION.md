@@ -122,3 +122,24 @@ Produit `<fichier>-codes.txt` (`DTM -> code` par ligne, erreurs signalées).
 L'exe `Generateur-Codes.exe` offre la même fonction via « Lot depuis un
 fichier… », un champ « Client » optionnel, et consigne chaque génération
 dans `DTM-cle\journal-codes.txt` (date, DTM, client, code).
+
+## 10. Service IA (Cloudflare Worker)
+Le code source vit dans `C:\Users\Djousse Uriel\Desktop\DJOUSSE-AI-SERVICE`
+(hors dépôt APK). Déploiement :
+```powershell
+cd C:\Users\Djousse Uriel\Desktop\DJOUSSE-AI-SERVICE
+npm install
+npx wrangler login
+npx wrangler secret put DJ_TOKEN        # jeton partagé (bot), au choix
+# clés fournisseurs optionnelles (sinon Pollinations gratuit est utilisé)
+npx wrangler secret put GEMINI_API_KEY
+npm run deploy                            # affiche l'URL *.workers.dev
+```
+Côté application : Assistant → carte « Mode en ligne » → activez
+l'interrupteur, collez l'URL du Worker et le code d'activation de
+l'appareil (le DTM est lu automatiquement). Sans correspondance dans les
+guides locaux, la question est envoyée au service ; hors-ligne, les guides
+restent disponibles.
+Côté bot WhatsApp : définissez `DJOUSSE_AI_URL` (+ `DJOUSSE_AI_TOKEN` ou
+`DJOUSSE_AI_DTM`/`DJOUSSE_AI_CODE`) dans l'environnement du bot pour que
+`.ai` passe en priorité par notre service (chaîne `lib/ai-text.js`).
