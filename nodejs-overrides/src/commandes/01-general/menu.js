@@ -19,16 +19,21 @@ module.exports = {
     const userTag = '@' + String(sender).split('@')[0].split(':')[0];
     const uptime = formatUptime(Date.now() - (config.startTime || Date.now()));
 
+    // Catégories gérées depuis l'application (APK) : masquées dans le menu.
+    // Les commandes restent fonctionnelles, seule l'affichage est filtré.
+    const HIDDEN_CATS = new Set(['protection', 'owner']);
+    const sortedCats = [...cmdHandler.byCategory.keys()].sort().filter((c) => !HIDDEN_CATS.has(c));
+    let visibleCount = 0;
+    for (const cat of sortedCats) visibleCount += (cmdHandler.byCategory.get(cat) || []).length;
+
     const lines = [];
     lines.push(`${i18n.t('menus.menu_name')} : ${config.botName}`);
     lines.push(`${i18n.t('menus.menu_prefix')} : ${config.prefix}`);
-    lines.push(`${i18n.t('menus.menu_total_cmds', { count: cmdHandler.commands.size })}`);
+    lines.push(`${i18n.t('menus.menu_total_cmds', { count: visibleCount })}`);
     lines.push(`${i18n.t('menus.menu_mode')} : ${currentMode === 'self' ? i18n.t('menus.mode_private') : i18n.t('menus.mode_public')}`);
     lines.push(`${i18n.t('menus.menu_uptime')} : ${uptime}`);
     lines.push(`${i18n.t('menus.menu_user')} : ${userTag}`);
     lines.push('');
-
-    const sortedCats = [...cmdHandler.byCategory.keys()].sort();
     for (const cat of sortedCats) {
       const list = cmdHandler.byCategory.get(cat).sort((a, b) => a.name.localeCompare(b.name));
       if (list.length === 0) continue;

@@ -609,7 +609,8 @@ const PROTECTION_CATALOG = [
   { key: 'antistatus', label: 'Anti-statut', desc: 'Bloque les mentions de statut dans le groupe.' },
   { key: 'antibot', label: 'Anti-bot', desc: 'Bloque les messages générés par d’autres bots.' },
   { key: 'antidocument', label: 'Anti-document', desc: 'Bloque les documents PDF/DOCX.' },
-  { key: 'antilive', label: 'Anti-live', desc: 'Bloque les partages de localisation en direct.' }
+  { key: 'antilive', label: 'Anti-live', desc: 'Bloque les partages de localisation en direct.' },
+  { key: 'antidelete', label: 'Anti-suppression', desc: 'Restaure les messages supprimés par les membres (les suppressions d\'admins ne sont jamais restaurées).' }
 ];
 
 const MAXIMAL_KEYS = ['antilink', 'antispam', 'antiflood', 'antivirtex', 'antibadword', 'antitag', 'antiforward', 'antibot'];
@@ -633,7 +634,13 @@ function buildProtectionsList(jid) {
   lazyRefs();
   const settings = db ? (db.getSetting('protection_' + jid, {}) || {}) : {};
   const list = PROTECTION_CATALOG.map(function (item) {
-    return Object.assign({}, item, { enabled: Boolean(settings[item.key]) });
+    let enabled;
+    if (item.key === 'antidelete') {
+      enabled = db ? db.getSetting('antidelete_' + jid, settings.antidelete !== false) !== false : true;
+    } else {
+      enabled = Boolean(settings[item.key]);
+    }
+    return Object.assign({}, item, { enabled: enabled });
   });
   list.unshift({
     key: 'goodbye',
@@ -749,6 +756,10 @@ on('groups:detail', async function (p) {
       botIsAdmin: botIsAdmin,
       protections: buildProtectionsList(jid),
       reactions: buildReactionsList(jid),
+      words: db ? (db.getSetting('badwords_' + jid, []) || []) : [],
+      blacklist: db ? (db.getSetting('blacklist_' + jid, []) || []) : [],
+      warns: db ? Object.entries(db.getSetting('warns_' + jid, {}) || {}).map(function (e) { return { user: e[0], count: e[1] }; }).sort(function (a, b) { return b.count - a.count; }) : [],
+      warnlimit: db ? Number(db.getSetting('warnlimit_' + jid, 3) || 3) : 3,
       profile: computeProtectionProfile(jid),
       modenuit: modenuitCfg,
       events: groupEvents
@@ -1365,6 +1376,7 @@ on('protections:set', async function (p) {
       const settings = db.getSetting('protection_' + jid, {}) || {};
       settings[key] = enabled;
       db.setSetting('protection_' + jid, settings);
+      if (key === 'antidelete') db.setSetting('antidelete_' + jid, enabled);
     }
     rawSend('protections:set:result', { ok: true, jid: jid, key: key, enabled: enabled });
     rawSend('protections:list', { jid: jid, protections: buildProtectionsList(jid), profile: computeProtectionProfile(jid) });
@@ -1457,6 +1469,7 @@ function buildAutomationsPayload() {
 
   return {
     mode: mode,
+    prefix: db ? (db.getSetting('prefix', null) || '.') : '.',
     settings: settings,
     statusReaction: as.reaction || 'random',
     nightSchedules: nightSchedules,
@@ -1542,6 +1555,260 @@ on('automations:set', function (p) {
   } catch (e) {
     rawSend('automations:set:result', { ok: false, error: e.message });
   }
+});
+
+// ---- Éditeurs de listes par groupe + actions owner avancées (depuis l'APK) ----
+function gaSock(p) {
+  try {
+    const active = getActiveSock(p && p.sessionId);
+    return active && active.sock && sockIsLive(active) ? active.sock : null;
+  } catch (e) { return null; }
+}
+function gaNum(j) { return String(j || '').split('@')[0].split(':')[0]; }
+function gaIsBotAdmin(sock, meta) {
+  if (!sock || !meta || !Array.isArray(meta.participants)) return false;
+  const ids = [sock.user && sock.user.id, sock.user && sock.user.lid].filter(Boolean).map(gaNum);
+  return meta.participants.some((x) => (x.admin === 'admin' || x.admin === 'superadmin') && ids.indexOf(gaNum(x.id)) !== -1);
+}
+function gaEditResult(p, ok, error) {
+  rawSend('groupedit:result', { ok: ok, jid: (p && p.jid) || '', error: error || '' });
+}
+function gaOwnerResult(p, type, ok, error) {
+  rawSend('owner:custom:result', { ok: ok, type: type, error: error || '' });
+}
+
+on('groupwords:add', function (p) {
+  lazyRefs();
+  const jid = String((p && p.jid) || '').trim();
+  const word = String((p && p.word) || '').trim().toLowerCase();
+  if (!jid || !word) { gaEditResult(p, false, 'Paramètres invalides'); return; }
+  try {
+    if (!db) throw new Error('Database indisponible');
+    const list = db.getSetting('badwords_' + jid, []) || [];
+    if (!list.includes(word)) { list.push(word); db.setSetting('badwords_' + jid, list); }
+    gaEditResult(p, true);
+  } catch (e) { gaEditResult(p, false, e.message); }
+});
+
+on('groupwords:remove', function (p) {
+  lazyRefs();
+  const jid = String((p && p.jid) || '').trim();
+  const word = String((p && p.word) || '').trim().toLowerCase();
+  if (!jid || !word) { gaEditResult(p, false, 'Paramètres invalides'); return; }
+  try {
+    if (!db) throw new Error('Database indisponible');
+    const list = (db.getSetting('badwords_' + jid, []) || []).filter(function (w) { return w !== word; });
+    db.setSetting('badwords_' + jid, list);
+    gaEditResult(p, true);
+  } catch (e) { gaEditResult(p, false, e.message); }
+});
+
+on('groupblacklist:add', async function (p) {
+  lazyRefs();
+  const jid = String((p && p.jid) || '').trim();
+  let target = String((p && p.target) || '').trim();
+  if (!jid || !target) { gaEditResult(p, false, 'Paramètres invalides'); return; }
+  try {
+    if (!db) throw new Error('Database indisponible');
+    const sock = gaSock(p);
+    let meta = null;
+    if (sock) { try { meta = await sock.groupMetadata(jid); } catch (e) {} }
+    const tNum = gaNum(target);
+    let canonical = target.includes('@') ? target.split(':')[0] + '@' + target.split('@')[1] : tNum + '@s.whatsapp.net';
+    if (meta && Array.isArray(meta.participants)) {
+      const part = meta.participants.find(function (x) { return gaNum(x.id) === tNum || gaNum(x.lid) === tNum || gaNum(x.phoneNumber) === tNum; });
+      if (part) canonical = part.id;
+      const botNums = sock ? [sock.user && sock.user.id, sock.user && sock.user.lid].filter(Boolean).map(gaNum) : [];
+      if (botNums.indexOf(gaNum(canonical)) !== -1) throw new Error('Impossible de blacklister le bot.');
+      if (part && (part.admin === 'admin' || part.admin === 'superadmin')) throw new Error('Impossible de blacklister un admin.');
+    }
+    const list = db.getSetting('blacklist_' + jid, []) || [];
+    let kicked = false;
+    if (!list.includes(canonical)) {
+      list.push(canonical);
+      db.setSetting('blacklist_' + jid, list);
+      if (sock && meta && Array.isArray(meta.participants)) {
+        const present = meta.participants.some(function (x) { return gaNum(x.id) === gaNum(canonical); });
+        if (present && gaIsBotAdmin(sock, meta)) {
+          try { await sock.groupParticipantsUpdate(jid, [canonical], 'remove'); kicked = true; } catch (e) {}
+        }
+      }
+    }
+    rawSend('groupedit:result', { ok: true, jid: jid, kicked: kicked });
+  } catch (e) { gaEditResult(p, false, e.message); }
+});
+
+on('groupblacklist:remove', function (p) {
+  lazyRefs();
+  const jid = String((p && p.jid) || '').trim();
+  const target = String((p && p.target) || '').trim();
+  if (!jid || !target) { gaEditResult(p, false, 'Paramètres invalides'); return; }
+  try {
+    if (!db) throw new Error('Database indisponible');
+    const list = (db.getSetting('blacklist_' + jid, []) || []).filter(function (x) { return x !== target && gaNum(x) !== gaNum(target); });
+    db.setSetting('blacklist_' + jid, list);
+    gaEditResult(p, true);
+  } catch (e) { gaEditResult(p, false, e.message); }
+});
+
+on('groupwarns:add', async function (p) {
+  lazyRefs();
+  const jid = String((p && p.jid) || '').trim();
+  const user = String((p && p.user) || '').trim();
+  if (!jid || !user) { gaEditResult(p, false, 'Paramètres invalides'); return; }
+  try {
+    const wlib = require('./src/lib/warnings');
+    const r = wlib.addWarning(jid, user);
+    let kicked = false;
+    if (r.kicked) {
+      const sock = gaSock(p);
+      let meta = null;
+      if (sock) { try { meta = await sock.groupMetadata(jid); } catch (e) {} }
+      if (sock && gaIsBotAdmin(sock, meta)) {
+        try {
+          await sock.groupParticipantsUpdate(jid, [user], 'remove');
+          wlib.resetWarnings(jid, user);
+          kicked = true;
+        } catch (e) {}
+      }
+    }
+    rawSend('groupedit:result', { ok: true, jid: jid, count: r.count, limit: r.limit, kicked: kicked });
+  } catch (e) { gaEditResult(p, false, e.message); }
+});
+
+on('groupwarns:reset', function (p) {
+  lazyRefs();
+  const jid = String((p && p.jid) || '').trim();
+  const user = String((p && p.user) || '').trim();
+  if (!jid || !user) { gaEditResult(p, false, 'Paramètres invalides'); return; }
+  try {
+    require('./src/lib/warnings').resetWarnings(jid, user);
+    gaEditResult(p, true);
+  } catch (e) { gaEditResult(p, false, e.message); }
+});
+
+on('warnlimit:set', function (p) {
+  lazyRefs();
+  const jid = String((p && p.jid) || '').trim();
+  const limit = parseInt(p && p.limit, 10);
+  if (!jid || !Number.isFinite(limit) || limit < 1 || limit > 99) { gaEditResult(p, false, 'Limite invalide (1 à 99)'); return; }
+  try {
+    if (!db) throw new Error('Database indisponible');
+    db.setSetting('warnlimit_' + jid, limit);
+    gaEditResult(p, true);
+  } catch (e) { gaEditResult(p, false, e.message); }
+});
+
+on('owner:setprefix', function (p) {
+  lazyRefs();
+  const v = String((p && p.value) || '').trim();
+  if (!v) { gaOwnerResult(p, 'setprefix', false, 'Préfixe vide'); return; }
+  try {
+    if (!db) throw new Error('Database indisponible');
+    db.setSetting('prefix', v);
+    gaOwnerResult(p, 'setprefix', true);
+  } catch (e) { gaOwnerResult(p, 'setprefix', false, e.message); }
+});
+
+on('owner:setbio', async function (p) {
+  const sock = gaSock(p);
+  if (!sock) { gaOwnerResult(p, 'setbio', false, 'Bot non connecté'); return; }
+  try {
+    await sock.updateProfileStatus(String((p && p.value) || ''));
+    gaOwnerResult(p, 'setbio', true);
+  } catch (e) { gaOwnerResult(p, 'setbio', false, e.message); }
+});
+
+on('owner:setstatus', async function (p) {
+  const sock = gaSock(p);
+  const text = String((p && p.value) || '').trim();
+  if (!sock) { gaOwnerResult(p, 'setstatus', false, 'Bot non connecté'); return; }
+  if (!text) { gaOwnerResult(p, 'setstatus', false, 'Texte vide'); return; }
+  try {
+    await sock.sendMessage('status@broadcast', { text: text });
+    gaOwnerResult(p, 'setstatus', true);
+  } catch (e) { gaOwnerResult(p, 'setstatus', false, e.message); }
+});
+
+on('owner:setpp', async function (p) {
+  const sock = gaSock(p);
+  if (!sock) { gaOwnerResult(p, 'setpp', false, 'Bot non connecté'); return; }
+  try {
+    let b64 = String((p && p.dataBase64) || '');
+    const comma = b64.indexOf(',');
+    if (b64.startsWith('data:') && comma !== -1) b64 = b64.slice(comma + 1);
+    const buf = Buffer.from(b64, 'base64');
+    if (!buf.length) { gaOwnerResult(p, 'setpp', false, 'Image vide'); return; }
+    const botJid = String(sock.user.id).split(':')[0] + '@s.whatsapp.net';
+    await sock.updateProfilePicture(botJid, buf);
+    gaOwnerResult(p, 'setpp', true);
+  } catch (e) { gaOwnerResult(p, 'setpp', false, e.message); }
+});
+
+on('owner:fullpp', async function (p) {
+  const sock = gaSock(p);
+  if (!sock) { gaOwnerResult(p, 'fullpp', false, 'Bot non connecté'); return; }
+  try {
+    const botJid = String(sock.user.id).split(':')[0] + '@s.whatsapp.net';
+    const url = await sock.profilePictureUrl(botJid, 'image');
+    if (!url) throw new Error('Aucune photo de profil actuelle');
+    const res = await fetch(url);
+    const buf = Buffer.from(await res.arrayBuffer());
+    await sock.updateProfilePicture(botJid, buf);
+    gaOwnerResult(p, 'fullpp', true);
+  } catch (e) { gaOwnerResult(p, 'fullpp', false, e.message); }
+});
+
+on('owner:block', async function (p) {
+  const sock = gaSock(p);
+  let jid = String((p && p.jid) || '').trim();
+  const action = (p && p.action) === 'unblock' ? 'unblock' : 'block';
+  if (!sock) { gaOwnerResult(p, 'block', false, 'Bot non connecté'); return; }
+  if (!jid) { gaOwnerResult(p, 'block', false, 'Numéro manquant'); return; }
+  if (!jid.includes('@')) jid = gaNum(jid) + '@s.whatsapp.net';
+  try {
+    await sock.updateBlockStatus(jid, action);
+    gaOwnerResult(p, 'block', true);
+  } catch (e) { gaOwnerResult(p, 'block', false, e.message); }
+});
+
+on('owner:join', async function (p) {
+  const sock = gaSock(p);
+  if (!sock) { gaOwnerResult(p, 'join', false, 'Bot non connecté'); return; }
+  const m = String((p && p.link) || '').match(/chat\.whatsapp\.com\/([0-9A-Za-z]+)/);
+  if (!m) { gaOwnerResult(p, 'join', false, 'Lien invalide'); return; }
+  try {
+    await sock.groupAcceptInvite(m[1]);
+    gaOwnerResult(p, 'join', true);
+  } catch (e) { gaOwnerResult(p, 'join', false, e.message); }
+});
+
+on('owner:mode', async function (p) {
+  lazyRefs();
+  const mode = String((p && p.mode) || '').trim();
+  if (mode !== 'public' && mode !== 'self') { gaOwnerResult(p, 'mode', false, 'Mode invalide'); return; }
+  try {
+    const sock = gaSock(p);
+    if (sock) require('./src/lib/session-mode').setMode(sock, mode);
+    else if (db) db.setSetting('mode', mode);
+    gaOwnerResult(p, 'mode', true);
+  } catch (e) { gaOwnerResult(p, 'mode', false, e.message); }
+});
+
+on('owner:broadcast', async function (p) {
+  const sock = gaSock(p);
+  const text = String((p && p.text) || '').trim();
+  if (!sock) { gaOwnerResult(p, 'broadcast', false, 'Bot non connecté'); return; }
+  if (!text) { gaOwnerResult(p, 'broadcast', false, 'Message vide'); return; }
+  try {
+    const groups = await sock.groupFetchAllParticipating();
+    const ids = Object.keys(groups || {});
+    for (const id of ids) {
+      try { await sock.sendMessage(id, { text: `📢 ANNONCE DU PROPRIÉTAIRE :\n\n${text}` }); } catch (e) {}
+      await new Promise(function (r) { setTimeout(r, 2000); });
+    }
+    gaOwnerResult(p, 'broadcast', true);
+  } catch (e) { gaOwnerResult(p, 'broadcast', false, e.message); }
 });
 
 // ---- Extensions & Outils reels ----

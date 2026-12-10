@@ -637,10 +637,59 @@
       tog.onclick=()=>{ tog.disabled=true; send('automations:set', { type:'modenuit_toggle', jid:ns.jid, enabled:!ns.enabled }); };
       row.appendChild(tog); box.appendChild(row);
     });
+    function customRow(title, desc) {
+      const row = moduleRow('settings', title, desc);
+      const acts = document.createElement('div'); acts.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center';
+      row.appendChild(acts); box.appendChild(row);
+      return acts;
+    }
+    function txtInput(ph, val, w) { const i = document.createElement('input'); i.className = 'search'; i.placeholder = ph || ''; if (val) i.value = val; if (w) i.style.width = w; return i; }
+    const pfActs = customRow('Préfixe des commandes', 'Symbole actuel : ' + (p.prefix || '.'));
+    const pfInp = txtInput('Préfixe (ex. .)', p.prefix || '.', '90px');
+    const pfBtn = smallBtn('Sauver'); pfBtn.onclick = () => send('owner:setprefix', { value: pfInp.value.trim() });
+    pfActs.appendChild(pfInp); pfActs.appendChild(pfBtn);
+    const bioActs = customRow('Bio du bot', 'Texte affiché sous le nom du bot');
+    const bioInp = txtInput('Votre bio', '', '220px');
+    const bioBtn = smallBtn('Sauver'); bioBtn.onclick = () => send('owner:setbio', { value: bioInp.value.trim() });
+    bioActs.appendChild(bioInp); bioActs.appendChild(bioBtn);
+    const stActs = customRow('Publier un statut', 'Publie un statut texte immédiatement');
+    const stInp = txtInput('Texte du statut', '', '260px');
+    const stBtn = smallBtn('Publier'); stBtn.onclick = () => send('owner:setstatus', { value: stInp.value.trim() });
+    stActs.appendChild(stInp); stActs.appendChild(stBtn);
+    const ppActs = customRow('Photo de profil du bot', 'Image choisie sur cet appareil, ou reprise de votre photo actuelle');
+    const ppFile = document.createElement('input'); ppFile.type = 'file'; ppFile.accept = 'image/*'; ppFile.style.display = 'none';
+    const ppBtn = smallBtn('Choisir une image…'); ppBtn.onclick = () => ppFile.click();
+    ppFile.addEventListener('change', () => {
+      const f = ppFile.files && ppFile.files[0]; if (!f) return;
+      if (f.size > 8 * 1024 * 1024) { notify('Image trop lourde (8 Mo max).'); return; }
+      const rd = new FileReader();
+      rd.onload = () => send('owner:setpp', { dataBase64: String(rd.result || '') });
+      rd.readAsDataURL(f);
+    });
+    const fullBtn = smallBtn('Photo complète actuelle'); fullBtn.onclick = () => send('owner:fullpp', {});
+    ppActs.appendChild(ppBtn); ppActs.appendChild(ppFile); ppActs.appendChild(fullBtn);
+    const mdActs = customRow('Mode du bot', 'Actuel : ' + (p.mode === 'self' ? 'Privé' : 'Public'));
+    const mdPub = smallBtn('Public'); mdPub.onclick = () => send('owner:mode', { mode: 'public' });
+    const mdPriv = smallBtn('Privé'); mdPriv.onclick = () => send('owner:mode', { mode: 'self' });
+    mdActs.appendChild(mdPub); mdActs.appendChild(mdPriv);
+    const blActs = customRow('Bloquer / débloquer', 'Numéro ou JID (@lid accepté)');
+    const blInp = txtInput('Numéro (ex. 2376…)', '', '170px');
+    const blBtn = smallBtn('Bloquer'); blBtn.onclick = () => send('owner:block', { jid: blInp.value.trim(), action: 'block' });
+    const unBtn = smallBtn('Débloquer'); unBtn.onclick = () => send('owner:block', { jid: blInp.value.trim(), action: 'unblock' });
+    blActs.appendChild(blInp); blActs.appendChild(blBtn); blActs.appendChild(unBtn);
+    const jnActs = customRow('Rejoindre un groupe', 'Lien d\'invitation WhatsApp');
+    const jnInp = txtInput('https://chat.whatsapp.com/…', '', '280px');
+    const jnBtn = smallBtn('Rejoindre'); jnBtn.onclick = () => send('owner:join', { link: jnInp.value.trim() });
+    jnActs.appendChild(jnInp); jnActs.appendChild(jnBtn);
+    const bcActs = customRow('Diffusion à tous les groupes', 'Envoie le message à tous les groupes du bot (2 s d\'intervalle)');
+    const bcInp = txtInput('Votre annonce', '', '320px');
+    const bcBtn = smallBtn('Envoyer'); bcBtn.onclick = () => { bcBtn.disabled = true; send('owner:broadcast', { text: bcInp.value.trim() }); };
+    bcActs.appendChild(bcInp); bcActs.appendChild(bcBtn);
     if(!(p.settings||[]).length && !(p.nightSchedules||[]).length){ const e=document.createElement('div'); e.className='empty'; e.textContent='Aucune automatisation pour le moment.'; box.appendChild(e); }
   }
   on('automations:list', (p)=>renderAutomations(p||{}));
   on('automations:set:result', (p)=>{ if(p&&p.ok) notify('Automatisation mise à jour.'); else notify('Échec automatisation : '+((p&&p.error)||'inconnu')); });
+  on('owner:custom:result', (p)=>{ if(p&&p.ok){ notify('Action appliquée.'); send('automations:get'); } else notify('Échec : '+((p&&p.error)||'inconnu')); });
   const _bAuto=$('#btnRefreshAutomations'); if(_bAuto) _bAuto.onclick=()=>send('automations:get');
 
   // Extensions et outils
@@ -685,6 +734,46 @@
     });
     if(!(p.reactions||[]).length){ const e=document.createElement('span'); e.textContent='Aucune réaction configurée'; rActs.appendChild(e); }
     rRow.appendChild(rActs); box.appendChild(rRow);
+    function editRow(title, desc) {
+      const row = moduleRow('settings', title, desc);
+      const acts = document.createElement('div'); acts.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center';
+      row.appendChild(acts); box.appendChild(row);
+      return acts;
+    }
+    function txtInp(ph, w) { const i = document.createElement('input'); i.className = 'search'; i.placeholder = ph; if (w) i.style.width = w; return i; }
+    const wActs = editRow('Mots interdits', 'Liste appliquée par l\'anti-mot');
+    const wInp = txtInp('Mot à ajouter', '130px');
+    const wAdd = smallBtn('Ajouter'); wAdd.onclick = () => { const v = wInp.value.trim(); if (v) send('groupwords:add', { jid: p.jid, word: v }); };
+    wActs.appendChild(wInp); wActs.appendChild(wAdd);
+    (p.words || []).forEach(function (w) {
+      const chip = document.createElement('span'); chip.className = 'meta-pill'; chip.textContent = w + ' ';
+      const x = document.createElement('button'); x.textContent = '✕';
+      x.onclick = () => send('groupwords:remove', { jid: p.jid, word: w });
+      chip.appendChild(x); wActs.appendChild(chip);
+    });
+    const bActs = editRow('Blacklist', 'Ajouter expulse le membre s\'il est présent (bot admin requis)');
+    const bInp = txtInp('Numéro ou JID', '170px');
+    const bAdd = smallBtn('Ajouter'); bAdd.onclick = () => { const v = bInp.value.trim(); if (v) send('groupblacklist:add', { jid: p.jid, target: v }); };
+    bActs.appendChild(bInp); bActs.appendChild(bAdd);
+    (p.blacklist || []).forEach(function (u) {
+      const chip = document.createElement('span'); chip.className = 'meta-pill'; chip.textContent = u + ' ';
+      const x = document.createElement('button'); x.textContent = '✕';
+      x.onclick = () => send('groupblacklist:remove', { jid: p.jid, target: u });
+      chip.appendChild(x); bActs.appendChild(chip);
+    });
+    const aActs = editRow('Avertissements', 'Limite avant expulsion : ' + (p.warnlimit || 3));
+    const aInp = txtInp('Limite (1-99)', '90px'); aInp.value = String(p.warnlimit || 3);
+    const aSet = smallBtn('Définir la limite'); aSet.onclick = () => send('warnlimit:set', { jid: p.jid, limit: parseInt(aInp.value, 10) });
+    aActs.appendChild(aInp); aActs.appendChild(aSet);
+    (p.warns || []).forEach(function (wn) {
+      const chip = document.createElement('span'); chip.className = 'meta-pill'; chip.textContent = wn.user + ' : ' + wn.count + ' ';
+      const plus = document.createElement('button'); plus.textContent = '+1';
+      plus.onclick = () => send('groupwarns:add', { jid: p.jid, user: wn.user });
+      const rst = document.createElement('button'); rst.textContent = 'Reset';
+      rst.onclick = () => send('groupwarns:reset', { jid: p.jid, user: wn.user });
+      chip.appendChild(plus); chip.appendChild(document.createTextNode(' ')); chip.appendChild(rst);
+      aActs.appendChild(chip);
+    });
     if(p.connected && p.botIsAdmin){
       const sRow=moduleRow('settings','Réglages WhatsApp du groupe','Annonce et verrouillage (permission administrateur requise)');
       const sActs=document.createElement('div'); sActs.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
@@ -699,6 +788,7 @@
   on('groups:profile:result', (p)=>{ if(p&&p.ok){ notify('Profil de protection appliqué.'); if(currentProtectionJid) send('groups:detail', { jid:currentProtectionJid }); } else notify('Échec du profil : '+((p&&p.error)||'inconnu')); });
   on('groups:setting:result', (p)=>{ if(p&&p.ok){ notify('Réglage du groupe appliqué.'); if(currentProtectionJid) send('groups:detail', { jid:currentProtectionJid }); } else notify('Échec du réglage : '+((p&&p.error)||'inconnu')); });
   on('reactions:set:result', (p)=>{ if(p&&p.ok){ notify('Réaction mise à jour.'); if(currentProtectionJid) send('groups:detail', { jid:currentProtectionJid }); } else notify('Échec du réglage réaction : '+((p&&p.error)||'inconnu')); });
+  on('groupedit:result', (p)=>{ if(p&&p.ok){ notify('Liste mise à jour.'); if(currentProtectionJid) send('groups:detail', { jid:currentProtectionJid }); } else notify('Échec : '+((p&&p.error)||'inconnu')); });
 
   // Droits, stockage, QR
   on('rights:status', (p)=>{
