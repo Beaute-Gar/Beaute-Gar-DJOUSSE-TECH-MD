@@ -452,6 +452,14 @@ async function handleAntiDelete(sock, updates) {
 
     // Si la suppression a ete faite par un administrateur, on ne recupere pas le message.
     const deleterJid = update.update?.key?.participant || update.update?.key?.remoteJid;
+    // Suppression initiee par le bot lui-meme (ex. reaction 🗑️) : ne pas reposter,
+    // meme si la suppression n'a pas été appliquée par le serveur.
+    try {
+      const botNums = [sock.user && sock.user.id, sock.user && sock.user.lid].filter(Boolean)
+        .map((j) => String(j).split('@')[0].split(':')[0]);
+      const deleterNum = String(deleterJid || '').split('@')[0].split(':')[0];
+      if (deleterNum && botNums.includes(deleterNum)) continue;
+    } catch (e) {}
     try {
       const meta = await getGroupMeta(sock, chatId);
       if (isAdmin(meta, deleterJid)) continue;

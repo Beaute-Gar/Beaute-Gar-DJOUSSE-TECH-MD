@@ -101,6 +101,14 @@ function setPins(chatId, pins) {
 }
 
 async function handleTrash(sock, chatId, targetKey) {
+  // Message d'un tiers : le bot doit être admin du groupe, sinon WhatsApp
+  // ignore la suppression (mais le bot enverrait quand même l'avis, qui
+  // déclencherait un repost antidelete trompeur). On refuse avant l'envoi.
+  if (!targetKey.fromMe) {
+    let meta = null;
+    try { meta = getGroupMeta ? await getGroupMeta(sock, chatId) : null; } catch (e) {}
+    if (!isBotAdminNow(sock, meta)) throw new Error('bot pas admin du groupe');
+  }
   await sock.sendMessage(chatId, { delete: targetKey });
   const pins = getPins(chatId);
   if (pins[targetKey.id]) { delete pins[targetKey.id]; setPins(chatId, pins); }
