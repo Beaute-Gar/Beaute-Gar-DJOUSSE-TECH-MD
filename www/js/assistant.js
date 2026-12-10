@@ -385,6 +385,44 @@
     box.scrollTop = box.scrollHeight;
   }
 
+  async function askRemoteAI(text) {
+    var box = document.getElementById('assistantMessages');
+    var typing = bubble('assistant typing', 'Assistant IA en ligne…');
+    if (box) { box.appendChild(typing); box.scrollTop = box.scrollHeight; }
+    try {
+      var url = '';
+      var code = '';
+      try {
+        url = String(localStorage.getItem('dj_ai_url') || '').trim().replace(/\/+$/, '');
+        code = String(localStorage.getItem('dj_ai_code') || '').replace(/\s+/g, '');
+      } catch (e) {}
+      if (!url) throw new Error('URL du service non configurée');
+      var dtm = '';
+      try {
+        var P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.DeviceLock;
+        if (P && P.getLockState) { var st = await P.getLockState(); dtm = (st && st.deviceId) || ''; }
+      } catch (e) {}
+      var ctrl = (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(30000) : undefined;
+      var res = await fetch(url + '/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, dtm: dtm, code: code }),
+        signal: ctrl,
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok || !data.reply) throw new Error((data && data.error) || ('HTTP ' + res.status));
+      if (typing.parentNode) typing.parentNode.removeChild(typing);
+      appendAssistant(renderAnswer({ title: 'Assistant IA', intro: String(data.reply) }, 'Service DJOUSSE TECH (en ligne)' + (data.provider ? ' · ' + data.provider : '')), null);
+    } catch (e) {
+      if (typing.parentNode) typing.parentNode.removeChild(typing);
+      appendAssistant(renderAnswer({
+        title: 'Assistant IA indisponible',
+        intro: 'Le service en ligne n’a pas répondu (' + esc(String((e && e.message) || e)) + '). Les guides hors-ligne ci-dessus restent valables.',
+        steps: ['Vérifiez la connexion Internet et l’URL configurée ci-dessus.', 'Si le code d’activation a changé, recollez-le dans le champ du mode en ligne.'],
+      }, 'Mode en ligne'), null);
+    }
+  }
+
   async function askAssistant(text) {
     appendUser(text);
     var box = document.getElementById('assistantMessages');
@@ -395,6 +433,11 @@
     var answer = answerLocal(text, ctx);
     if (typing.parentNode) typing.parentNode.removeChild(typing);
     appendAssistant(renderAnswer(answer, 'Aide intégrée'), answer);
+    if (!answer.articleId) {
+      var remoteOnNow = false;
+      try { remoteOnNow = localStorage.getItem('dj_ai_remote') === '1'; } catch (e) {}
+      if (remoteOnNow) await askRemoteAI(text);
+    }
   }
 
   function initChat(container) {
@@ -406,7 +449,7 @@
         '<div class="assistant-avatar">' + icon('bot', 26) + '</div>' +
         '<div class="assistant-head-copy"><strong>Assistant DJOUSSE TECH</strong><span>Votre assistant pour comprendre, configurer et dépanner DJOUSSE TECH MD.</span></div>' +
       '</div>' +
-      '<div class="assistant-remote card"><div class="assistant-remote-row"><span>' + icon('globe', 18) + '<b>Mode en ligne</b></span><button type="button" class="toggle" id="assistantRemoteSwitch" aria-label="Mode en ligne indisponible" disabled></button></div><p id="assistantRemoteState">Pas encore relié à un service. Les réponses restent sur ce téléphone.</p></div>' +
+      '<div class="assistant-remote card"><div class="assistant-remote-row"><span>' + icon('globe', 18) + '<b>Mode en ligne</b></span><button type="button" class="toggle" id="assistantRemoteSwitch" aria-label="Mode en ligne"></button></div><p id="assistantRemoteState">Mode en ligne désactivé : réponses locales uniquement.</p><div class="assistant-remote-row"><input id="aiUrlInp" type="url" placeholder="URL du service (https://…workers.dev)" autocomplete="off" style="flex:1;min-width:0"><input id="aiCodeInp" type="text" placeholder="Code d’activation (86 car., optionnel)" autocomplete="off" style="flex:1;min-width:0"></div></div>' +
       '<div id="assistantMessages" class="assistant-messages"></div>' +
       '<div class="chips assistant-suggestions">' +
         '<button type="button" class="chip" data-q="Mon bot ne démarre plus">Mon bot ne démarre plus</button>' +
@@ -448,6 +491,27 @@
       box.innerHTML = '';
       box.appendChild(bubble('assistant', '<strong class="assistant-title">Conversation recommencée.</strong><p>Posez-moi une question ou lancez un diagnostic.</p>'));
     });
+
+    // Mode en ligne (service IA DJOUSSE TECH)
+    var remoteSwitch = container.querySelector('#assistantRemoteSwitch');
+    var remoteState = container.querySelector('#assistantRemoteState');
+    var urlInp = container.querySelector('#aiUrlInp');
+    var codeInp = container.querySelector('#aiCodeInp');
+    function remoteOn() { try { return localStorage.getItem('dj_ai_remote') === '1'; } catch (e) { return false; } }
+    function refreshRemote() {
+      var on = remoteOn();
+      if (remoteSwitch) { remoteSwitch.classList.toggle('on', on); remoteSwitch.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+      if (remoteState) remoteState.textContent = on ? 'Mode en ligne activé : si un guide local ne suffit pas, le service DJOUSSE TECH IA répondra.' : 'Mode en ligne désactivé : réponses locales uniquement.';
+      if (urlInp) { try { urlInp.value = localStorage.getItem('dj_ai_url') || ''; } catch (e) {} }
+      if (codeInp) { try { codeInp.value = localStorage.getItem('dj_ai_code') || ''; } catch (e) {} }
+    }
+    if (remoteSwitch) remoteSwitch.addEventListener('click', function () {
+      try { localStorage.setItem('dj_ai_remote', remoteOn() ? '0' : '1'); } catch (e) {}
+      refreshRemote();
+    });
+    if (urlInp) urlInp.addEventListener('change', function () { try { localStorage.setItem('dj_ai_url', urlInp.value.trim()); } catch (e) {} });
+    if (codeInp) codeInp.addEventListener('change', function () { try { localStorage.setItem('dj_ai_code', codeInp.value.replace(/\s+/g, '')); } catch (e) {} });
+    refreshRemote();
   }
 
   /* ---------------- Centre d'aide ---------------- */
