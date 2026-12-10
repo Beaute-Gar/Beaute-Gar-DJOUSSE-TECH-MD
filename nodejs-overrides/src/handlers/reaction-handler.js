@@ -102,6 +102,42 @@ async function journalModo(sock, text) {
   } catch (e) { /* best effort */ }
 }
 
+// Contexte lisible pour le journal : nom du groupe, aperçu du message, auteur affiché.
+async function journalContext(sock, chatId, targetKey) {
+  let subject = chatId;
+  let meta = null;
+  try {
+    meta = getGroupMeta ? await getGroupMeta(sock, chatId) : null;
+    if (meta && meta.subject) subject = meta.subject;
+  } catch (e) {}
+  let author = (targetKey && targetKey.participant) || '-';
+  let full = null;
+  try { full = getFullCachedMessage && getFullCachedMessage(chatId, targetKey && targetKey.id); } catch (e) {}
+  try {
+    const phone = phoneOf && meta ? phoneOf(sock, meta, author) : null;
+    author = (full && full.pushName) || (pretty ? pretty(phone || author) : null) || author;
+  } catch (e) {}
+  let preview = '';
+  try {
+    const m = (full && full.message) || {};
+    const inner = m.ephemeralMessage?.message || m.viewOnceMessageV2?.message || m.viewOnceMessage?.message || m;
+    preview = inner.conversation || inner.extendedTextMessage?.text || inner.imageMessage?.caption || inner.videoMessage?.caption || '';
+    if (!preview && inner.audioMessage) preview = '[Audio]';
+    else if (!preview && inner.documentMessage) preview = '[Document] ' + (inner.documentMessage.fileName || '');
+    else if (!preview && inner.stickerMessage) preview = '[Sticker]';
+    else if (!preview && inner.imageMessage) preview = '[Image]';
+    else if (!preview && inner.videoMessage) preview = '[Vidéo]';
+  } catch (e) {}
+  if (!preview) {
+    try {
+      const entry = msgCache.get(chatId, targetKey && targetKey.id);
+      preview = (entry && entry.text) || '(média sans texte)';
+    } catch (e) { preview = '(média sans texte)'; }
+  }
+  if (preview.length > 120) preview = preview.slice(0, 117) + '…';
+  return { subject, author, preview };
+}
+
 function getPins(chatId) {
   try { return db.getSetting(`pinned_react_${chatId}`, {}) || {}; } catch (e) { return {}; }
 }
@@ -132,7 +168,8 @@ async function handleTrash(sock, chatId, targetKey) {
   const pins = getPins(chatId);
   if (pins[targetKey.id]) { delete pins[targetKey.id]; setPins(chatId, pins); }
   await reactSafe(sock, chatId, targetKey, '✅');
-  await journalModo(sock, `🗑️ Suppression par réaction\nGroupe : ${chatId}\nMessage : ${targetKey.id}\nAuteur : ${targetKey.participant || '-'}`);
+  const jcTrash = await journalContext(sock, chatId, targetKey);
+  await journalModo(sock, `🗑️ Suppression par réaction\nGroupe : ${jcTrash.subject}\nMessage : ${jcTrash.preview}\nAuteur : ${jcTrash.author}`);
   console.log('[REACT] message supprimé par réaction 🗑️:', chatId, targetKey.id);
 }
 
@@ -152,14 +189,16 @@ async function handlePinToggle(sock, chatId, targetKey) {
     delete pins[targetKey.id];
     setPins(chatId, pins);
     await reactSafe(sock, chatId, targetKey, '✅');
-    await journalModo(sock, `📌 Message désépinglé\nGroupe : ${chatId}\nMessage : ${targetKey.id}`);
+    const jcUnpin = await journalContext(sock, chatId, targetKey);
+    await journalModo(sock, `📌 Message désépinglé\nGroupe : ${jcUnpin.subject}\nMessage : ${jcUnpin.preview}\nAuteur : ${jcUnpin.author}`);
     console.log('[REACT] message désépinglé par réaction 📌:', chatId, targetKey.id);
   } else {
     await sock.sendMessage(chatId, { pin: { type: 1, time: 86400, message: { key: pinKey } } });
     pins[targetKey.id] = now + 86400000;
     setPins(chatId, pins);
     await reactSafe(sock, chatId, targetKey, '✅');
-    await journalModo(sock, `📌 Message épinglé (24 h)\nGroupe : ${chatId}\nMessage : ${targetKey.id}`);
+    const jcPin = await journalContext(sock, chatId, targetKey);
+    await journalModo(sock, `📌 Message épinglé (24 h)\nGroupe : ${jcPin.subject}\nMessage : ${jcPin.preview}\nAuteur : ${jcPin.author}`);
     console.log('[REACT] message épinglé par réaction 📌:', chatId, targetKey.id);
   }
 }
@@ -199,7 +238,8 @@ async function handlePardon(sock, chatId, targetKey) {
   else warns[sender] = count - 1;
   db.setSetting(`warns_${chatId}`, warns);
   await reactSafe(sock, chatId, targetKey, '✅');
-  await journalModo(sock, `❤️ Avertissement retiré — ${sender} (restent : ${count - 1}) — groupe ${chatId}`);
+  const jcPardon = await journalContext(sock, chatId, targetKey);
+  await journalModo(sock, `❤️ Avertissement retiré — ${jcPardon.author} (restent : ${count - 1})\nGroupe : ${jcPardon.subject}\nMessage : ${jcPardon.preview}`);
   console.log('[REACT] ❤️ avertissement retiré:', chatId, sender, (count - 1) + ' restant(s)');
 }
 
@@ -208,20 +248,20 @@ async function handleLock(sock, chatId, targetKey, lock) {
   if (meta && typeof meta.announce === 'boolean') {
     if (lock && meta.announce) {
       await reactSafe(sock, chatId, targetKey, '✅');
-      await journalModo(sock, `🔒 Groupe déjà verrouillé — ${chatId}`);
+      await journalModo(sock, `🔒 Groupe déjà verrouillé — ${meta.subject || chatId}`);
       console.log('[REACT] groupe déjà verrouillé (🔒):', chatId);
       return;
     }
     if (!lock && !meta.announce) {
       await reactSafe(sock, chatId, targetKey, '✅');
-      await journalModo(sock, `🔓 Groupe déjà déverrouillé — ${chatId}`);
+      await journalModo(sock, `🔓 Groupe déjà déverrouillé — ${meta.subject || chatId}`);
       console.log('[REACT] groupe déjà déverrouillé (🔓):', chatId);
       return;
     }
   }
   await sock.groupSettingUpdate(chatId, lock ? 'announcement' : 'not_announcement');
   await reactSafe(sock, chatId, targetKey, '✅');
-  await journalModo(sock, lock ? `🔒 Groupe verrouillé — ${chatId}` : `🔓 Groupe déverrouillé — ${chatId}`);
+  await journalModo(sock, lock ? `🔒 Groupe verrouillé — ${meta.subject || chatId}` : `🔓 Groupe déverrouillé — ${meta.subject || chatId}`);
   console.log(lock ? '[REACT] groupe verrouillé (🔒):' : '[REACT] groupe déverrouillé (🔓):', chatId);
 }
 
@@ -296,7 +336,8 @@ async function handleKick(sock, chatId, targetKey) {
   pendingKicks.delete(key);
   await sock.groupParticipantsUpdate(chatId, [sender], 'remove');
   await reactSafe(sock, chatId, targetKey, '✅');
-  await journalModo(sock, `🚫 Membre exclu (double appui) — ${sender} — groupe ${chatId}`);
+  const jcKick = await journalContext(sock, chatId, targetKey);
+  await journalModo(sock, `🚫 Membre exclu (double appui)\nGroupe : ${jcKick.subject}\nMembre : ${jcKick.author}\nMessage : ${jcKick.preview}`);
   console.log('[REACT] 🚫 auteur exclu après double confirmation:', chatId, sender);
 }
 
@@ -329,7 +370,7 @@ async function handleWarn(sock, chatId, targetKey) {
           text: style.tWarn('moderation.removed_after_warnings', { member: label, limit, violation }),
           mentions: [sender],
         });
-        await journalModo(sock, `🚫➡️⚠️ Expulsion après avertissements — ${sender} — groupe ${chatId}`);
+        await journalModo(sock, `🚫➡️⚠️ Expulsion après avertissements — ${label}\nGroupe : ${(meta && meta.subject) || chatId}`);
         console.log('[REACT] ⚠️ auteur expulsé après avertissements:', chatId, sender);
         return;
       } catch (e) {
@@ -342,7 +383,7 @@ async function handleWarn(sock, chatId, targetKey) {
       mentions: [sender],
     });
     await reactSafe(sock, chatId, targetKey, '✅');
-    await journalModo(sock, `⚠️ Avertissement ${warns[sender]}/${limit} (limite atteinte, bot non-admin) — ${sender} — groupe ${chatId}`);
+    await journalModo(sock, `⚠️ Avertissement ${warns[sender]}/${limit} (limite atteinte, bot non-admin) — ${label}\nGroupe : ${(meta && meta.subject) || chatId}`);
     return;
   }
 
@@ -351,7 +392,8 @@ async function handleWarn(sock, chatId, targetKey) {
     mentions: [sender],
   });
   await reactSafe(sock, chatId, targetKey, '✅');
-  await journalModo(sock, `⚠️ Avertissement ${warns[sender]}/${limit} — ${sender} — groupe ${chatId}`);
+  const jcWarn = await journalContext(sock, chatId, targetKey);
+  await journalModo(sock, `⚠️ Avertissement ${warns[sender]}/${limit} — ${label}\nGroupe : ${jcWarn.subject}\nMessage : ${jcWarn.preview}`);
   console.log('[REACT] ⚠️ avertissement donné:', chatId, sender, warns[sender] + '/' + limit);
 }
 
