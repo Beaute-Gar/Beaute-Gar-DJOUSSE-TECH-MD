@@ -79,9 +79,9 @@ public class DeviceLockPlugin extends Plugin {
         if (aid == null || aid.isEmpty()) aid = Build.FINGERPRINT;
         String h = sha256Hex("DTM-SALT-2025:" + aid).toUpperCase();
         StringBuilder sb = new StringBuilder("DTM-");
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 12; i++) {
             sb.append(ALPHABET[Character.digit(h.charAt(i), 16) % ALPHABET.length]);
-            if (i == 3) sb.append('-');
+            if (i == 3 || i == 7) sb.append('-');
         }
         return sb.toString();
     }

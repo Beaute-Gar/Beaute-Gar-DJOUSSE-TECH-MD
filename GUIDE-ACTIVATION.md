@@ -4,7 +4,7 @@
 > **jamais** être copiée dans ce projet ni dans Git.
 
 ## 1. Principe (rappel)
-- L'application affiche un **code d'appareil** `DTM-XXXX-XXXX` (dérivé de
+- L'application affiche un **code d'appareil** `DTM-XXXX-XXXX-XXXX` (dérivé de
   l'Android ID, inchangé entre les versions).
 - Le **code d'activation** est une signature Ed25519 de `DTM1|<codeDTM>`,
   en base64url sans padding (86 caractères). Il n'est valable que pour
@@ -35,15 +35,20 @@ signée : il faudra une nouvelle paire de clés et une nouvelle APK.
 ## 3. Créer un code d'activation pour un client
 ```powershell
 cd $env:USERPROFILE\DTM-cle
-node generateur.js DTM-XXXX-XXXX
+node generateur.js DTM-XXXX-XXXX-XXXX
 ```
 Présentez le code au client (86 caractères). Dans l'application, le champ
 accepte les espaces/retours de ligne en trop (ils sont retirés) ; la casse
 compte (base64url). Après saisie réussie, l'écran se déverrouille ;
 le code est conservé sur l'appareil et revérifié à chaque lancement.
 
+Saisie du code DTM tolérante : les tirets sont **optionnels** et la casse
+est ignorée — `DTM-XXXX-XXXX-XXXX`, `dtmxxxxxxxxxxxxxxxx`, `DTM XXXX XXXX XXXX`
+donnent le même code. Sans argument, `node generateur.js` demande le code
+de façon interactive.
+
 ## 4. Bloquer un appareil
-1. Ajoutez son code `DTM-XXXX-XXXX` dans le tableau `blocked` de
+1. Ajoutez son code `DTM-XXXX-XXXX-XXXX` dans le tableau `blocked` de
    `activation.json` (conservez le format JSON existant).
 2. Gardez des fins de ligne **LF** (`.gitattributes` les impose au commit).
 3. Signez le fichier **exact** (octets tels que publiés) :

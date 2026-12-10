@@ -1,9 +1,21 @@
 // Générateur de clés d'activation hors ligne (Node 18+). Garde-le pour toi.
 //   node generateur.js init            (une seule fois)
-//   node generateur.js DTM-XXXX-XXXX
+//   node generateur.js DTM-XXXX-XXXX-XXXX   (tirets optionnels à la saisie)
+//   node generateur.js                 (mode interactif : saisie guidée)
+//   node generateur.js signer <fichier>     (produit <fichier>.sig, ex. activation.sig)
 const crypto = require('crypto'), fs = require('fs'), path = require('path');
 const priv = path.join(__dirname, 'private.pem'), pub = path.join(__dirname, 'public.pem');
-const arg = (process.argv[2] || '').trim().toUpperCase();
+const rawArg = (process.argv[2] || '').trim();
+const arg = rawArg.toUpperCase();
+
+function normalizeDtm(s) {
+  const t = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!/^DTM[2-9A-HJKMNP-Z]{12}$/.test(t)) return null;
+  return t.slice(0, 3) + '-' + t.slice(3, 7) + '-' + t.slice(7, 11) + '-' + t.slice(11, 15);
+}
+function signDtm(dtm) {
+  console.log(crypto.sign(null, Buffer.from('DTM1|' + dtm), fs.readFileSync(priv)).toString('base64url'));
+}
 
 if (arg === 'INIT') {
   if (fs.existsSync(priv)) { console.error('Les clés existent déjà'); process.exit(1); }
@@ -22,9 +34,17 @@ if (arg === 'INIT') {
   const out = path.join(path.dirname(path.resolve(file)), path.parse(file).name + '.sig');
   fs.writeFileSync(out, sig + '\n');
   console.log('Signature écrite: ' + out);
-} else if (/^DTM(-[2-9A-HJKMNP-Z]{4}){2}$/.test(arg)) {
-  console.log(crypto.sign(null, Buffer.from('DTM1|' + arg), fs.readFileSync(priv)).toString('base64url'));
+} else if (arg) {
+  const dtm = normalizeDtm(rawArg);
+  if (!dtm) { console.error('Code appareil invalide (format attendu: DTM-XXXX-XXXX-XXXX)'); process.exit(1); }
+  signDtm(dtm);
 } else {
-  console.error('Code appareil invalide');
-  process.exit(1);
+  const readline = require('readline');
+  const rl = readline.createInterface({ input: process.stdin, output: process.stderr });
+  rl.question('Code appareil (tirets optionnels) : ', (answer) => {
+    rl.close();
+    const dtm = normalizeDtm(answer);
+    if (!dtm) { console.error('Code appareil invalide (format attendu: DTM-XXXX-XXXX-XXXX)'); process.exit(1); }
+    signDtm(dtm);
+  });
 }
