@@ -144,6 +144,28 @@
       show("Activation impossible pour le moment. Verifiez l'application et reessayez.");
     });
   });
+  // Separation automatique par groupes de 4 (affichage uniquement : les
+  // espaces sont retires avant l'envoi, le code transmis reste intact).
+  function formatActivationInput(raw) {
+    var clean = String(raw || '').replace(/\s+/g, '');
+    if (!clean) return '';
+    return clean.match(/.{1,4}/g).join(' ');
+  }
+  if (elCode) {
+    elCode.addEventListener('input', function () {
+      var before = (String(elCode.value || '').slice(0, elCode.selectionStart || 0).match(/\S/g) || []).length;
+      var formatted = formatActivationInput(elCode.value);
+      if (formatted === elCode.value) return;
+      elCode.value = formatted;
+      var idx = 0, seen = 0;
+      while (idx < formatted.length && seen < before) {
+        if (formatted[idx] !== ' ') seen++;
+        idx++;
+      }
+      try { elCode.setSelectionRange(idx, idx); } catch (e) {}
+    });
+  }
+
   elCode.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); elBtn.click(); }
   });
