@@ -805,17 +805,6 @@
     const box=document.getElementById('storageSections'); if(box&&p){ box.innerHTML=''; (p.sections||[]).forEach(s=>{ box.appendChild(moduleRow(s.protected?'lock':'trash', s.label, fmtBytes(s.bytes)+' • '+s.files+' fichier(s)'+(s.protected?' • protégé (jamais supprimé par le vidage du cache)':''))); }); }
   });
   on('storage:clearCache:result', (p)=>{ if(p&&p.ok){ notify('Fichiers temporaires supprimés. Vos connexions et vos données sont conservées.'); send('storage:info'); } else notify('Nettoyage impossible pour le moment. Réessayez.'); });
-  on('pair:qr', (p)=>{
-    const box=$('#qrBox'); const txt=$('#qrText'); const cv=$('#qrCanvas'); const msg=$('#pairMsg');
-    if(box) box.hidden=false;
-    let drawn=false;
-    try{
-      if(cv && p && p.qr && window.DJQR && window.DJQR.draw){ window.DJQR.draw(cv, String(p.qr), {scale:4}); cv.hidden=false; drawn=true; }
-    }catch(e){ if(cv) cv.hidden=true; }
-    if(txt&&p&&p.qr) txt.textContent=String(p.qr).slice(0,4000);
-    if(msg) msg.textContent=drawn?'Vous pouvez scanner ce code avec WhatsApp, ou utiliser le code à 8 caractères ci-dessus.':'Scannez ce code avec WhatsApp, ou utilisez le code à 8 caractères ci-dessus.';
-    notify('Code de connexion reçu.');
-  });
 
   // Boot
   async function boot(){

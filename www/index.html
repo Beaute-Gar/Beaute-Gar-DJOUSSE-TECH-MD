@@ -219,12 +219,6 @@ html.light body{background:#FFFFFF;color:#1B1B18}
         <div class="code-boxes" id="code" aria-label="Code de connexion à 8 caractères"><div class="code-box">–</div><div class="code-box">–</div><div class="code-box">–</div><div class="code-box">–</div><div class="code-box">–</div><div class="code-box">–</div><div class="code-box">–</div><div class="code-box">–</div></div>
         <div><button class="secondary-btn" id="copyCode">Copier le code</button></div>
       </div>
-      <div class="card" id="qrBox" hidden>
-        <div class="pair-caption">CODE QR DE CONNEXION</div>
-        <p class="page-intro">Vous pouvez aussi scanner ce code avec WhatsApp. Le code à 8 caractères ci-dessus reste le plus pratique.</p>
-        <canvas id="qrCanvas" class="qr-canvas" hidden aria-label="Code QR de connexion"></canvas>
-        <code id="qrText" hidden style="display:block;word-break:break-all;font-size:10px;color:var(--muted);max-height:90px;overflow:auto"></code>
-      </div>
       <div class="section-head"><h3>Étapes</h3></div>
       <div class="card instructions">
         <div class="instruction"><span class="number">1</span><div><b>Ouvrir WhatsApp</b><span>Sur votre téléphone principal.</span></div></div>
@@ -591,7 +585,6 @@ html.light body{background:#FFFFFF;color:#1B1B18}
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </main>
-<script src="js/qrcode.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/assistant.js"></script>
 <script src="js/nav.js"></script>

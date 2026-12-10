@@ -38,17 +38,6 @@
       action: { label: 'Ouvrir la connexion WhatsApp', kind: 'go', target: 'connect' }
     },
     {
-      id: 'qr-code', cat: 'Connexion WhatsApp', title: 'Se connecter avec le code QR',
-      summary: 'Le code QR s’affiche dans l’écran de connexion. Vous pouvez le scanner ou utiliser le code à 8 caractères.',
-      steps: [
-        'Ouvrez l’écran Connexion WhatsApp.',
-        'Si un code QR s’affiche, ouvrez WhatsApp sur votre téléphone principal : Appareils connectés → Associer un appareil, puis pointez la caméra vers le code.',
-        'Vous préférez taper ? Utilisez le code à 8 caractères affiché au-dessus : les deux méthodes donnent le même résultat.',
-        'Le code QR expire vite : s’il ne se scanne pas en quelques secondes, demandez-en un nouveau.'
-      ],
-      action: { label: 'Ouvrir la connexion WhatsApp', kind: 'go', target: 'connect' }
-    },
-    {
       id: 'bot-demarre-plus', cat: 'Diagnostic', title: 'Mon bot ne démarre plus',
       summary: 'Vérifications dans l’ordre : démarrage, notifications, batterie, puis Activité.',
       steps: [
@@ -162,7 +151,7 @@
       id: 'glossaire', cat: 'Glossaire', title: 'Les mots importants, simplement',
       summary: 'Quelques mots de l’app, expliqués en français clair.',
       steps: [
-        'Connexion : l’association de votre numéro WhatsApp au bot, par code QR ou code à 8 caractères.',
+        'Connexion : l’association de votre numéro WhatsApp au bot, par code à 8 caractères.',
         'Groupes autorisés : les groupes où le bot a le droit de répondre. Les autres sont ignorés.',
         'Appareil connecté : le compte WhatsApp utilisé par le bot sur ce téléphone.',
         'Mode Public / Mode Personnel : en Public, le bot répond aux membres des groupes autorisés ; en Personnel, seul votre numéro le déclenche.',
@@ -174,7 +163,6 @@
 
   var INTENTS = [
     { keys: ['demarr', 'ne demarre', 'arrete', 'bloque', 'crash', 'plantage', 'ne fonctionne plus', 'ne repond'], id: 'bot-demarre-plus', diag: true },
-    { keys: ['qr code', 'qr'], id: 'qr-code' },
     { keys: ['code', 'jumelage', 'associer', 'appair', 'connecter whatsapp', 'connexion whatsapp'], id: 'whatsapp-code' },
     { keys: ['batterie', 'arriere plan', 'tecno', 'infinix', 'xiaomi', 'samsung', 'veille', 'se coupe', 'se deconnecte'], id: 'batterie' },
     { keys: ['groupe', 'protection', 'anti-', 'anti lien', 'antispam'], id: 'groupes' },
@@ -190,7 +178,7 @@
 
   function articleById(id) { for (var i = 0; i < ARTICLES.length; i++) if (ARTICLES[i].id === id) return ARTICLES[i]; return null; }
   var SEARCH_SYNONYMS = {
-    connexion: ['connecter', 'lier', 'associer', 'jumelage', 'qr', 'code'],
+    connexion: ['connecter', 'lier', 'associer', 'jumelage', 'code'],
     demarrer: ['lancer', 'ouvrir', 'activer', 'arret', 'bloque', 'crash'],
     batterie: ['veille', 'arriere-plan', 'arriere', 'autonomie', 'coupe'],
     groupe: ['protection', 'membre', 'admin', 'lien', 'spam'],
