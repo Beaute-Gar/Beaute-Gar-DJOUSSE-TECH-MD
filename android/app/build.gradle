@@ -17,8 +17,8 @@ android {
         applicationId "com.djoussetech.md"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 79
-        versionName "5.5.23"
+        versionCode 80
+        versionName "5.5.24"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             // Emulateur : debug garde x86_64 via buildTypes.debug.abiFilters ci-dessous.
