@@ -745,7 +745,7 @@ window.DJS_CATALOG = [
   {
     "name": ".news",
     "cat": "recherche",
-    "desc": "Dernieres actualites (GNews/Webz, repli RSS)",
+    "desc": "Dernieres actualites (GNews, repli RSS)",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -956,13 +956,6 @@ window.DJS_CATALOG = [
     "name": ".remini",
     "cat": "sticker-media",
     "desc": "Ameliore la qualite d'une image (simulation)",
-    "status": "dispo",
-    "statusText": "Disponible (Local)"
-  },
-  {
-    "name": ".removebg",
-    "cat": "sticker-media",
-    "desc": "Supprime le fond d'une image (Remove.bg)",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
@@ -1366,9 +1359,16 @@ window.DJS_CATALOG = [
     "statusText": "Disponible (Local)"
   },
   {
-    "name": ".vv",
+    "name": ".love",
     "cat": "sticker-media",
-    "desc": "Récupère et déverrouille une photo ou vidéo à vue unique",
+    "desc": "Déverrouille une vue unique en DM privé avec le bot (répondez au message)",
+    "status": "dispo",
+    "statusText": "Disponible (Local)"
+  },
+  {
+    "name": ".antiview",
+    "cat": "sticker-media",
+    "desc": "Active/désactive l'interception des vues uniques → renvoi en DM au propriétaire",
     "status": "dispo",
     "statusText": "Disponible (Local)"
   },
